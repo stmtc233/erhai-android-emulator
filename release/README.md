@@ -43,7 +43,7 @@ AVD、SDK 和官方模拟器都会保留。
 
 ## 已知问题
 
-- **多次启动后会启动失败，要重启平板。** 每次启动都要一次分到整块 2 GB 内存，macOS 用久了会分不出来。最快一次出现在开机 1 小时 45 分、启动过 21 次安卓之后（测试时启动得很频繁）。这时模拟器会报 `gunyah: no contiguous memory` 并在重试 3 次后退出。见 [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
+- **可能分不到内存而启动失败，开着 Android Studio 时也遇到过。** 每次启动都要一次分到 2 GB 的大块连续内存。最快一次失败在开机 37 分钟后，之前只启动过 8 次安卓；当时开着 Android Studio，空闲内存只有约 212 MB。原因没有查清，也没有对照测试证实与 Studio 有关。失败时会报 `gunyah: no contiguous memory`，重试 3 次后退出。已知有效的办法是重启平板。先启动模拟器再开 Studio 也许有用，还没有验证。见 [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
 - **Android Studio 的 Run / Debug 按钮还没有试过。** Studio 里启动 AVD 用的仍是官方模拟器，不是这个版本。命令行的 adb、APK 安装和 jdb 断点调试已验证。
 - 没有快照，每次都是冷启动。在安卓里选“重启”会退出模拟器。
 - 客户机里没有 Vulkan，图形是 GLES 3.1（API 35 以上）。
@@ -69,7 +69,7 @@ Runs Android Studio's official emulator with Gunyah hardware acceleration on mac
 
 **Known issues**
 
-- **After a number of starts the emulator can't start until you restart the tablet.** Each start needs 2 GB of memory in large contiguous pieces, which macOS runs out of. The earliest we saw was 1 h 45 min after a boot and 21 Android starts, in a test that started it far more often than normal use. It prints `gunyah: no contiguous memory` and exits after three retries. See [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339).
+- **It may fail to start for lack of memory, and did so with Android Studio open.** Each start needs 2 GB of memory in large contiguous pieces. The earliest failure was 37 minutes after a boot and after only 8 Android starts; Android Studio was open and about 212 MB were free. We haven't found the cause, nor shown that Studio is part of it. The emulator prints `gunyah: no contiguous memory` and exits after three retries. Restarting the tablet is known to help. Starting the emulator before Studio might help, but is untested. See [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339).
 - **Android Studio's Run and Debug buttons are untested**, and Studio's own Device Manager still starts the official emulator. adb, APK installs and breakpoints with jdb were tested from the command line.
 - No snapshots; every start is a cold boot. Restarting Android ends the emulator.
 - No Vulkan in the guest. Graphics are GLES 3.1 (API 35 and later).
