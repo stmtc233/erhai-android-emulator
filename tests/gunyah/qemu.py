@@ -104,7 +104,7 @@ class Qemu:
 
 
 def machine(options, name, vcpus, *more, append='end=poweroff', limit=60, mib=512):
-    args = ['-fuchsia', '-no-window', '-gpu', 'swiftshader', '-machine', 'type=virt', '-accel', options.accel, '-cpu', 'cortex-a53', '-smp', str(vcpus),
+    args = ['-fuchsia', '-no-window', '-gpu', 'swiftshader', '-feature', '-Vulkan', '-machine', 'type=virt', '-accel', options.accel, '-cpu', 'cortex-a53', '-smp', str(vcpus),
             '-m', str(mib), '-nodefaults', '-kernel', str(FILES / 'Image'), '-initrd', str(WORK / 'initrd'),
             '-append', f'earlycon console=ttyAMA0 panic=-1 {append}', '-serial', f'file:{WORK / name / "serial.log"}',
             '-drive', f'file={FILES / "disk.img"},format=raw,if=none,id=d0,read-only', '-device', 'virtio-blk-device,drive=d0,serial=ro']

@@ -40,6 +40,7 @@ MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
 
 # 安装：核对 SHA-256、复制官方模拟器、覆盖、重新签名、检查动态库。可以一次给多个包；包里有 emulator 启动器时一并安装；已有的副本会改名保留
 ./qemu.sh ../../../emulator-gunyah ../../../incoming/PACKAGE SHA256 [PACKAGE2 SHA256]
+./qemu.sh add ../../../emulator-gunyah ../../../incoming/PACKAGE SHA256    # 只把小包叠加到已有的副本上
 
 # A 到 G，按顺序做，失败就停下来查
 ./run.sh m2b-qemu.log ./qemu.py version        # A 不带加速器，能加载、能显示版本
@@ -55,6 +56,7 @@ MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
 
 加 `--accel tcg` 就用软件模拟跑同一套测试，官方程序也能跑：用来检查测试本身，也作对照。官方 37.3.10 上 `version`、`boot`、`stress`、`pci`、`pause` 都已通过；`errors` 和 `smp` 里的重启只对 Gunyah 有意义，还没有运行过。
 
+- `-feature -Vulkan` 不能少：自己编译的版本（不论加速器）在 `-fuchsia` 模式下初始化 gfxstream 的 Vulkan 时中止，报 `Failed to find memory type for ColorBuffers`；官方程序没有这个问题。根因待查。
 - 参数里不能有 `-qemu`：`-fuchsia` 模式把它原样传给 QEMU，QEMU 报 `invalid option`。
 - 无窗口版正常关机和参数错误时，进程都由 SIGUSR1 结束（rc -30），官方程序也一样，所以退出码不能说明成败，要看客户机和 QEMU 的输出。
 - 动态库靠 `DYLD_LIBRARY_PATH`（`lib64`、`lib64/qt/lib`、`lib64/gles_angle`、`lib64/vulkan`）。少了 `gles_angle`，启动会停在加载 `libGLESv2.dylib`。

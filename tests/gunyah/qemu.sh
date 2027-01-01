@@ -1,6 +1,7 @@
 #!/bin/bash
 # qemu.sh DIR PACKAGE SHA256 [PACKAGE SHA256]...: DIR becomes a copy of the official emulator with the packages' executables and libraries
 # over it, signed here. The official emulator is only read. A DIR that exists is moved aside, never removed.
+# qemu.sh add DIR PACKAGE SHA256 [PACKAGE SHA256]...: only puts the packages' files over those in DIR, an earlier copy.
 # qemu.sh check DIR: only looks whether every library of the emulator in DIR resolves inside DIR or the system.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -29,9 +30,12 @@ check() {  # the same search as dyld's with the variables that the launcher sets
 }
 
 if [ "${1:-}" = check ] && [ $# = 2 ]; then check "$2"; exit; fi
-[ $# -ge 3 ] && [ $(($# % 2)) = 1 ] || { sed -n 2,4p "$0"; exit 2; }
+add=; if [ "${1:-}" = add ]; then add=1; shift; fi
+[ $# -ge 3 ] && [ $(($# % 2)) = 1 ] || { sed -n 2,5p "$0"; exit 2; }
 dir=$1; shift
-grep -q "^Pkg.BuildId=$build" "$official/source.properties" || { echo "the official emulator is not build $build" >&2; exit 1; }
+base=$official; [ -z "$add" ] || base=$dir
+grep -q "^Pkg.BuildId=$build" "$base/source.properties" || { echo "the emulator in $base is not build $build" >&2; exit 1; }
+[ -z "$add" ] || [ ! "$dir" -ef "$official" ] || { echo "the official emulator is only read" >&2; exit 1; }
 
 mkdir -p "$here/target"
 all=$(mktemp -d "$here/target/overlay.XXXXXX")   # every package's files, as they lie in the emulator
@@ -55,8 +59,10 @@ while [ $# -gt 0 ]; do
   echo "package: $(basename "$package"), SHA-256 $got"
 done
 
-[ ! -e "$dir" ] || mv "$dir" "$dir.$(date +%Y%m%d-%H%M%S)"
-cp -Rc "$official" "$dir"
+if [ -z "$add" ]; then
+  [ ! -e "$dir" ] || mv "$dir" "$dir.$(date +%Y%m%d-%H%M%S)"
+  cp -Rc "$official" "$dir"
+fi
 # Ad hoc and without the hardened runtime: so the process may load libraries of other teams, take DYLD_LIBRARY_PATH and have TCG's memory
 # without the exceptions that Google's signature needs. Only the hypervisor's entitlement is left; it opens the Gunyah driver.
 while read -r file; do
