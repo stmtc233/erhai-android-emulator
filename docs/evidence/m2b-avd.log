@@ -969,3 +969,418 @@ gunyah, as Android Studio starts it, options -gpu swiftshader
 uptime 2645 s | rc=0 | before: free 3649 MiB, wired 2531 MiB | after: free 3548 MiB, wired 2501 MiB
 kernel: machines: 2048 MiB in 22598 runs,4 MiB in 63 runs; other driver messages: none
 
+=== 2027-01-01 23:30:48  program=avd.py
+gunyah, as Android Studio starts it
+     5.2 s  kernel
+     5.2 s  ! [    0.009153][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     5.3 s  first stage
+     5.4 s  virtio disks
+     5.4 s  partitions
+     5.5 s  second stage
+     6.2 s  ! [    1.063511][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 304) exited with status 254 oneshot service took 0.029000 seconds in background
+     6.4 s  ! [    1.265515][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 343) exited with status 1 waiting took 0.010000 seconds
+     6.9 s  zygote
+     6.9 s  ! [    1.757860][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 435) exited with status 1 oneshot service took 0.009000 seconds in background
+     7.1 s  SurfaceFlinger
+     7.1 s  ! [    1.996138][    T1] init: Service 'misctrl' (pid 490) exited with status 1 oneshot service took 0.014000 seconds in background
+     7.2 s  adbd
+     8.5 s  adb online
+    13.9 s  boot completed
+    14.0 s  the test app is there from before
+    19.8 s  instrumentation: file=true; sha256_mib_s=1 thread 1646, 4 threads 2929; starts=143; window=true; -1
+    23.3 s  scrolling: 90 frames, janky 16 (17.78%), p50 16ms, p90 30ms
+    23.4 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    23.8 s  apps: com.android.settings, com.android.chrome, com.google.android.deskclock, com.google.android.calendar, com.google.android.contacts, com.google.android.apps.photos, dev.erhai.check
+    55.0 s  memory, 10 apps: footprint 2721 MB, rss 2457, mem/compressed/threads/ports 2721M 0B 80/1 307, fds 94 | free 264, compressor 1554, wired 5224, swap 0.00M, pressure 1
+    83.8 s  memory, 20 apps: footprint 2566 MB, rss 2274, mem/compressed/threads/ports 2566M 0B 81 307, fds 94 | free 566, compressor 1554, wired 5206, swap 0.00M, pressure 1
+   111.3 s  memory, 30 apps: footprint 2685 MB, rss 2407, mem/compressed/threads/ports 2685M 0B 88/5 314, fds 94 | free 672, compressor 1550, wired 5314, swap 0.00M, pressure 1
+   111.4 s  use: 30 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   139.5 s  memory, 40 apps: footprint 2598 MB, rss 2325, mem/compressed/threads/ports 2598M 0B 88 315, fds 94 | free 391, compressor 1546, wired 5242, swap 0.00M, pressure 1
+   167.9 s  memory, 50 apps: footprint 2636 MB, rss 2340, mem/compressed/threads/ports 2636M 0B 87 313, fds 94 | free 354, compressor 1543, wired 5240, swap 0.00M, pressure 1
+   195.4 s  memory, 60 apps: footprint 2654 MB, rss 2361, mem/compressed/threads/ports 2654M 0B 86 313, fds 94 | free 90, compressor 1542, wired 5287, swap 0.00M, pressure 1
+   195.5 s  use: 60 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   223.8 s  memory, 70 apps: footprint 2660 MB, rss 2377, mem/compressed/threads/ports 2660M 0B 87 315, fds 94 | free 235, compressor 1541, wired 5261, swap 0.00M, pressure 1
+   251.4 s  memory, 80 apps: footprint 2674 MB, rss 2402, mem/compressed/threads/ports 2674M 0B 87 315, fds 94 | free 713, compressor 1541, wired 5241, swap 0.00M, pressure 1
+   279.7 s  memory, 90 apps: footprint 2668 MB, rss 2371, mem/compressed/threads/ports 2668M 0B 86 311, fds 88 | free 683, compressor 1541, wired 5255, swap 0.00M, pressure 1
+   279.8 s  use: 90 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   307.1 s  memory, 100 apps: footprint 2760 MB, rss 2469, mem/compressed/threads/ports 2760M 0B 87 313, fds 88 | free 168, compressor 1540, wired 5316, swap 0.00M, pressure 1
+   336.9 s  memory, 110 apps: footprint 2685 MB, rss 2405, mem/compressed/threads/ports 2685M 0B 88 315, fds 88 | free 508, compressor 1538, wired 5251, swap 0.00M, pressure 1
+   365.2 s  memory, 120 apps: footprint 2733 MB, rss 2413, mem/compressed/threads/ports 2733M 0B 88 315, fds 88 | free 386, compressor 1537, wired 5516, swap 0.00M, pressure 1
+   365.4 s  use: 120 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   392.4 s  memory, 130 apps: footprint 2719 MB, rss 2436, mem/compressed/threads/ports 2719M 0B 87 313, fds 88 | free 97, compressor 1536, wired 5616, swap 0.00M, pressure 1
+   420.3 s  memory, 140 apps: footprint 2722 MB, rss 2435, mem/compressed/threads/ports 2722M 0B 87 313, fds 88 | free 284, compressor 1559, wired 5490, swap 0.00M, pressure 1
+   446.5 s  memory, 150 apps: footprint 2754 MB, rss 2479, mem/compressed/threads/ports 2754M 0B 87 313, fds 88 | free 655, compressor 1556, wired 5525, swap 0.00M, pressure 1
+   446.6 s  use: 150 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   473.8 s  memory, 160 apps: footprint 2735 MB, rss 2449, mem/compressed/threads/ports 2735M 0B 100 326, fds 88 | free 168, compressor 1556, wired 5479, swap 0.00M, pressure 1
+   500.0 s  memory, 170 apps: footprint 2814 MB, rss 2536, mem/compressed/threads/ports 2814M 0B 100 326, fds 88 | free 233, compressor 1555, wired 5546, swap 0.00M, pressure 1
+   527.0 s  memory, 180 apps: footprint 2721 MB, rss 2447, mem/compressed/threads/ports 2721M 0B 101 329, fds 88 | free 638, compressor 1555, wired 5498, swap 0.00M, pressure 1
+   527.2 s  use: 180 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   554.4 s  memory, 190 apps: footprint 2753 MB, rss 2476, mem/compressed/threads/ports 2753M 0B 99 325, fds 88 | free 87, compressor 1555, wired 5539, swap 0.00M, pressure 1
+   580.5 s  memory, 200 apps: footprint 2808 MB, rss 2533, mem/compressed/threads/ports 2808M 0B 100 327, fds 88 | free 634, compressor 1554, wired 5539, swap 0.00M, pressure 1
+   607.4 s  memory, 210 apps: footprint 2776 MB, rss 2503, mem/compressed/threads/ports 2776M 0B 99 325, fds 88 | free 221, compressor 1554, wired 5460, swap 0.00M, pressure 1
+   607.6 s  use: 210 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   633.8 s  memory, 220 apps: footprint 2805 MB, rss 2543, mem/compressed/threads/ports 2806M 0B 99 325, fds 88 | free 661, compressor 1553, wired 5524, swap 0.00M, pressure 1
+   662.5 s  memory, 230 apps: footprint 2764 MB, rss 2497, mem/compressed/threads/ports 2776M 0B 98 323, fds 88 | free 289, compressor 1551, wired 5497, swap 0.00M, pressure 1
+   688.6 s  memory, 240 apps: footprint 2873 MB, rss 2601, mem/compressed/threads/ports 2873M 0B 100 325, fds 88 | free 647, compressor 1551, wired 5538, swap 0.00M, pressure 1
+   688.8 s  use: 240 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   716.1 s  memory, 250 apps: footprint 2792 MB, rss 2531, mem/compressed/threads/ports 2792M 0B 101/1 327, fds 88 | free 162, compressor 1550, wired 5517, swap 0.00M, pressure 1
+   743.4 s  memory, 260 apps: footprint 2812 MB, rss 2539, mem/compressed/threads/ports 2812M 0B 100 325, fds 88 | free 646, compressor 1543, wired 5511, swap 0.00M, pressure 1
+   769.5 s  memory, 270 apps: footprint 2827 MB, rss 2564, mem/compressed/threads/ports 2827M 0B 101 327, fds 88 | free 694, compressor 1543, wired 5508, swap 0.00M, pressure 1
+   769.8 s  use: 270 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   797.1 s  memory, 280 apps: footprint 2830 MB, rss 2542, mem/compressed/threads/ports 2830M 0B 100 325, fds 88 | free 278, compressor 1538, wired 5441, swap 0.00M, pressure 1
+   823.2 s  memory, 290 apps: footprint 2859 MB, rss 2606, mem/compressed/threads/ports 2859M 0B 101 327, fds 88 | free 376, compressor 1538, wired 5477, swap 0.00M, pressure 1
+   850.4 s  memory, 300 apps: footprint 2830 MB, rss 2568, mem/compressed/threads/ports 2841M 0B 99 323, fds 88 | free 263, compressor 1538, wired 5441, swap 0.00M, pressure 1
+   850.6 s  use: 300 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   877.0 s  memory, 310 apps: footprint 2931 MB, rss 2634, mem/compressed/threads/ports 2931M 0B 99 324, fds 88 | free 581, compressor 1537, wired 5516, swap 0.00M, pressure 1
+   904.5 s  memory, 320 apps: footprint 2847 MB, rss 2592, mem/compressed/threads/ports 2847M 0B 100 327, fds 88 | free 64, compressor 1537, wired 5668, swap 0.00M, pressure 1
+   931.9 s  memory, 330 apps: footprint 2875 MB, rss 2614, mem/compressed/threads/ports 2875M 0B 99 325, fds 88 | free 784, compressor 1554, wired 5500, swap 0.00M, pressure 1
+   932.2 s  use: 330 apps opened; lmkd kills 47, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   959.7 s  memory, 340 apps: footprint 2926 MB, rss 2654, mem/compressed/threads/ports 2926M 0B 97 321, fds 88 | free 275, compressor 1554, wired 5504, swap 0.00M, pressure 1
+   988.7 s  memory, 350 apps: footprint 2924 MB, rss 2654, mem/compressed/threads/ports 2924M 0B 98 323, fds 88 | free 611, compressor 1552, wired 5474, swap 0.00M, pressure 1
+  1015.3 s  memory, 360 apps: footprint 2967 MB, rss 2700, mem/compressed/threads/ports 2967M 0B 98 323, fds 88 | free 179, compressor 1552, wired 5508, swap 0.00M, pressure 1
+  1015.6 s  use: 360 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1043.0 s  memory, 370 apps: footprint 2930 MB, rss 2667, mem/compressed/threads/ports 2930M 0B 98/4 323, fds 88 | free 700, compressor 1548, wired 5470, swap 0.00M, pressure 1
+  1069.6 s  memory, 380 apps: footprint 3032 MB, rss 2766, mem/compressed/threads/ports 3032M 0B 98 323, fds 88 | free 637, compressor 1524, wired 5517, swap 0.00M, pressure 1
+  1097.3 s  memory, 390 apps: footprint 2952 MB, rss 2685, mem/compressed/threads/ports 2952M 0B 99 325, fds 88 | free 124, compressor 1523, wired 5486, swap 0.00M, pressure 1
+  1097.6 s  use: 390 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1125.2 s  memory, 400 apps: footprint 2980 MB, rss 2698, mem/compressed/threads/ports 2980M 0B 98 321, fds 88 | free 717, compressor 1541, wired 5485, swap 0.00M, pressure 1
+  1151.5 s  memory, 410 apps: footprint 2995 MB, rss 2705, mem/compressed/threads/ports 2995M 0B 98 321, fds 88 | free 244, compressor 1541, wired 5477, swap 0.00M, pressure 1
+  1178.9 s  memory, 420 apps: footprint 3024 MB, rss 2720, mem/compressed/threads/ports 3024M 13M 99 323, fds 88 | free 62, compressor 1548, wired 5473, swap 0.00M, pressure 1
+  1179.3 s  use: 420 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1205.3 s  memory, 430 apps: footprint 3054 MB, rss 2453, mem/compressed/threads/ports 3054M 334M 99 323, fds 88 | free 64, compressor 1726, wired 5488, swap 0.00M, pressure 1
+  1232.2 s  memory, 440 apps: footprint 3041 MB, rss 2381, mem/compressed/threads/ports 3041M 361M 97 319, fds 88 | free 68, compressor 1796, wired 5448, swap 0.00M, pressure 1
+  1258.1 s  memory, 450 apps: footprint 3135 MB, rss 2487, mem/compressed/threads/ports 3135M 369M 98/1 321, fds 88 | free 124, compressor 1957, wired 5514, swap 0.00M, pressure 1
+  1258.5 s  use: 450 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1285.9 s  memory, 460 apps: footprint 3087 MB, rss 2456, mem/compressed/threads/ports 3087M 369M 99 323, fds 88 | free 805, compressor 1984, wired 5478, swap 0.00M, pressure 1
+  1314.9 s  memory, 470 apps: footprint 3137 MB, rss 2503, mem/compressed/threads/ports 3137M 361M 98 321, fds 88 | free 326, compressor 1981, wired 5499, swap 0.00M, pressure 1
+  1341.5 s  memory, 480 apps: footprint 3159 MB, rss 2570, mem/compressed/threads/ports 3159M 323M 98 321, fds 88 | free 691, compressor 1978, wired 5485, swap 0.00M, pressure 1
+  1341.8 s  use: 480 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1369.2 s  memory, 490 apps: footprint 3157 MB, rss 2567, mem/compressed/threads/ports 3157M 307M 98 321, fds 88 | free 603, compressor 1971, wired 5518, swap 0.00M, pressure 1
+  1395.6 s  memory, 500 apps: footprint 3187 MB, rss 2642, mem/compressed/threads/ports 3187M 274M 98 321, fds 88 | free 103, compressor 1968, wired 5559, swap 0.00M, pressure 1
+  1423.0 s  memory, 510 apps: footprint 3177 MB, rss 2613, mem/compressed/threads/ports 3177M 274M 98/5 321, fds 88 | free 238, compressor 1947, wired 5518, swap 0.00M, pressure 1
+  1423.4 s  use: 510 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1449.8 s  memory, 520 apps: footprint 3267 MB, rss 2733, mem/compressed/threads/ports 3267M 275M 98/4 321, fds 88 | free 300, compressor 2019, wired 5568, swap 0.00M, pressure 1
+  1477.5 s  memory, 530 apps: footprint 3185 MB, rss 2636, mem/compressed/threads/ports 3185M 275M 99 323, fds 88 | free 809, compressor 1987, wired 5528, swap 0.00M, pressure 1
+  1505.0 s  memory, 540 apps: footprint 3199 MB, rss 2639, mem/compressed/threads/ports 3199M 275M 98/2 321, fds 88 | free 362, compressor 1986, wired 5536, swap 0.00M, pressure 1
+  1505.4 s  use: 540 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1531.9 s  memory, 550 apps: footprint 3213 MB, rss 2655, mem/compressed/threads/ports 3213M 275M 98 321, fds 88 | free 806, compressor 1984, wired 5528, swap 0.00M, pressure 1
+  1559.3 s  memory, 560 apps: footprint 3213 MB, rss 2664, mem/compressed/threads/ports 3213M 275M 98 321, fds 88 | free 256, compressor 1908, wired 5529, swap 0.00M, pressure 1
+  1585.8 s  memory, 570 apps: footprint 3231 MB, rss 2692, mem/compressed/threads/ports 3232M 275M 98 321, fds 88 | free 645, compressor 1907, wired 5536, swap 0.00M, pressure 1
+  1586.2 s  use: 570 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1613.6 s  memory, 580 apps: footprint 3194 MB, rss 2638, mem/compressed/threads/ports 3194M 276M 97 319, fds 88 | free 307, compressor 1909, wired 5506, swap 0.00M, pressure 1
+  1641.8 s  memory, 590 apps: footprint 3291 MB, rss 2718, mem/compressed/threads/ports 3291M 276M 97 321, fds 88 | free 633, compressor 1908, wired 5564, swap 0.00M, pressure 1
+  1669.3 s  memory, 600 apps: footprint 3202 MB, rss 2656, mem/compressed/threads/ports 3202M 276M 98/3 323, fds 88 | free 719, compressor 1908, wired 5526, swap 0.00M, pressure 1
+  1669.7 s  use: 600 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1697.4 s  memory, 610 apps: footprint 3218 MB, rss 2653, mem/compressed/threads/ports 3218M 292M 97 321, fds 88 | free 235, compressor 1945, wired 5534, swap 0.00M, pressure 1
+  1723.8 s  memory, 620 apps: footprint 3237 MB, rss 2674, mem/compressed/threads/ports 3237M 292M 97 321, fds 88 | free 825, compressor 1944, wired 5527, swap 0.00M, pressure 1
+  1751.3 s  memory, 630 apps: footprint 3228 MB, rss 2640, mem/compressed/threads/ports 3228M 292M 100 323, fds 88 | free 346, compressor 1943, wired 5521, swap 0.00M, pressure 1
+  1751.8 s  use: 630 apps opened; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1778.2 s  memory, 640 apps: footprint 3265 MB, rss 2690, mem/compressed/threads/ports 3265M 313M 100 323, fds 88 | free 820, compressor 1944, wired 5542, swap 0.00M, pressure 1
+  1805.6 s  memory, 650 apps: footprint 3222 MB, rss 2645, mem/compressed/threads/ports 3222M 313M 100/4 323, fds 88 | free 390, compressor 1943, wired 5515, swap 0.00M, pressure 1
+  1825.5 s  use: 657 apps opened, am start -W takes 186 ms (median), 1347 at most; screenshots without a picture: none; lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1825.9 s  lmkd kills 50, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1826.7 s  ! [ 1821.629792][    T1] init: Service 'mdnsd' (pid 1493) exited with status 4 oneshot service took 1813.146973 seconds in background
+  1834.8 s  power off: rc 0 after 8.8 s
+  1834.9 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+  1834.9 s  end: checked
+uptime 4488 s | rc=0 | before: free 3502 MiB, wired 2537 MiB | after: free 4334 MiB, wired 2782 MiB
+kernel: machines: 2048 MiB in 22225 runs,4 MiB in 62 runs; other driver messages: none
+
+=== 2027-01-02 00:01:39  program=avd.py
+gunyah, as Android Studio starts it
+     5.3 s  kernel
+     5.4 s  ! [    0.005655][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     5.5 s  first stage
+     5.5 s  virtio disks
+     5.6 s  partitions
+     5.6 s  second stage
+     6.3 s  ! [    0.968198][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 307) exited with status 254 oneshot service took 0.004000 seconds in background
+     6.5 s  ! [    1.198848][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 361) exited with status 1 waiting took 0.008000 seconds
+     6.9 s  zygote
+     7.0 s  ! [    1.674837][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 438) exited with status 1 oneshot service took 0.006000 seconds in background
+     7.2 s  SurfaceFlinger
+     7.2 s  ! [    1.910105][    T1] init: Service 'misctrl' (pid 492) exited with status 1 oneshot service took 0.018000 seconds in background
+     7.3 s  adbd
+     8.5 s  adb online
+    16.6 s  boot completed
+    16.8 s  the test app is there from before
+    22.3 s  instrumentation: file=true; sha256_mib_s=1 thread 809, 4 threads 2348; starts=238; window=true; -1
+    26.1 s  scrolling: 88 frames, janky 20 (22.73%), p50 16ms, p90 31ms
+    26.2 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    26.3 s  lmkd kills 14, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    27.4 s  ! [   22.090573][    T1] init: Service 'mdnsd' (pid 1496) exited with status 4 oneshot service took 11.598000 seconds in background
+    35.5 s  power off: rc 0 after 9.1 s
+    35.5 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    35.5 s  end: checked
+uptime 4539 s | rc=0 | before: free 3709 MiB, wired 2793 MiB | after: free 4057 MiB, wired 2844 MiB
+kernel: machines: 2048 MiB in 24202 runs,4 MiB in 32 runs; other driver messages: none
+
+=== 2027-01-02 00:02:18  program=avd.py
+gunyah, as Android Studio starts it
+     5.3 s  kernel
+     5.4 s  ! [    0.010496][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     5.5 s  first stage
+     5.5 s  virtio disks
+     5.5 s  partitions
+     5.6 s  second stage
+     6.3 s  ! [    1.005340][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 305) exited with status 254 oneshot service took 0.029000 seconds in background
+     6.5 s  ! [    1.225907][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 346) exited with status 1 waiting took 0.010000 seconds
+     6.9 s  zygote
+     7.0 s  ! [    1.708867][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 437) exited with status 1 oneshot service took 0.007000 seconds in background
+     7.2 s  SurfaceFlinger
+     7.2 s  ! [    1.945031][    T1] init: Service 'misctrl' (pid 494) exited with status 1 oneshot service took 0.011000 seconds in background
+     7.3 s  adbd
+     8.5 s  adb online
+    13.9 s  boot completed
+    14.0 s  the test app is there from before
+    18.2 s  instrumentation: file=true; sha256_mib_s=1 thread 834, 4 threads 2401; starts=240; window=true; -1
+    21.3 s  scrolling: 64 frames, janky 8 (12.50%), p50 17ms, p90 38ms
+    21.4 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    21.4 s  lmkd kills 14, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    22.7 s  ! [   17.404654][    T1] init: Service 'mdnsd' (pid 1493) exited with status 4 oneshot service took 9.023000 seconds in background
+    30.5 s  power off: rc 0 after 9.1 s
+    30.6 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    30.6 s  end: checked
+uptime 4573 s | rc=0 | before: free 4041 MiB, wired 2878 MiB | after: free 3395 MiB, wired 2858 MiB
+kernel: machines: 2048 MiB in 23178 runs,4 MiB in 28 runs; other driver messages: none
+
+=== 2027-01-02 00:02:52  program=avd.py
+gunyah, as Android Studio starts it
+     7.7 s  kernel
+     7.8 s  ! [    0.005499][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     7.9 s  first stage
+     8.0 s  virtio disks
+     8.0 s  partitions
+     8.1 s  second stage
+     8.8 s  ! [    1.086499][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 302) exited with status 254 oneshot service took 0.030000 seconds in background
+     9.0 s  ! [    1.275819][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 340) exited with status 1 waiting took 0.007000 seconds
+     9.5 s  zygote
+     9.5 s  ! [    1.814122][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 431) exited with status 1 oneshot service took 0.009000 seconds in background
+     9.8 s  SurfaceFlinger
+     9.8 s  ! [    2.048139][    T1] init: Service 'misctrl' (pid 486) exited with status 1 oneshot service took 0.010000 seconds in background
+     9.8 s  adbd
+    10.7 s  adb online
+    17.2 s  boot completed
+    17.3 s  the test app is there from before
+    22.7 s  instrumentation: file=true; sha256_mib_s=1 thread 757, 4 threads 1396; starts=242; window=true; -1
+    26.5 s  scrolling: 99 frames, janky 20 (20.20%), p50 16ms, p90 25ms
+    26.6 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    26.7 s  lmkd kills 14, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    27.7 s  ! [   19.963659][    T1] init: Service 'mdnsd' (pid 1474) exited with status 4 oneshot service took 11.609000 seconds in background
+    36.6 s  power off: rc 0 after 9.8 s
+    36.6 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    36.6 s  end: checked
+uptime 4613 s | rc=0 | before: free 3409 MiB, wired 2824 MiB | after: free 3682 MiB, wired 2875 MiB
+kernel: machines: 2048 MiB in 26862 runs,4 MiB in 32 runs; other driver messages: none
+
+=== 2027-01-02 00:03:32  program=avd.py
+gunyah, as Android Studio starts it
+     5.3 s  kernel
+     5.4 s  ! [    0.005132][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     5.6 s  first stage
+     5.6 s  virtio disks
+     5.7 s  partitions
+     5.7 s  second stage
+     6.5 s  ! [    1.191612][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 305) exited with status 254 oneshot service took 0.027000 seconds in background
+     6.8 s  ! [    1.458507][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 344) exited with status 1 waiting took 0.011000 seconds
+     7.3 s  zygote
+     7.4 s  ! [    2.027774][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 435) exited with status 1 oneshot service took 0.013000 seconds in background
+     7.7 s  SurfaceFlinger
+     7.7 s  ! [    2.344968][    T1] init: Service 'misctrl' (pid 490) exited with status 1 oneshot service took 0.018000 seconds in background
+     7.7 s  adbd
+     8.5 s  adb online
+    15.0 s  boot completed
+    15.1 s  the test app is there from before
+    20.0 s  instrumentation: file=true; sha256_mib_s=1 thread 1031, 4 threads 1750; starts=244; window=true; -1
+    23.6 s  scrolling: 104 frames, janky 17 (16.35%), p50 16ms, p90 32ms
+    23.7 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    23.8 s  lmkd kills 18, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    25.0 s  ! [   19.660368][    T1] init: Service 'mdnsd' (pid 1480) exited with status 4 oneshot service took 10.693000 seconds in background
+    32.1 s  power off: rc 0 after 8.2 s
+    32.2 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    32.2 s  end: checked
+uptime 4648 s | rc=0 | before: free 3663 MiB, wired 2879 MiB | after: free 2965 MiB, wired 3145 MiB
+kernel: machines: 2048 MiB in 25663 runs,4 MiB in 48 runs; other driver messages: none
+
+=== 2027-01-02 00:04:07  program=avd.py
+gunyah, as Android Studio starts it
+     6.6 s  ! qemu-system-aarch64-headless: gunyah: can't allocate 2048 MiB of RAM: Cannot allocate memory (driver 0xe00002bd). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+     7.5 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+     7.5 s  end: the emulator ended, rc 1
+uptime 4659 s | rc=1 | before: free 3156 MiB, wired 3042 MiB | after: free 3372 MiB, wired 2903 MiB
+kernel: machines: ; other driver messages: memory: 3 after 2020 of 2048 MiB
+
+=== 2027-01-02 00:04:18  program=avd.py
+gunyah, as Android Studio starts it, options -gpu swiftshader
+    11.0 s  kernel
+    11.1 s  ! [    0.007065][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+    11.2 s  first stage
+    11.2 s  virtio disks
+    11.2 s  partitions
+    11.3 s  second stage
+    11.9 s  ! [    0.967047][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 306) exited with status 254 oneshot service took 0.012000 seconds in background
+    12.1 s  ! [    1.158037][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 345) exited with status 1 waiting took 0.008000 seconds
+    12.6 s  zygote
+    12.6 s  ! [    1.655996][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 436) exited with status 1 oneshot service took 0.008000 seconds in background
+    12.8 s  SurfaceFlinger
+    12.9 s  ! [    1.886180][    T1] init: Service 'misctrl' (pid 491) exited with status 1 oneshot service took 0.010000 seconds in background
+    12.9 s  adbd
+    13.8 s  adb online
+    53.3 s  boot completed
+    53.5 s  the test app is there from before
+    65.4 s  instrumentation: file=true; sha256_mib_s=1 thread 642, 4 threads 1115; starts=246; window=true; -1
+    71.4 s  scrolling: 10 frames, janky 10 (100.00%), p50 125ms, p90 150ms
+    71.6 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    71.7 s  lmkd kills 21, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    72.9 s  ! [   61.927363][    T1] init: Service 'mdnsd' (pid 1535) exited with status 4 oneshot service took 20.799000 seconds in background
+    80.0 s  power off: rc 0 after 8.2 s
+    80.1 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    80.1 s  end: checked
+uptime 4743 s | rc=0 | before: free 3165 MiB, wired 3054 MiB | after: free 3150 MiB, wired 2912 MiB
+kernel: machines: 2048 MiB in 25386 runs,4 MiB in 62 runs; other driver messages: none
+
+=== 2027-01-02 00:05:42  program=avd.py
+gunyah, as Android Studio starts it, options -gpu swiftshader
+     7.1 s  kernel
+     7.1 s  ! [    0.009764][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     7.2 s  first stage
+     7.3 s  virtio disks
+     7.3 s  partitions
+     7.3 s  second stage
+     8.0 s  ! [    0.962346][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 305) exited with status 254 oneshot service took 0.004000 seconds in background
+     8.2 s  ! [    1.177448][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 343) exited with status 1 waiting took 0.007000 seconds
+     8.7 s  zygote
+     8.7 s  ! [    1.707855][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 434) exited with status 1 oneshot service took 0.009000 seconds in background
+     9.0 s  SurfaceFlinger
+     9.0 s  ! [    1.943604][    T1] init: Service 'misctrl' (pid 490) exited with status 1 oneshot service took 0.010000 seconds in background
+     9.0 s  adbd
+     9.6 s  adb online
+    49.2 s  boot completed
+    49.5 s  the test app is there from before
+    61.9 s  instrumentation: file=true; sha256_mib_s=1 thread 854, 4 threads 949; starts=248; window=true; -1
+    67.2 s  scrolling: 6 frames, janky 6 (100.00%), p50 89ms, p90 150ms
+    67.3 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    67.4 s  lmkd kills 16, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    68.4 s  ! [   61.409829][    T1] init: Service 'mdnsd' (pid 1536) exited with status 4 oneshot service took 20.198999 seconds in background
+    75.9 s  power off: rc 0 after 8.4 s
+    75.9 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    75.9 s  end: checked
+uptime 4822 s | rc=0 | before: free 3077 MiB, wired 2864 MiB | after: free 3112 MiB, wired 2835 MiB
+kernel: machines: 2048 MiB in 26368 runs,4 MiB in 54 runs; other driver messages: none
+
+=== 2027-01-02 00:07:01  program=avd.py
+gunyah, as Android Studio starts it, options -gpu swiftshader
+    11.1 s  kernel
+    11.2 s  ! [    0.006025][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+    11.3 s  first stage
+    11.4 s  virtio disks
+    11.4 s  partitions
+    11.5 s  second stage
+    12.3 s  ! [    1.211788][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 306) exited with status 254 oneshot service took 0.037000 seconds in background
+    12.5 s  ! [    1.419285][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 346) exited with status 1 waiting took 0.009000 seconds
+    13.1 s  zygote
+    13.2 s  ! [    2.063955][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 437) exited with status 1 oneshot service took 0.010000 seconds in background
+    13.4 s  SurfaceFlinger
+    13.4 s  ! [    2.310877][    T1] init: Service 'misctrl' (pid 492) exited with status 1 oneshot service took 0.011000 seconds in background
+    13.5 s  adbd
+    15.0 s  adb online
+    60.9 s  boot completed
+    61.0 s  the test app is there from before
+    68.9 s  instrumentation: file=true; sha256_mib_s=1 thread 900, 4 threads 1222; starts=250; window=true; -1
+    75.5 s  scrolling: 9 frames, janky 7 (77.78%), p50 101ms, p90 150ms
+    75.6 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    75.6 s  lmkd kills 8, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    76.9 s  ! [   65.806719][    T1] init: Service 'mdnsd' (pid 1543) exited with status 4 oneshot service took 16.749001 seconds in background
+    85.0 s  power off: rc 0 after 9.3 s
+    85.1 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    85.1 s  end: checked
+uptime 4910 s | rc=0 | before: free 3132 MiB, wired 2850 MiB | after: free 3426 MiB, wired 2832 MiB
+kernel: machines: 2048 MiB in 26785 runs,4 MiB in 64 runs; other driver messages: none
+
+=== 2027-01-02 00:08:29  program=avd.py
+gunyah, as Android Studio starts it, options -gpu swiftshader
+     5.2 s  kernel
+     5.3 s  ! [    0.008465][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     5.4 s  first stage
+     5.4 s  virtio disks
+     5.5 s  partitions
+     5.5 s  second stage
+     6.2 s  ! [    1.012338][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 304) exited with status 254 oneshot service took 0.024000 seconds in background
+     6.4 s  ! [    1.218168][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 342) exited with status 1 waiting took 0.007000 seconds
+     6.9 s  zygote
+     6.9 s  ! [    1.766451][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 435) exited with status 1 oneshot service took 0.009000 seconds in background
+     7.2 s  SurfaceFlinger
+     7.2 s  ! [    2.016517][    T1] init: Service 'misctrl' (pid 491) exited with status 1 oneshot service took 0.016000 seconds in background
+     7.3 s  adbd
+     8.5 s  adb online
+    47.6 s  boot completed
+    47.9 s  the test app is there from before
+    56.3 s  instrumentation: file=true; sha256_mib_s=1 thread 1236, 4 threads 2101; starts=252; window=true; -1
+    63.3 s  scrolling: 24 frames, janky 18 (75.00%), p50 61ms, p90 93ms
+    63.4 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    63.5 s  lmkd kills 16, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    64.6 s  ! [   59.414709][    T1] init: Service 'mdnsd' (pid 1531) exited with status 4 oneshot service took 17.856001 seconds in background
+    71.6 s  power off: rc 0 after 8.0 s
+    71.7 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    71.7 s  end: checked
+uptime 4985 s | rc=0 | before: free 3411 MiB, wired 2832 MiB | after: free 3084 MiB, wired 2820 MiB
+kernel: machines: 2048 MiB in 25187 runs,4 MiB in 63 runs; other driver messages: none
+
+=== 2027-01-02 00:09:44  program=avd.py
+gunyah, as Android Studio starts it, options -gpu swiftshader
+     9.3 s  kernel
+     9.4 s  ! [    0.009942][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     9.5 s  first stage
+     9.5 s  virtio disks
+     9.6 s  partitions
+     9.6 s  second stage
+    10.3 s  ! [    1.001490][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 301) exited with status 254 oneshot service took 0.030000 seconds in background
+    10.6 s  ! [    1.263329][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 341) exited with status 1 waiting took 0.006000 seconds
+    11.0 s  zygote
+    11.1 s  ! [    1.774123][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 433) exited with status 1 oneshot service took 0.010000 seconds in background
+    11.3 s  SurfaceFlinger
+    11.3 s  ! [    2.008331][    T1] init: Service 'misctrl' (pid 489) exited with status 1 oneshot service took 0.010000 seconds in background
+    11.4 s  adbd
+    12.7 s  adb online
+    53.5 s  boot completed
+    53.9 s  the test app is there from before
+    61.4 s  instrumentation: file=true; sha256_mib_s=1 thread 991, 4 threads 1817; starts=254; window=true; -1
+    68.3 s  scrolling: 12 frames, janky 12 (100.00%), p50 109ms, p90 150ms
+    68.4 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    68.5 s  lmkd kills 12, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    71.1 s  ! [   61.796564][    T1] init: Service 'mdnsd' (pid 1517) exited with status 4 oneshot service took 18.323000 seconds in background
+    77.5 s  power off: rc 0 after 8.9 s
+    77.5 s  processes left: ['qemu-system-aarch64-headless']; pressure 1, swapouts 0, CPU limit 100 %
+    77.5 s  end: checked
+uptime 5066 s | rc=0 | before: free 3075 MiB, wired 2820 MiB | after: free 2974 MiB, wired 2840 MiB
+kernel: machines: 2048 MiB in 26387 runs,4 MiB in 32 runs; other driver messages: none
+
+=== 2027-01-02 00:11:02  program=avd.py
+gunyah, as Android Studio starts it
+    22.9 s  kernel
+    23.0 s  ! [    0.007528][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+    23.1 s  first stage
+    23.1 s  virtio disks
+    23.2 s  partitions
+    23.2 s  second stage
+    23.9 s  ! [    0.996549][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 303) exited with status 254 oneshot service took 0.030000 seconds in background
+    24.1 s  ! [    1.188104][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 343) exited with status 1 waiting took 0.008000 seconds
+    24.6 s  zygote
+    24.6 s  ! [    1.711726][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 433) exited with status 1 oneshot service took 0.007000 seconds in background
+    24.8 s  SurfaceFlinger
+    24.9 s  ! [    1.965383][    T1] init: Service 'misctrl' (pid 488) exited with status 1 oneshot service took 0.030000 seconds in background
+    24.9 s  adbd
+    25.5 s  adb online
+    32.0 s  boot completed
+    32.1 s  the test app is there from before
+    37.6 s  instrumentation: file=true; sha256_mib_s=1 thread 1398, 4 threads 1540; starts=256; window=true; -1
+    41.2 s  scrolling: 90 frames, janky 20 (22.22%), p50 16ms, p90 32ms
+    41.3 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    41.4 s  lmkd kills 14, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    42.5 s  ! [   19.594907][    T1] init: Service 'mdnsd' (pid 1480) exited with status 4 oneshot service took 11.169000 seconds in background
+    50.6 s  power off: rc 0 after 9.2 s
+    50.7 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    50.7 s  end: checked
+uptime 5116 s | rc=0 | before: free 156 MiB, wired 4881 MiB | after: free 3328 MiB, wired 2855 MiB
+kernel: machines: 2048 MiB in 27394 runs,4 MiB in 64 runs; other driver messages: none
+

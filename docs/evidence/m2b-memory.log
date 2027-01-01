@@ -34,3 +34,7 @@ NOTE: macOS 26C91, firmware and kernel onepluspad-2pro-macos 1.2.0 (021d2f3665df
 uptime 136 s | rc=0 | before: free 2104 MiB, wired 2177 MiB | after: free 2101 MiB, wired 2145 MiB
 kernel: machines: ; other driver messages: none
 
+=== 2027-01-02 00:20  the failure at uptime 4659 s
+NOTE: cold-gpu5 in m2b-avd.log, about 78 minutes and 20 machines after the start: "memory: 3 after 2020 of 2048 MiB", with 3156 MiB free, 3042 MiB wired, pressure 1. The next nine requests for 2048 MiB came. So a request can fail once and the next one succeed.
+NOTE: this kernel does not print the line vm_page_find_contiguous(...) when the search fails: log stream ran during that failure and shows the driver's message only, and log show finds no other. scanned, stole and wired are not to be had without another kernel.
+

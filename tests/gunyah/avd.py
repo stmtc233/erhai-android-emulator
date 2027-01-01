@@ -262,6 +262,7 @@ def main():
     p.add_argument('--pace', type=int, default=0)
     p.add_argument('--shots', action='store_true')
     p.add_argument('--env', action='append', default=[], metavar='NAME=VALUE', help='for the emulator, after the others are cleared')
+    p.add_argument('--cold', action='store_true', help='with --plain: no quick boot')
     p.add_argument('--window', action='store_true', help='with its window, which appears on the desktop')
     p.add_argument('--gpu', default='swiftshader', choices=['swiftshader', 'host', 'angle', 'swangle', 'auto'])
     p.add_argument('--plain', action='store_true')
@@ -277,7 +278,7 @@ def main():
         (folder / 'config.ini').write_text(CONFIG)
         (AVDS / f'{AVD}.ini').write_text(f'avd.ini.encoding=UTF-8\npath={folder}\ntarget=android-37.0\n')
     config = [line for line in (folder / 'config.ini').read_text().splitlines() if not re.match(r'(hw\.ramSize|hw\.gpu\.mode|hw\.cpu\.ncore|fastboot\.\w+) *=', line)]
-    config += ['hw.ramSize=2048', 'hw.cpu.ncore=4', 'hw.gpu.mode=auto', 'fastboot.forceColdBoot=no', 'fastboot.forceFastBoot=yes'] if o.plain else ['hw.gpu.mode=swiftshader', 'fastboot.forceColdBoot=yes']
+    config += ['hw.ramSize=2048', 'hw.cpu.ncore=4', 'hw.gpu.mode=auto', 'fastboot.forceColdBoot=' + ('yes' if o.cold else 'no'), 'fastboot.forceFastBoot=' + ('no' if o.cold else 'yes')] if o.plain else ['hw.gpu.mode=swiftshader', 'fastboot.forceColdBoot=yes']
     config = [line for line in config if not line.startswith('hw.camera.back')] + ['hw.camera.back=emulated']
     (folder / 'config.ini').write_text('\n'.join(config) + '\n')
     subprocess.run([SDK / 'platform-tools/adb', 'start-server'], env=ENV, capture_output=True, timeout=30)

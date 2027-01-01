@@ -28,7 +28,7 @@ for _ in range(50):
 time.sleep(1)
 say(pid.isdigit(), f'the app waits for a debugger: pid {pid}')
 port = avd.adb('forward', 'tcp:0', f'jdwp:{pid}').strip()
-jdb = subprocess.Popen(['jdb', '-connect', f'com.sun.jdi.SocketAttach:hostname=127.0.0.1,port={port}', '-sourcepath', str(pathlib.Path(__file__).parent / 'app/src')],
+jdb = subprocess.Popen(['jdb', '-J-Duser.language=en', '-connect', f'com.sun.jdi.SocketAttach:hostname=127.0.0.1,port={port}', '-sourcepath', str(pathlib.Path(__file__).parent / 'app/src')],
                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=0)
 seen = ''
 
@@ -43,7 +43,7 @@ threading.Thread(target=read, daemon=True).start()
 
 
 def ask(command, expect, what, limit=20):
-    at = len(seen)
+    at = len(seen) if command else 0
     if command:
         jdb.stdin.write(command + '\n')
     until = time.time() + limit
@@ -57,7 +57,7 @@ def ask(command, expect, what, limit=20):
 try:
     ask('', r'Initializing jdb|> ', 'attach')
     ask(f'stop at {APP}.Main:{line}', r'(Deferring|Set) .*breakpoint [^\n]*', 'breakpoint')
-    ask('resume', r'Breakpoint hit:[^\n]*line=\d+', 'hit')
+    ask('', r'Breakpoint hit:[^\n]*line=\d+', 'hit')   # jdb lets the app go on when it attaches
     time.sleep(.5)
     ask('where', r'\[1\][^\n]*Main\.java:\d+', 'stack')
     shown = ask(f'print {APP}.Main.starts', r'starts = \d+', 'print')
