@@ -629,3 +629,209 @@ gunyah, 2048 MiB, 4 cores, host
 rc=1 | before: free 3069 MiB, wired 2618 MiB | after: free 3133 MiB, wired 2591 MiB
 kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 1759 of 2048 MiB
 
+=== 2027-01-01 22:49:14  program=avd.py
+gunyah, 2048 MiB, 4 cores, host
+    14.5 s  kernel
+    14.5 s  ! [    0.006811][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+    14.7 s  first stage
+    14.7 s  virtio disks
+    14.7 s  partitions
+    14.8 s  second stage
+    15.6 s  ! [    1.128078][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 306) exited with status 254 oneshot service took 0.029000 seconds in background
+    15.8 s  ! [    1.334250][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 344) exited with status 1 waiting took 0.007000 seconds
+    16.4 s  zygote
+    16.4 s  ! [    1.965871][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 434) exited with status 1 oneshot service took 0.008000 seconds in background
+    16.7 s  SurfaceFlinger
+    16.7 s  ! [    2.216154][    T1] init: Service 'misctrl' (pid 490) exited with status 1 oneshot service took 0.025000 seconds in background
+    16.7 s  adbd
+    17.1 s  adb online
+    21.4 s  boot completed
+    21.6 s  the test app is there from before
+    24.6 s  instrumentation: file=true; sha256_mib_s=1 thread 834, 4 threads 2847; starts=76; window=true; -1
+    28.2 s  scrolling: 91 frames, janky 15 (16.48%), p50 16ms, p90 24ms
+    28.3 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    28.6 s  apps: com.android.settings, com.android.chrome, com.google.android.deskclock, com.google.android.calendar, com.google.android.contacts, com.google.android.apps.photos, dev.erhai.check
+    61.3 s  memory, 10 apps: footprint 2379 MB, rss 2206, mem/compressed/threads/ports 2379M 0B 114 319, fds 87 | free 191, compressor 884, wired 4644, swap 0.00M, pressure 1
+    89.3 s  memory, 20 apps: footprint 2416 MB, rss 2197, mem/compressed/threads/ports 2416M 30M 116 325, fds 87 | free 243, compressor 913, wired 4733, swap 0.00M, pressure 1
+   115.8 s  memory, 30 apps: footprint 2529 MB, rss 2303, mem/compressed/threads/ports 2529M 37M 116/1 327, fds 87 | free 132, compressor 914, wired 4915, swap 0.00M, pressure 1
+   115.9 s  use: 30 apps opened; lmkd kills 45, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   143.2 s  memory, 40 apps: footprint 2462 MB, rss 2193, mem/compressed/threads/ports 2462M 82M 115/1 324, fds 87 | free 222, compressor 948, wired 4800, swap 0.00M, pressure 1
+   169.8 s  memory, 50 apps: footprint 2498 MB, rss 2242, mem/compressed/threads/ports 2498M 82M 113 318, fds 87 | free 169, compressor 931, wired 4694, swap 0.00M, pressure 1
+   195.8 s  memory, 60 apps: footprint 2416 MB, rss 2213, mem/compressed/threads/ports 2416M 16M 113 318, fds 87 | free 326, compressor 927, wired 4703, swap 0.00M, pressure 1
+   195.9 s  use: 60 apps opened; lmkd kills 45, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   222.5 s  memory, 70 apps: footprint 2443 MB, rss 2213, mem/compressed/threads/ports 2443M 65M 114 321, fds 87 | free 71, compressor 961, wired 4924, swap 0.00M, pressure 1
+   249.1 s  memory, 80 apps: footprint 2496 MB, rss 2245, mem/compressed/threads/ports 2496M 83M 113/1 318, fds 87 | free 443, compressor 1063, wired 4970, swap 0.00M, pressure 1
+   276.5 s  memory, 90 apps: footprint 2465 MB, rss 2195, mem/compressed/threads/ports 2465M 83M 112 315, fds 87 | free 193, compressor 1061, wired 4882, swap 0.00M, pressure 1
+   276.6 s  use: 90 apps opened; lmkd kills 45, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   302.4 s  memory, 100 apps: footprint 2565 MB, rss 2260, mem/compressed/threads/ports 2565M 85M 114 321, fds 87 | free 249, compressor 1063, wired 4763, swap 0.00M, pressure 1
+   331.1 s  memory, 110 apps: footprint 2483 MB, rss 2197, mem/compressed/threads/ports 2483M 85M 113 318, fds 87 | free 202, compressor 1022, wired 4830, swap 0.00M, pressure 1
+   358.9 s  memory, 120 apps: footprint 2516 MB, rss 2232, mem/compressed/threads/ports 2516M 110M 113 318, fds 87 | free 224, compressor 1179, wired 4925, swap 0.00M, pressure 1
+   359.0 s  use: 120 apps opened; lmkd kills 45, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   385.3 s  memory, 130 apps: footprint 2545 MB, rss 2223, mem/compressed/threads/ports 2545M 111M 113 318, fds 87 | free 521, compressor 1254, wired 4897, swap 0.00M, pressure 1
+   413.4 s  memory, 140 apps: footprint 2556 MB, rss 2293, mem/compressed/threads/ports 2556M 111M 114 321, fds 87 | free 554, compressor 1262, wired 5010, swap 0.00M, pressure 1
+   440.6 s  memory, 150 apps: footprint 2626 MB, rss 2316, mem/compressed/threads/ports 2626M 121M 115 324, fds 87 | free 152, compressor 1203, wired 5201, swap 0.00M, pressure 1
+   440.7 s  use: 150 apps opened; lmkd kills 45, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   467.9 s  memory, 160 apps: footprint 2567 MB, rss 2247, mem/compressed/threads/ports 2567M 127M 112 315, fds 87 | free 388, compressor 1218, wired 4865, swap 0.00M, pressure 1
+   495.0 s  memory, 170 apps: footprint 2666 MB, rss 2261, mem/compressed/threads/ports 2659M 140M 114/4 321, fds 87 | free 240, compressor 1276, wired 5361, swap 0.00M, pressure 1
+   522.3 s  memory, 180 apps: footprint 2592 MB, rss 2267, mem/compressed/threads/ports 2592M 140M 113 318, fds 87 | free 335, compressor 1250, wired 4925, swap 0.00M, pressure 1
+   522.5 s  use: 180 apps opened; lmkd kills 45, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   550.4 s  memory, 190 apps: footprint 2616 MB, rss 2293, mem/compressed/threads/ports 2616M 148M 113 318, fds 87 | free 836, compressor 1294, wired 5027, swap 0.00M, pressure 1
+   576.0 s  memory, 200 apps: footprint 2639 MB, rss 2308, mem/compressed/threads/ports 2639M 148M 113 318, fds 87 | free 580, compressor 1294, wired 5032, swap 0.00M, pressure 1
+   602.6 s  memory, 210 apps: footprint 2651 MB, rss 2324, mem/compressed/threads/ports 2651M 148M 114 321, fds 87 | free 167, compressor 1293, wired 4982, swap 0.00M, pressure 1
+   602.8 s  use: 210 apps opened; lmkd kills 45, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   629.2 s  memory, 220 apps: footprint 2720 MB, rss 2378, mem/compressed/threads/ports 2720M 151M 116 327, fds 87 | free 332, compressor 1318, wired 5017, swap 0.00M, pressure 1
+   630.4 s  use: 220 apps opened, am start -W takes 164 ms (median), 1600 at most; screenshots without a picture: none; lmkd kills 45, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   630.6 s  lmkd kills 45, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   631.3 s  ! [  616.848860][    T1] init: Service 'mdnsd' (pid 1345) exited with status 4 oneshot service took 610.815002 seconds in background
+   638.9 s  power off: rc 0 after 8.2 s
+   638.9 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   638.9 s  end: checked
+uptime 797 s | rc=0 | before: free 1737 MiB, wired 2202 MiB | after: free 3261 MiB, wired 2434 MiB
+kernel: machines: 2048 MiB in 22678 runs,4 MiB in 30 runs; other driver messages: memory: 14 after 0 of 4 MiB
+
+=== 2027-01-01 23:00:55  program=avd.py
+gunyah, 2048 MiB, 4 cores, angle, ANGLE_DEFAULT_PLATFORM=vulkan ANDROID_EMU_VK_ICD=kosmickrisp VK_ICD_FILENAMES=emulator-gunyah/lib64/vulkan/libkosmickrisp_icd.json VK_DRIVER_FILES=emulator-gunyah/lib64/vulkan/libkosmickrisp_icd.json
+     6.8 s  kernel
+     6.9 s  ! [    0.005130][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     7.0 s  first stage
+     7.0 s  virtio disks
+     7.1 s  partitions
+     7.2 s  second stage
+     7.9 s  ! [    1.108682][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 309) exited with status 254 oneshot service took 0.033000 seconds in background
+     8.2 s  ! [    1.334834][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 347) exited with status 1 waiting took 0.009000 seconds
+     8.7 s  zygote
+     8.7 s  ! [    1.870196][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 439) exited with status 1 oneshot service took 0.009000 seconds in background
+     8.9 s  SurfaceFlinger
+     8.9 s  ! [    2.100152][    T1] init: Service 'misctrl' (pid 492) exited with status 1 oneshot service took 0.020000 seconds in background
+     9.0 s  adbd
+     9.6 s  adb online
+    20.7 s  boot completed
+    26.5 s  install: Install command complete in 5440 ms
+    39.8 s  instrumentation: file=true; sha256_mib_s=1 thread 1241, 4 threads 1640; starts=109; window=true; -1
+    44.7 s  scrolling: 74 frames, janky 42 (56.76%), p50 46ms, p90 69ms
+    44.8 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+   215.1 s  ! [  208.253772][    T1] init: Service 'mdnsd' (pid 1350) exited with status 4 oneshot service took 195.132996 seconds in background
+Traceback (most recent call last):
+  File "~/Documents/erhai-android-emulator/repo/tests/gunyah/./avd.py", line 371, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "~/Documents/erhai-android-emulator/repo/tests/gunyah/./avd.py", line 323, in main
+    settle(o.settle, emulator.pid, say)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Documents/erhai-android-emulator/repo/tests/gunyah/./avd.py", line 191, in settle
+    say(f'after {secs} s alone: the emulator has {cpu(pid)}, load {adb("shell", "cat", "/proc/loadavg")}')
+                                                  ~~~^^^^^
+  File "~/Documents/erhai-android-emulator/repo/tests/gunyah/./avd.py", line 154, in cpu
+    before, from_ = spent(), time.time()
+                    ~~~~~^^
+  File "~/Documents/erhai-android-emulator/repo/tests/gunyah/./avd.py", line 152, in spent
+    minutes, seconds = subprocess.run(['ps', '-o', 'time=', '-p', str(pid)], capture_output=True, text=True).stdout.strip().rsplit(':', 1)
+    ^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
+uptime 1105 s | rc=1 | before: free 1585 MiB, wired 2602 MiB | after: free 3854 MiB, wired 2379 MiB
+kernel: machines: 2048 MiB in 24910 runs,memory: 14 after 0 of 4 MiB,4 MiB in 42 runs; other driver messages: none
+
+=== 2027-01-01 23:05:33  program=kk.sh
+gunyah, 2048 MiB, 4 cores, host, ANDROID_EGL_ON_EGL=1 ANGLE_DEFAULT_PLATFORM=vulkan ANDROID_EMU_VK_ICD=kosmickrisp VK_ICD_FILENAMES=emulator-gunyah/lib64/vulkan/libkosmickrisp_icd.json VK_DRIVER_FILES=emulator-gunyah/lib64/vulkan/libkosmickrisp_icd.json DYLD_LIBRARY_PATH=emulator-gunyah/lib64/gles_angle:emulator-gunyah/lib64/vulkan:emulator-gunyah/lib64
+     8.5 s  kernel
+     8.6 s  ! [    0.008383][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     8.7 s  first stage
+     8.7 s  virtio disks
+     8.7 s  partitions
+     8.8 s  second stage
+     9.4 s  ! [    0.969863][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 302) exited with status 254 oneshot service took 0.004000 seconds in background
+     9.7 s  ! [    1.186797][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 341) exited with status 1 waiting took 0.009000 seconds
+    10.2 s  zygote
+    10.2 s  ! [    1.710289][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 433) exited with status 1 oneshot service took 0.010000 seconds in background
+    10.4 s  SurfaceFlinger
+    10.4 s  ! [    1.945132][    T1] init: Service 'misctrl' (pid 489) exited with status 1 oneshot service took 0.012000 seconds in background
+    10.5 s  adbd
+    11.7 s  adb online
+    39.5 s  boot completed
+    40.3 s  the test app is there from before
+    46.3 s  instrumentation: file=true; sha256_mib_s=1 thread 979, 4 threads 2115; starts=111; window=true; -1
+    51.6 s  scrolling: 86 frames, janky 16 (18.60%), p50 16ms, p90 44ms
+    51.6 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    52.0 s  apps: com.android.settings, com.android.chrome, com.google.android.deskclock, com.google.android.calendar, com.google.android.contacts, com.google.android.apps.photos, dev.erhai.check
+   278.8 s  use: 0 apps opened, am start -W takes 0 ms (median), 0 at most; screenshots without a picture: none; lmkd kills 17, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   278.9 s  lmkd kills 17, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   279.0 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   279.0 s  end: FAIL: the emulator ended too early, rc -6
+uptime 1416 s | rc=1 | before: free 3801 MiB, wired 2369 MiB | after: free 5609 MiB, wired 2347 MiB
+kernel: machines: 2048 MiB in 21059 runs,4 MiB in 32 runs; other driver messages: none
+
+=== 2027-01-01 23:10:58  program=avd.py
+gunyah, 2048 MiB, 4 cores, auto
+    14.9 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    14.9 s  end: the emulator ended, rc 1
+uptime 1477 s | rc=1 | before: free 5479 MiB, wired 2363 MiB | after: free 4972 MiB, wired 2412 MiB
+kernel: machines: ; other driver messages: none
+
+=== 2027-01-01 23:11:44  program=avd.py
+gunyah, 2048 MiB, 4 cores, auto, VK_ICD_FILENAMES=emulator-gunyah/lib64/vulkan/libkosmickrisp_icd.json VK_DRIVER_FILES=emulator-gunyah/lib64/vulkan/libkosmickrisp_icd.json
+    10.3 s  kernel
+    10.4 s  ! [    0.007407][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+    10.5 s  first stage
+    10.5 s  virtio disks
+    10.5 s  partitions
+    10.6 s  second stage
+    11.3 s  ! [    1.064877][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 305) exited with status 254 oneshot service took 0.031000 seconds in background
+    11.8 s  ! [    1.546846][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 345) exited with status 1 waiting took 0.008000 seconds
+    12.3 s  zygote
+    12.3 s  ! [    2.072807][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 436) exited with status 1 oneshot service took 0.008000 seconds in background
+    12.6 s  SurfaceFlinger
+    12.6 s  ! [    2.310002][    T1] init: Service 'misctrl' (pid 491) exited with status 1 oneshot service took 0.015000 seconds in background
+    12.6 s  adbd
+    13.8 s  adb online
+    17.1 s  boot completed
+    17.2 s  the test app is there from before
+    23.2 s  instrumentation: file=true; sha256_mib_s=1 thread 788, 4 threads 1212; starts=113; window=true; -1
+    26.8 s  scrolling: 89 frames, janky 16 (17.98%), p50 16ms, p90 20ms
+    26.9 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    27.4 s  apps: com.android.settings, com.android.chrome, com.google.android.deskclock, com.google.android.calendar, com.google.android.contacts, com.google.android.apps.photos, dev.erhai.check
+   224.0 s  use: 0 apps opened, am start -W takes 0 ms (median), 0 at most; screenshots without a picture: none; lmkd kills 25, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   224.0 s  lmkd kills 25, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   224.1 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   224.1 s  end: FAIL: the emulator ended too early, rc 0
+uptime 1732 s | rc=1 | before: free 4886 MiB, wired 2378 MiB | after: free 3843 MiB, wired 2488 MiB
+kernel: machines: 2048 MiB in 20421 runs,4 MiB in 32 runs; other driver messages: none
+
+=== 2027-01-01 23:15:54  program=avd.py
+gunyah, 2048 MiB, 4 cores, auto
+    32.9 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    32.9 s  end: the emulator ended, rc 1
+uptime 1791 s | rc=1 | before: free 3721 MiB, wired 2503 MiB | after: free 3645 MiB, wired 2524 MiB
+kernel: machines: ; other driver messages: none
+
+=== 2027-01-01 23:16:32  program=avd.py
+gunyah, 2048 MiB, 4 cores, auto, VK_ICD_FILENAMES=emulator-gunyah/lib64/vulkan/libkosmickrisp_icd.json
+     9.5 s  kernel
+     9.5 s  ! [    0.006555][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     9.7 s  first stage
+     9.7 s  virtio disks
+     9.7 s  partitions
+     9.8 s  second stage
+    10.4 s  ! [    0.995465][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 305) exited with status 254 oneshot service took 0.027000 seconds in background
+    10.8 s  ! [    1.387142][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 344) exited with status 1 waiting took 0.009000 seconds
+    11.3 s  zygote
+    11.3 s  ! [    1.895566][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 436) exited with status 1 oneshot service took 0.007000 seconds in background
+    11.6 s  SurfaceFlinger
+    11.6 s  ! [    2.126441][    T1] init: Service 'misctrl' (pid 491) exited with status 1 oneshot service took 0.016000 seconds in background
+    11.6 s  adbd
+    12.9 s  adb online
+    16.1 s  boot completed
+    16.2 s  the test app is there from before
+    20.6 s  instrumentation: file=true; sha256_mib_s=1 thread 970, 4 threads 3458; starts=115; window=true; -1
+    23.5 s  scrolling: 88 frames, janky 17 (19.32%), p50 16ms, p90 20ms
+    23.6 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    24.0 s  apps: com.android.settings, com.android.chrome, com.google.android.deskclock, com.google.android.calendar, com.google.android.contacts, com.google.android.apps.photos, dev.erhai.check
+   133.3 s  ! [  123.832106][    T1] init: Service 'mdnsd' (pid 1350) exited with status 4 oneshot service took 117.634003 seconds in background
+   145.1 s  use: 0 apps opened, am start -W takes 0 ms (median), 0 at most; screenshots without a picture: none; lmkd kills 20, crashes 0, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   145.2 s  lmkd kills 20, crashes 0, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   145.2 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   145.2 s  end: FAIL: the emulator ended too early, rc 0
+uptime 1941 s | rc=1 | before: free 2148 MiB, wired 3563 MiB | after: free 3431 MiB, wired 2680 MiB
+kernel: machines: 2048 MiB in 24038 runs,4 MiB in 32 runs; other driver messages: none
+
+NOTE on win1 to auto2, 2027-01-01 23:10 to 23:20: kk1 asked for -gpu angle, which does not exist, and got swangle; its traceback is from my power off during --settle. kk2 forced ANGLE under -gpu host: black pictures (GLSL core shaders on GLES) and GPU memory without end while scrolling, until Adreno Metal refused at 3281 MB. win1, auto1: -gpu auto without VK_ICD_FILENAMES, ANGLE finds no driver. win2 (window, 24e6867) and auto2 (cda879e): right; I ended both, so their FAIL "ended too early, rc 0" is mine.
+

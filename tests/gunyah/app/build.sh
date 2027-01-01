@@ -6,8 +6,8 @@ sdk=${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}
 tools=$(ls -d "$sdk"/build-tools/* | tail -1) platform=$(ls -d "$sdk"/platforms/* | tail -1)/android.jar
 : "${JAVA_HOME:=$(/usr/libexec/java_home)}"; export JAVA_HOME PATH="$JAVA_HOME/bin:$PATH"
 out=../target/app; rm -rf "$out"; mkdir -p "$out/classes"
-javac -nowarn --release 17 -cp "$platform" -d "$out/classes" src/*.java
-"$tools/d8" --min-api 34 --lib "$platform" --output "$out" "$out"/classes/dev/erhai/check/*.class
+javac -g -nowarn --release 17 -cp "$platform" -d "$out/classes" src/*.java
+"$tools/d8" --debug --min-api 34 --lib "$platform" --output "$out" "$out"/classes/dev/erhai/check/*.class
 "$tools/aapt2" link -o "$out/raw.apk" -I "$platform" --manifest AndroidManifest.xml
 (cd "$out" && zip -q raw.apk classes.dex)
 "$tools/zipalign" -f 4 "$out/raw.apk" "$out/aligned.apk"
