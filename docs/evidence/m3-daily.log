@@ -71,3 +71,199 @@ NOTE: dmesg needs root, so the kernel's line about the search for contiguous pag
   largest before: Claude Helper (R 391M, Codex (Aperitif  368M, WindowServer     366M, mediaanalysisd   276M, ChatGPT          224M
   largest after: Claude Helper (R 403M, Codex (Aperitif  385M, WindowServer     366M, mediaanalysisd   304M, ChatGPT          227M
   wired by owner, since the first round: VM_KERN_COUNT_WIRED_MANAGED 2421 to 2544, VM_KERN_COUNT_WIRED 3387 to 3510, iokit.IOSurface 607 to 539, org.erhai.driver.Sm8750Gpu 480 to 462, VM_KERN_MEMORY_PTE 299 to 315, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 116, VM_KERN_MEMORY_OSFMK 3 to 5
+03:07:31 round 5, 2048 MiB: uptime 85 min, Android Studio closed, machine 3: NO MEMORY, got 1397 of 2048, 1427 of 2048, 1430 of 2048, 1441 of 2048, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2495, 'wired': 2757, 'compressor': 1517, 'file': 4493, 'anonymous': 4354, 'free_count': 2495}
+  after  {'free': 2670, 'wired': 2627, 'compressor': 1517, 'file': 4440, 'anonymous': 4364, 'free_count': 2670}, pressure 1
+  largest before: Claude Helper (R 411M, Codex (Aperitif  384M, WindowServer     366M, mediaanalysisd   305M, ChatGPT          229M
+  largest after: Claude Helper (R 406M, Codex (Aperitif  383M, WindowServer     366M, mediaanalysisd   304M, ChatGPT          228M
+  wired by owner, since the first round: iokit.IOSurface 607 to 545, org.erhai.driver.Sm8750Gpu 480 to 460, VM_KERN_MEMORY_PTE 299 to 316, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 116, VM_KERN_MEMORY_OSFMK 3 to 5, org.erhai.driver.Sm8750Video 10 to 11, VM_KERN_COUNT_WIRED 3387 to 3386
+03:18:55 round 5, 1536 MiB: uptime 86 min, Android Studio closed, machine 4: 1536 MiB in 21244 runs, asked again 0 times; boot 13.9 s; 40 apps, start 307 ms (median), 1577 at most, lmkd kills 110, crashes 0, native crashes 0, ANRs 0; power off rc 0 after 8.4 s; end: checked
+  before {'free': 2669, 'wired': 2628, 'compressor': 1517, 'file': 4440, 'anonymous': 4365, 'free_count': 2667}
+  after  {'free': 3150, 'wired': 2814, 'compressor': 1519, 'file': 3789, 'anonymous': 4343, 'free_count': 3151}, pressure 1
+  largest before: Claude Helper (R 406M, Codex (Aperitif  383M, WindowServer     366M, mediaanalysisd   304M, ChatGPT          228M
+  largest after: mediaanalysisd   453M, Claude Helper (R 403M, Codex (Aperitif  389M, WindowServer     366M, ChatGPT          230M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED_MANAGED 2421 to 2593, VM_KERN_COUNT_WIRED 3387 to 3559, iokit.IOSurface 607 to 691, VM_KERN_MEMORY_PTE 299 to 318, VM_KERN_MEMORY_IOKIT 31 to 22, org.erhai.driver.Sm8750Gpu 480 to 474, VM_KERN_MEMORY_SECURITY 114 to 116, VM_KERN_MEMORY_OSFMK 3 to 5
+03:37:27 round 6, 2048 MiB: uptime 115 min, Android Studio closed, machine 4: NO MEMORY, got 1553 of 2048, 1558 of 2048, 1571 of 2048, 1573 of 2048, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2947, 'wired': 2694, 'compressor': 1486, 'file': 3958, 'anonymous': 4527, 'free_count': 2950}
+  after  {'free': 3116, 'wired': 2683, 'compressor': 1486, 'file': 3831, 'anonymous': 4501, 'free_count': 3114}, pressure 1
+  largest before: Claude Helper (R 407M, Codex (Aperitif  389M, WindowServer     366M, mediaanalysisd   330M, ChatGPT          232M
+  largest after: Claude Helper (R 397M, Codex (Aperitif  381M, WindowServer     365M, mediaanalysisd   324M, ChatGPT          228M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED_MANAGED 2421 to 2476, VM_KERN_COUNT_WIRED 3387 to 3442, iokit.IOSurface 607 to 577, VM_KERN_MEMORY_PTE 299 to 317, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 116, VM_KERN_MEMORY_OSFMK 3 to 5, org.erhai.driver.Sm8750Gpu 480 to 482
+03:48:53 round 6, 1536 MiB: uptime 116 min, Android Studio closed, machine 5: 1536 MiB in 21086 runs, asked again 0 times; boot 13.9 s; 40 apps, start 369 ms (median), 3136 at most, lmkd kills 159, crashes 0, native crashes 0, ANRs 0; power off rc 0 after 8.5 s; end: checked
+  before {'free': 3114, 'wired': 2683, 'compressor': 1486, 'file': 3831, 'anonymous': 4501, 'free_count': 3114}
+  after  {'free': 3169, 'wired': 2741, 'compressor': 1497, 'file': 3737, 'anonymous': 4473, 'free_count': 3167}, pressure 1
+  largest before: Claude Helper (R 397M, Codex (Aperitif  381M, WindowServer     365M, mediaanalysisd   324M, ChatGPT          228M
+  largest after: Claude Helper (R 399M, Codex (Aperitif  390M, WindowServer     365M, mediaanalysisd   324M, ChatGPT          231M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED_MANAGED 2421 to 2534, VM_KERN_COUNT_WIRED 3387 to 3500, iokit.IOSurface 607 to 577, VM_KERN_MEMORY_PTE 299 to 316, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 116, org.erhai.driver.Sm8750Gpu 480 to 482, VM_KERN_MEMORY_OSFMK 3 to 5
+04:07:31 round 7, 2048 MiB: uptime 145 min, Android Studio closed, machine 5: NO MEMORY, got 1275 of 2048, 1335 of 2048, 1379 of 2048, 1413 of 2048, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2716, 'wired': 2778, 'compressor': 1478, 'file': 4009, 'anonymous': 4632, 'free_count': 2716}
+  after  {'free': 2850, 'wired': 2707, 'compressor': 1478, 'file': 3927, 'anonymous': 4653, 'free_count': 2849}, pressure 1
+  largest before: Claude Helper (R 407M, Codex (Aperitif  389M, mediaanalysisd   374M, WindowServer     365M, ChatGPT          232M
+  largest after: mediaanalysisd   403M, Claude Helper (R 400M, Codex (Aperitif  386M, WindowServer     365M, ChatGPT          229M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED_MANAGED 2421 to 2499, VM_KERN_COUNT_WIRED 3387 to 3465, iokit.IOSurface 607 to 552, org.erhai.driver.Sm8750Gpu 480 to 527, VM_KERN_MEMORY_PTE 299 to 317, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 116, VM_KERN_MEMORY_OSFMK 3 to 5
+04:08:08 round 7, 1536 MiB: uptime 146 min, Android Studio closed, machine 5: NO MEMORY, got 1232 of 1536, 1352 of 1536, 1469 of 1536, 1409 of 1536, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2836, 'wired': 2707, 'compressor': 1478, 'file': 3927, 'anonymous': 4669, 'free_count': 2837}
+  after  {'free': 2849, 'wired': 2677, 'compressor': 1478, 'file': 3916, 'anonymous': 4695, 'free_count': 2847}, pressure 1
+  largest before: mediaanalysisd   413M, Claude Helper (R 400M, Codex (Aperitif  386M, WindowServer     365M, ChatGPT          229M
+  largest after: Claude Helper (R 399M, Codex (Aperitif  385M, mediaanalysisd   375M, WindowServer     365M, ChatGPT          229M
+  wired by owner, since the first round: iokit.IOSurface 607 to 561, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2453, VM_KERN_COUNT_WIRED 3387 to 3419, VM_KERN_MEMORY_PTE 299 to 318, VM_KERN_MEMORY_IOKIT 31 to 22, org.erhai.driver.Sm8750Gpu 480 to 471, VM_KERN_MEMORY_SECURITY 114 to 116, VM_KERN_MEMORY_OSFMK 3 to 5
+04:27:38 round 8, 2048 MiB: uptime 155 min, Android Studio closed, machine 6: 2048 MiB in 26113 runs, asked again 0 times; boot 17.1 s; 40 apps, start 236 ms (median), 1088 at most, lmkd kills 34, crashes 0, native crashes 0, ANRs 0; power off rc 0 after 8.8 s; end: checked
+  before {'free': 2484, 'wired': 2481, 'compressor': 1477, 'file': 4021, 'anonymous': 5152, 'free_count': 2486}
+  after  {'free': 3352, 'wired': 2493, 'compressor': 1533, 'file': 3640, 'anonymous': 4598, 'free_count': 3352}, pressure 1
+  largest before: Claude Helper (R 399M, Codex (Aperitif  386M, WindowServer     365M, ChatGPT          230M, Google Chrome He 212M
+  largest after: Claude Helper (R 403M, Codex (Aperitif  399M, WindowServer     365M, ChatGPT          229M, Codex (Aperitif) 209M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED 3387 to 3252, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2287, org.erhai.driver.Sm8750Gpu 480 to 355, iokit.IOSurface 607 to 486, VM_KERN_MEMORY_PTE 299 to 320, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+04:57:36 round 9, 2048 MiB: uptime 185 min, Android Studio closed, machine 7: 2048 MiB in 26029 runs, asked again 0 times; boot 17.1 s; 40 apps, start 218 ms (median), 1090 at most, lmkd kills 29, crashes 0, native crashes 0, ANRs 0; power off rc 0 after 7.8 s; end: checked
+  before {'free': 2452, 'wired': 2541, 'compressor': 1528, 'file': 4243, 'anonymous': 4851, 'free_count': 2452}
+  after  {'free': 3428, 'wired': 2721, 'compressor': 1634, 'file': 3515, 'anonymous': 4318, 'free_count': 3426}, pressure 1
+  largest before: Claude Helper (R 408M, Codex (Aperitif  399M, WindowServer     365M, ChatGPT          230M, Codex (Aperitif) 209M
+  largest after: Claude Helper (R 405M, Codex (Aperitif  400M, mediaanalysisd   377M, WindowServer     365M, ChatGPT          230M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED_MANAGED 2421 to 2514, VM_KERN_COUNT_WIRED 3387 to 3480, iokit.IOSurface 607 to 550, VM_KERN_MEMORY_PTE 299 to 325, org.erhai.driver.Sm8750Gpu 480 to 490, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+05:27:36 round 10, 2048 MiB: uptime 215 min, Android Studio closed, machine 8: 2048 MiB in 26098 runs, asked again 0 times; boot 16.0 s; 40 apps, start 218 ms (median), 1022 at most, lmkd kills 34, crashes 0, native crashes 0, ANRs 0; power off rc 0 after 8.4 s; end: checked
+  before {'free': 3347, 'wired': 2526, 'compressor': 1628, 'file': 3754, 'anonymous': 4360, 'free_count': 3347}
+  after  {'free': 3396, 'wired': 2498, 'compressor': 1626, 'file': 3354, 'anonymous': 4744, 'free_count': 3392}, pressure 1
+  largest before: Claude Helper (R 421M, Codex (Aperitif  402M, WindowServer     365M, ChatGPT          231M, Codex (Aperitif) 209M
+  largest after: Claude Helper (R 413M, Codex (Aperitif  399M, WindowServer     365M, Google Chrome He 279M, ChatGPT          232M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED 3387 to 3256, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2291, iokit.IOSurface 607 to 486, org.erhai.driver.Sm8750Gpu 480 to 364, VM_KERN_MEMORY_PTE 299 to 328, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+05:47:31 round 11, 2048 MiB: uptime 245 min, Android Studio closed, machine 8: NO MEMORY, got 1562 of 2048, 1568 of 2048, 1569 of 2048, 1572 of 2048, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 3173, 'wired': 2704, 'compressor': 1619, 'file': 3677, 'anonymous': 4444, 'free_count': 3168}
+  after  {'free': 3233, 'wired': 2694, 'compressor': 1619, 'file': 3640, 'anonymous': 4431, 'free_count': 3231}, pressure 1
+  largest before: Claude Helper (R 421M, Codex (Aperitif  397M, mediaanalysisd   380M, WindowServer     365M, ChatGPT          231M
+  largest after: Claude Helper (R 413M, Codex (Aperitif  395M, mediaanalysisd   377M, WindowServer     365M, ChatGPT          230M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED_MANAGED 2421 to 2481, VM_KERN_COUNT_WIRED 3387 to 3447, iokit.IOSurface 607 to 551, VM_KERN_MEMORY_PTE 299 to 326, org.erhai.driver.Sm8750Gpu 480 to 496, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+05:59:04 round 11, 1536 MiB: uptime 246 min, Android Studio closed, machine 9: 1536 MiB in 21400 runs, asked again 1 times; boot 19.2 s; 40 apps, start 374 ms (median), 1305 at most, lmkd kills 173, crashes 0, native crashes 0, ANRs 0; power off rc 0 after 8.0 s; end: checked
+  before {'free': 3231, 'wired': 2689, 'compressor': 1619, 'file': 3640, 'anonymous': 4436, 'free_count': 3234}
+  after  {'free': 3026, 'wired': 2552, 'compressor': 1608, 'file': 3946, 'anonymous': 4481, 'free_count': 3026}, pressure 1
+  largest before: Claude Helper (R 413M, Codex (Aperitif  395M, mediaanalysisd   371M, WindowServer     365M, ChatGPT          230M
+  largest after: Claude Helper (R 406M, Codex (Aperitif  395M, WindowServer     365M, ChatGPT          232M, Codex (Aperitif) 209M
+  wired by owner, since the first round: iokit.IOSurface 607 to 486, org.erhai.driver.Sm8750Gpu 480 to 364, VM_KERN_COUNT_WIRED 3387 to 3306, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2340, VM_KERN_MEMORY_PTE 299 to 325, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+06:27:39 round 12, 2048 MiB: uptime 275 min, Android Studio closed, machine 10: 2048 MiB in 26460 runs, asked again 0 times; boot 19.2 s; 40 apps, start 231 ms (median), 973 at most, lmkd kills 30, crashes 0, native crashes 0, ANRs 0; power off rc 0 after 9.0 s; end: checked
+  before {'free': 2892, 'wired': 2543, 'compressor': 1603, 'file': 4074, 'anonymous': 4500, 'free_count': 2892}
+  after  {'free': 3553, 'wired': 2500, 'compressor': 1588, 'file': 3526, 'anonymous': 4447, 'free_count': 3555}, pressure 1
+  largest before: Claude Helper (R 410M, Codex (Aperitif  398M, WindowServer     365M, ChatGPT          234M, Codex (Aperitif) 209M
+  largest after: Claude Helper (R 412M, Codex (Aperitif  396M, WindowServer     365M, ChatGPT          233M, Codex (Aperitif) 209M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED 3387 to 3259, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2293, iokit.IOSurface 607 to 486, org.erhai.driver.Sm8750Gpu 480 to 364, VM_KERN_MEMORY_PTE 299 to 324, VM_KERN_MEMORY_IOKIT 31 to 22, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+06:47:32 round 13, 2048 MiB: uptime 305 min, Android Studio closed, machine 10: NO MEMORY, got 1315 of 2048, 1320 of 2048, 1320 of 2048, 1327 of 2048, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2939, 'wired': 2677, 'compressor': 1586, 'file': 3879, 'anonymous': 4537, 'free_count': 2939}
+  after  {'free': 3008, 'wired': 2663, 'compressor': 1586, 'file': 3818, 'anonymous': 4540, 'free_count': 3006}, pressure 1
+  largest before: Claude Helper (R 411M, Codex (Aperitif  404M, WindowServer     365M, mediaanalysisd   294M, ChatGPT          234M
+  largest after: Claude Helper (R 410M, Codex (Aperitif  401M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          234M
+  wired by owner, since the first round: iokit.IOSurface 607 to 550, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2456, VM_KERN_COUNT_WIRED 3387 to 3422, VM_KERN_MEMORY_PTE 299 to 325, VM_KERN_MEMORY_IOKIT 31 to 22, org.erhai.driver.Sm8750Gpu 480 to 474, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+06:47:57 round 13, 1536 MiB: uptime 306 min, Android Studio closed, machine 10: NO MEMORY, got 1433 of 1536, 1434 of 1536, 1437 of 1536, 1437 of 1536, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 3005, 'wired': 2664, 'compressor': 1586, 'file': 3818, 'anonymous': 4540, 'free_count': 3005}
+  after  {'free': 2960, 'wired': 2665, 'compressor': 1586, 'file': 3814, 'anonymous': 4590, 'free_count': 2960}, pressure 1
+  largest before: Claude Helper (R 410M, Codex (Aperitif  401M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          234M
+  largest after: Claude Helper (R 410M, Codex (Aperitif  401M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          233M
+  wired by owner, since the first round: iokit.IOSurface 607 to 550, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2459, VM_KERN_COUNT_WIRED 3387 to 3424, VM_KERN_MEMORY_PTE 299 to 326, VM_KERN_MEMORY_IOKIT 31 to 22, org.erhai.driver.Sm8750Gpu 480 to 475, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+06:57:25 round 14, 2048 MiB: uptime 315 min, Android Studio closed, machine 10: NO MEMORY, got 1400 of 2048, 1414 of 2048, 1415 of 2048, 1416 of 2048, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2499, 'wired': 2723, 'compressor': 1583, 'file': 4217, 'anonymous': 4595, 'free_count': 2499}
+  after  {'free': 2532, 'wired': 2664, 'compressor': 1583, 'file': 4189, 'anonymous': 4644, 'free_count': 2530}, pressure 1
+  largest before: Claude Helper (R 413M, Codex (Aperitif  401M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          233M
+  largest after: Claude Helper (R 412M, Codex (Aperitif  401M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          233M
+  wired by owner, since the first round: iokit.IOSurface 607 to 550, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2458, VM_KERN_COUNT_WIRED 3387 to 3424, VM_KERN_MEMORY_PTE 299 to 326, VM_KERN_MEMORY_IOKIT 31 to 22, org.erhai.driver.Sm8750Gpu 480 to 474, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+06:57:48 round 14, 1536 MiB: uptime 316 min, Android Studio closed, machine 10: NO MEMORY, got 1438 of 1536, 1439 of 1536, 1440 of 1536, 1440 of 1536, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2532, 'wired': 2665, 'compressor': 1583, 'file': 4189, 'anonymous': 4645, 'free_count': 2532}
+  after  {'free': 2560, 'wired': 2665, 'compressor': 1583, 'file': 4187, 'anonymous': 4620, 'free_count': 2559}, pressure 1
+  largest before: Claude Helper (R 412M, Codex (Aperitif  401M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          233M
+  largest after: Claude Helper (R 412M, Codex (Aperitif  401M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          233M
+  wired by owner, since the first round: iokit.IOSurface 607 to 550, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2458, VM_KERN_COUNT_WIRED 3387 to 3424, VM_KERN_MEMORY_PTE 299 to 325, VM_KERN_MEMORY_IOKIT 31 to 22, org.erhai.driver.Sm8750Gpu 480 to 475, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+07:07:29 round 15, 2048 MiB: uptime 325 min, Android Studio closed, machine 10: NO MEMORY, got 1171 of 2048, 1179 of 2048, 1186 of 2048, 1192 of 2048, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2571, 'wired': 2668, 'compressor': 1583, 'file': 4193, 'anonymous': 4598, 'free_count': 2571}
+  after  {'free': 2572, 'wired': 2663, 'compressor': 1583, 'file': 4189, 'anonymous': 4611, 'free_count': 2570}, pressure 1
+  largest before: Claude Helper (R 411M, Codex (Aperitif  405M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          235M
+  largest after: Claude Helper (R 411M, Codex (Aperitif  405M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          235M
+  wired by owner, since the first round: iokit.IOSurface 607 to 550, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2456, VM_KERN_COUNT_WIRED 3387 to 3422, VM_KERN_MEMORY_PTE 299 to 325, VM_KERN_MEMORY_IOKIT 31 to 22, org.erhai.driver.Sm8750Gpu 480 to 474, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+07:07:53 round 15, 1536 MiB: uptime 326 min, Android Studio closed, machine 10: NO MEMORY, got 1382 of 1536, 1395 of 1536, 1396 of 1536, 1397 of 1536, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2571, 'wired': 2664, 'compressor': 1583, 'file': 4189, 'anonymous': 4612, 'free_count': 2571}
+  after  {'free': 2568, 'wired': 2664, 'compressor': 1583, 'file': 4189, 'anonymous': 4611, 'free_count': 2568}, pressure 1
+  largest before: Claude Helper (R 411M, Codex (Aperitif  405M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          235M
+  largest after: Claude Helper (R 411M, Codex (Aperitif  405M, WindowServer     365M, mediaanalysisd   292M, ChatGPT          235M
+  wired by owner, since the first round: iokit.IOSurface 607 to 550, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2457, VM_KERN_COUNT_WIRED 3387 to 3423, VM_KERN_MEMORY_PTE 299 to 325, VM_KERN_MEMORY_IOKIT 31 to 22, org.erhai.driver.Sm8750Gpu 480 to 474, VM_KERN_MEMORY_SECURITY 114 to 117, VM_KERN_MEMORY_OSFMK 3 to 5
+STOP: three rounds in a row without memory
+=== end
+=== 2027-01-02 05:48 to 07:07, once a minute: time, CPU time, resident KiB and %CPU of mediaanalysisd (only read), free pages of 16 KiB
+05:48:06  86:44.02 445404 179.8 free 16370
+05:49:06  88:22.16 400012   0.0 free 15483
+05:50:06  88:24.21 241832   0.0 free 42564
+05:51:06  88:24.21 241832   0.0 free 40004
+05:52:06  88:24.21 241832   0.0 free 36019
+05:53:06  88:24.21 241800   0.0 free 33931
+05:54:06  88:24.21 241800   0.0 free 26288
+05:55:06  88:24.25 241832   0.0 free 21051
+05:56:06  88:24.25 241832   0.0 free 24334
+05:57:06  88:24.25 241832   0.0 free 23139
+05:58:07  88:24.25 241804   0.0 free 21344
+05:59:07  88:24.25 241816   0.0 free 194151
+06:00:07  88:24.25 241748   0.0 free 194160
+06:01:07  88:24.25 241748   0.0 free 194038
+06:02:07  88:24.25 241748   0.0 free 193836
+06:03:07  88:24.25 241744   0.0 free 193369
+06:04:07  88:24.25 241744   0.0 free 193424
+06:05:07  88:24.25 241744   0.0 free 194057
+06:06:07  88:24.25 241744   0.0 free 194315
+06:07:07  88:24.25 241744   0.0 free 193694
+06:08:07  88:24.25 241744   0.0 free 161488
+06:09:07  88:24.25 241744   0.0 free 163905
+06:10:07  88:24.25 241744   0.0 free 191402
+06:11:07  88:24.25 241744   0.0 free 191812
+06:12:07  88:24.25 241744   0.0 free 191066
+06:13:07  88:24.25 241772   0.0 free 190475
+06:14:07  88:24.25 241772   0.0 free 190269
+06:15:07  88:24.25 241772   0.0 free 190154
+06:16:07  88:24.25 241772   0.0 free 189353
+06:17:07  88:24.25 239708   0.0 free 139104
+06:18:07  88:24.25 233848   0.0 free 11810
+06:19:07  88:24.25 233676   0.0 free 9564
+06:20:07  88:24.25 233676   0.0 free 18692
+06:21:07  88:24.25 233676   0.0 free 19637
+06:22:07  88:24.25 233676   0.0 free 19224
+06:23:07  88:24.25 233688   0.0 free 15205
+06:24:07  88:24.25 233688   0.0 free 16863
+06:25:07  88:24.25 233688   0.0 free 10260
+06:26:07  88:24.25 233688   0.0 free 15228
+06:27:07  88:24.25 233688   0.0 free 15042
+06:28:07  88:24.25 233692   0.0 free 225527
+06:29:07  88:24.25 233676   0.0 free 227601
+06:30:07  88:24.25 233676   0.0 free 227722
+06:31:07  88:24.25 233676   0.0 free 227770
+06:32:07  88:24.25 233676   0.0 free 226061
+06:33:07  88:24.25 233688   0.0 free 226394
+06:34:07  88:24.25 233688   0.0 free 226865
+06:35:08  88:24.25 233688   0.0 free 227131
+06:36:08  88:25.95 598420 132.7 free 196529
+06:37:08  88:34.54 231476   0.0 free 217912
+06:38:08  89:41.95 461400 189.4 free 190632
+06:39:08  91:39.16 469676 175.4 free 187872
+06:40:08  93:42.41 466904 187.8 free 185749
+06:41:08  95:46.05 459016 337.5 free 188086
+06:42:08  97:38.49 450692 165.1 free 182079
+06:43:08  99:39.34 454116 204.8 free 186165
+06:44:08 101:37.49 492044 182.8 free 182029
+06:45:08 103:03.87 400104   0.0 free 189102
+06:46:08 103:03.87 400104   0.0 free 187443
+06:47:08 103:03.87 368608   0.0 free 92357
+06:48:08 103:03.87 365364   0.0 free 190024
+06:49:08 103:03.87 365364   0.0 free 192800
+06:50:08 103:03.87 365364   0.0 free 189122
+06:51:08 103:03.87 365364   0.0 free 188924
+06:52:08 103:03.87 365364   0.0 free 187982
+06:53:08 103:03.87 365364   0.0 free 188513
+06:54:08 103:03.87 365364   0.0 free 187864
+06:55:08 103:03.92 365412   0.0 free 130045
+06:56:08 103:03.92 365412   0.0 free 158961
+06:57:08 103:03.92 364044   0.0 free 146381
+06:58:08 103:03.92 363912   0.0 free 161589
+06:59:08 103:03.92 363912   0.0 free 165309
+07:00:08 103:03.92 363912   0.0 free 164670
+07:01:08 103:03.92 363912   0.0 free 164827
+07:02:08 103:03.92 363940   0.0 free 164294
+07:03:08 103:03.92 363912   0.0 free 165176
+07:04:08 103:03.92 363912   0.0 free 164285
+07:05:08 103:03.92 363912   0.0 free 164989
+07:06:08 103:03.92 363912   0.0 free 164444
+07:07:08 103:03.92 363788   0.0 free 71747
+NOTE: the boot of 01:41, Android Studio closed: 2048 MiB came in 5 of 15 rounds (1, 8, 9, 10, 12) and not in 10 (2-7, 11, 13-15). After a refusal 1536 MiB came in 4 of 9 tries (rounds 4, 5, 6, 11; not in 3, 7, 13-15), 1280 MiB in 0 of 1. All 9 Android runs: 40 apps, no crash, no ANR, power off rc 0. The test stopped by its own rule (three rounds in a row with nothing).
+NOTE: round 11 with 1536 MiB is the first time that asking again inside one start helped (refused once, then given).
+NOTE: measured: free memory doesn't tell the two apart (given at 2452-3347 MiB, refused at 2018-3173). Wired memory before the start was 2481-2629 where 2048 MiB came and 2668-2893 where it was refused, but for round 4 (2481, refused).
+NOTE: measured: mediaanalysisd was among the five largest before 9 of the 10 refusals (not in round 2) and before none of the 5 successes. It worked from about 06:36 to 06:45, after round 12's success and before the refusals of rounds 13-15, in which it was idle but still held about 292 MiB. This goes together; it isn't shown to be the cause, nothing was done to the process.
+NOTE: measured: no owner of wired memory is seen that only grows, except small ones: page tables 299 to 325-328 MiB, VM_KERN_MEMORY_SECURITY 114 to 117. Inferred, not measured: the refusals come from how free memory is scattered and not from a leak.
