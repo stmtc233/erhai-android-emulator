@@ -150,3 +150,15 @@
 === 2027-01-01 18:52:08 only 1; sizes in MiB
 2027-01-01 18:52:08 mib=2048 uptime_s=1715 rc=0 | ok=1 create_s=7.71 close_s=0.07 pressure_during=1 free_first=2990 free_least=1158 free_last=1158 samples=340 | before free=2990 file=5321 anon=6326 wired=1917 comp=186 swapouts=0 level=1 | after free=3174 file=5100 anon=6291 wired=1928 comp=186 swapouts=0 level=1 | kernel: 64 MiB in 900 runs; 4 MiB in 57 runs; 2048 MiB in 14825 runs
 === end
+=== 2027-01-01 19:02:18 only 1; sizes in MiB
+2027-01-01 19:02:18 mib=2048 uptime_s=2325 rc=0 | ok=1 create_s=4.67 close_s=0.10 pressure_during=1 free_first=2924 free_least=1766 free_last=1766 samples=208 | before free=2924 file=5299 anon=6409 wired=1987 comp=184 swapouts=0 level=1 | after free=3173 file=4999 anon=6351 wired=1967 comp=184 swapouts=0 level=1 | kernel: 2048 MiB in 20222 runs
+=== end
+=== 2027-01-01 19:12:26 only 1; sizes in MiB
+2027-01-01 19:12:26 mib=2048 uptime_s=2932 rc=0 | ok=1 create_s=4.55 close_s=0.06 pressure_during=1 free_first=3009 free_least=1925 free_last=1926 samples=186 | before free=3007 file=5044 anon=6502 wired=1980 comp=184 swapouts=0 level=1 | after free=3179 file=4925 anon=6439 wired=1956 comp=184 swapouts=0 level=1 | kernel: 2048 MiB in 21642 runs
+=== end
+=== 2027-01-01 19:22:33 only 1; sizes in MiB
+2027-01-01 19:22:33 mib=2048 uptime_s=3540 rc=0 | ok=1 create_s=4.21 close_s=0.07 pressure_during=1 free_first=3006 free_least=1101 free_last=1101 samples=172 | before free=3007 file=5064 anon=6465 wired=1986 comp=183 swapouts=0 level=1 | after free=3147 file=4947 anon=6408 wired=1967 comp=183 swapouts=0 level=1 | kernel: 2048 MiB in 21970 runs
+=== end
+=== 2027-01-01 19:32:40 only 1; sizes in MiB
+2027-01-01 19:32:40 mib=2048 uptime_s=4147 rc=0 | ok=1 create_s=8.79 close_s=0.07 pressure_during=1 free_first=3048 free_least=1280 free_last=1282 samples=363 | before free=3047 file=5004 anon=6453 wired=1999 comp=182 swapouts=0 level=1 | after free=3191 file=4904 anon=6397 wired=1976 comp=182 swapouts=0 level=1 | kernel: 2048 MiB in 16040 runs
+=== end

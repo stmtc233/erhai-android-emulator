@@ -759,3 +759,12 @@ PASS
 rc=0 | before: free 2045 MiB, wired 1904 MiB | after: free 2020 MiB, wired 1942 MiB
 kernel: 2 machines; other driver messages: none
 
+=== 2027-01-01 18:54:27  program=boot
+$ boot 512 MiB, 8 vCPUs, reboot
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 28.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3261 ms, first line 3267, init done 4154, end 4249 | disk requests=31 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1887 MiB, wired 1912 MiB | after: free 1901 MiB, wired 1914 MiB
+kernel: 2 machines; other driver messages: none
+
