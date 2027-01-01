@@ -12,12 +12,12 @@ with --use), and the emulator is ended at once when the memory pressure is criti
   --plain   starts it as Android Studio does: no options for graphics, memory or snapshots, and the AVD asks for 4 cores, 2048 MiB, "auto" graphics and
             quick boot, so that the log shows what the launcher chooses by itself under Gunyah
   --shots   after the boot: saves pictures of the same few screens as NAME-*.png
-  --gpu     swiftshader (the default) or host: the Mac's GPU
+  --gpu     swiftshader (the default), auto: the Mac's GPU through ANGLE and KosmicKrisp, GLES 3.1, or host: the GPU through Apple's OpenGL, GLES 3.0
   --pace    with --use: seconds from one app to the next; 0, the default: at once; -1: opens nothing, the guest is idle
 Every 15 s NAME.memory gets a line on the emulator's and the host's memory, and every 5 minutes vmmap's summary. The use ends, and fails, when
 the emulator's footprint passes 5500 MiB.
 With --accel hvf it runs on any Mac with Apple silicon, by default with the official emulator of the SDK. ANDROID_SDK_ROOT: the SDK."""
-import argparse, os, pathlib, re, shutil, signal, subprocess, sys, threading, time
+import argparse, ctypes, hashlib, os, pathlib, re, shutil, signal, subprocess, sys, threading, time
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 AVDS, SDK = ROOT / 'avd', pathlib.Path(os.environ.get('ANDROID_SDK_ROOT', pathlib.Path.home() / 'Library/Android/sdk'))
@@ -96,6 +96,24 @@ def memory(pid):
             f'pressure {run("sysctl", "-n", "kern.memorystatus_vm_pressure_level").strip()}')
 
 
+def footprint(pid, lib=ctypes.CDLL(None)):
+    """MiB, from proc_pid_rusage: fast enough to ask every second."""
+    usage = (ctypes.c_uint64 * 64)()
+    return usage[9] >> 20 if lib.proc_pid_rusage(pid, 0, usage) == 0 else 0
+
+
+def guard(process, path, since, large):
+    """A renderer can take gigabytes within seconds, and then the GPU has none for the desktop either."""
+    with open(path, 'w', buffering=1) as out:
+        while process.poll() is None:
+            size = footprint(process.pid)
+            out.write(f'{since():.1f} {size}\n')
+            if size > LIMIT and not large.is_set():
+                large.set()
+                process.terminate()
+            time.sleep(1)
+
+
 def watch(process, path, since, large):
     n = 0
     with open(path, 'w', buffering=1) as out:
@@ -131,10 +149,11 @@ def frames(package):
 
 
 def check(say):
-    if 'dev.erhai.check' in adb('shell', 'pm', 'list', 'packages', 'dev.erhai.check'):
+    apk = hashlib.md5((pathlib.Path(__file__).resolve().parent / 'target/check.apk').read_bytes()).hexdigest()
+    if apk in adb('shell', 'md5sum $(pm path dev.erhai.check | cut -d: -f2)'):
         say('the test app is there from before')
-    else:
-        say('install: ' + (adb('install', str(pathlib.Path(__file__).resolve().parent / 'target/check.apk'), limit=60) or 'no answer').splitlines()[-1])
+    else:   # as an update, which keeps its data
+        say('install: ' + (adb('install', '-r', str(pathlib.Path(__file__).resolve().parent / 'target/check.apk'), limit=60) or 'no answer').splitlines()[-1])
     results = re.findall(r'INSTRUMENTATION_(?:RESULT|CODE): (.*)', adb('shell', 'am', 'instrument', '-w', 'dev.erhai.check/.Check', limit=90))
     say('instrumentation: ' + '; '.join(results))
     adb('shell', 'am', 'start', '-W', 'dev.erhai.check/.Main')
@@ -242,7 +261,9 @@ def main():
     p.add_argument('--use', type=int, default=0)
     p.add_argument('--pace', type=int, default=0)
     p.add_argument('--shots', action='store_true')
-    p.add_argument('--gpu', default='swiftshader', choices=['swiftshader', 'host'])
+    p.add_argument('--env', action='append', default=[], metavar='NAME=VALUE', help='for the emulator, after the others are cleared')
+    p.add_argument('--window', action='store_true', help='with its window, which appears on the desktop')
+    p.add_argument('--gpu', default='swiftshader', choices=['swiftshader', 'host', 'angle', 'swangle', 'auto'])
     p.add_argument('--plain', action='store_true')
     p.add_argument('--emulator', type=pathlib.Path)
     o = p.parse_args(argv)
@@ -260,16 +281,20 @@ def main():
     config = [line for line in config if not line.startswith('hw.camera.back')] + ['hw.camera.back=emulated']
     (folder / 'config.ini').write_text('\n'.join(config) + '\n')
     subprocess.run([SDK / 'platform-tools/adb', 'start-server'], env=ENV, capture_output=True, timeout=30)
-    env = {**ENV, **({'ERHAI_ACCEL': 'gunyah'} if o.accel == 'gunyah' else {})}
+    env = {**ENV, **({'ERHAI_ACCEL': 'gunyah'} if o.accel == 'gunyah' else {}), **({'VK_ICD_FILENAMES': str(o.emulator.resolve() / 'lib64/vulkan/libkosmickrisp_icd.json')} if o.gpu == 'auto' else {}),
+           **dict(e.split('=', 1) for e in o.env)}   # auto chooses ANGLE on Vulkan, and without this ANGLE finds no driver (cda879e)
     # -RefCountPipe: with it on, gfxstream leaves it to the guest's goldfish gralloc to release a color buffer. Minigbm's gralloc never does, and every
     # buffer stays (10 MB for a full screen). Without it the buffer goes when the guest releases the virtio-gpu resource.
     command = [o.emulator.resolve() / 'emulator', '-avd', AVD, '-port', str(PORT), '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', o.gpu,
                '-feature', 'Minigbm,-Vulkan,-GuestAngle,-RefCountPipe', '-lowram', '-memory', str(o.memory), '-cores', str(o.cores), '-show-kernel', '-verbose', *more]
     if o.plain:
         command = [command[0], '-avd', AVD, '-port', str(PORT), '-no-window', '-netdelay', 'none', '-netspeed', 'full', '-show-kernel', '-verbose', *more]
+    command += ['-crash-report-mode', 'never', '-no-metrics']   # a window's start uploads the crash of the run before to Google
+    if o.window:
+        command.remove('-no-window')
     from_ = time.time()
     since = lambda: time.time() - from_
-    print(f'{o.accel}, ' + ('as Android Studio starts it' if o.plain else f'{o.memory} MiB, {o.cores} cores, {o.gpu}') + (f', options {" ".join(more)}' if more else ''), flush=True)
+    print(f'{o.accel}, ' + ('as Android Studio starts it' if o.plain else f'{o.memory} MiB, {o.cores} cores, {o.gpu}') + (f', options {" ".join(more)}' if more else '') + (f', {" ".join(o.env)}'.replace(str(ROOT) + '/', '') if o.env else ''), flush=True)
     emulator = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', start_new_session=True)
     reached, bad, good, logcat = set(), {}, True, None
     say = lambda text: print(f'  {since():6.1f} s  {text}'.replace(str(pathlib.Path.home()), '~'), flush=True)
@@ -296,6 +321,7 @@ def main():
     large = threading.Event()
     reader = threading.Thread(target=read, daemon=True)
     reader.start()
+    threading.Thread(target=guard, args=(emulator, AVDS / f'{o.name}.footprint', since, large), daemon=True).start()
     threading.Thread(target=watch, args=(emulator, AVDS / f'{o.name}.memory', since, large), daemon=True).start()
     why = f'{o.secs} s are over'
     while since() < o.secs:

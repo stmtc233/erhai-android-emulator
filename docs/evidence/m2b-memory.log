@@ -23,3 +23,14 @@
 === 2027-01-01 22:47:33 only 1; sizes in MiB
 2027-01-01 22:47:33 mib=2048 uptime_s=55 rc=0 | ok=1 create_s=8.06 close_s=0.06 pressure_during=1 free_first=336 free_least=103 free_last=105 samples=353 | before free=344 file=4266 anon=8555 wired=2470 comp=250 swapouts=0 level=1 | after free=2140 file=3475 anon=7004 wired=2420 comp=602 swapouts=0 level=1 | kernel: 2048 MiB in 11239 runs
 === end
+=== 2027-01-01 22:48:40  program=memory
+ok=1 create_s=8.15 close_s=0.06 pressure_during=1
+free_first=252 free_least=66 free_last=66 samples=358
+uptime 133 s | rc=0 | before: free 99 MiB, wired 2400 MiB | after: free 2111 MiB, wired 2160 MiB
+kernel: machines: 2048 MiB in 20272 runs; other driver messages: none
+
+=== 2027-01-01 22:48:52  program=env
+NOTE: macOS 26C91, firmware and kernel onepluspad-2pro-macos 1.2.0 (021d2f3665df). The messages from before the restart at 22:46 are gone: log show finds neither the driver's nor vm_page_find_contiguous. Until now run.sh asked after the test and so reported 0 machines; its "other driver messages: none" proves nothing for tests of some minutes.
+uptime 136 s | rc=0 | before: free 2104 MiB, wired 2177 MiB | after: free 2101 MiB, wired 2145 MiB
+kernel: machines: ; other driver messages: none
+
