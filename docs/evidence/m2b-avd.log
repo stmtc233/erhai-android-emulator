@@ -1384,5 +1384,36 @@ gunyah, as Android Studio starts it
 uptime 5116 s | rc=0 | before: free 156 MiB, wired 4881 MiB | after: free 3328 MiB, wired 2855 MiB
 kernel: machines: 2048 MiB in 27394 runs,4 MiB in 64 runs; other driver messages: none
 
-NOTE on dbg, 2027-01-02: debug.py PASS, all 12 steps. gl.py fence on KosmicKrisp: right for 420 s (143784 frames) and 110 s (23529 frames), a third each with glFenceSync, EGL fences and native fences.
+NOTE on dbg, 2027-01-02: debug.py PASS, all 12 steps. gl.py fence on KosmicKrisp: right for 420 s (143784 frames) 110 s (23529 frames) and 72 s more, a third each with glFenceSync, EGL fences and native fences.
+
+=== 2027-01-02 00:11:56  program=avd.py
+gunyah, as Android Studio starts it
+     8.1 s  kernel
+     8.2 s  ! [    0.009050][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     8.3 s  first stage
+     8.3 s  virtio disks
+     8.4 s  partitions
+     8.4 s  second stage
+     9.1 s  ! [    0.987459][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 301) exited with status 254 oneshot service took 0.028000 seconds in background
+     9.3 s  ! [    1.179955][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 340) exited with status 1 waiting took 0.010000 seconds
+     9.8 s  zygote
+     9.8 s  ! [    1.705737][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 432) exited with status 1 oneshot service took 0.009000 seconds in background
+    10.1 s  SurfaceFlinger
+    10.1 s  ! [    1.958628][    T1] init: Service 'misctrl' (pid 488) exited with status 1 oneshot service took 0.014000 seconds in background
+    10.1 s  adbd
+    10.6 s  adb online
+    17.1 s  boot completed
+    17.2 s  the test app is there from before
+    22.8 s  instrumentation: file=true; sha256_mib_s=1 thread 775, 4 threads 2169; starts=258; window=true; -1
+    25.8 s  scrolling: 90 frames, janky 19 (21.11%), p50 21ms, p90 32ms
+    25.9 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    26.3 s  apps: com.android.settings, com.android.chrome, com.google.android.deskclock, com.google.android.calendar, com.google.android.contacts, com.google.android.apps.photos, dev.erhai.check
+   868.0 s  use: 0 apps opened, am start -W takes 0 ms (median), 0 at most; screenshots without a picture: none; lmkd kills 37, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   868.2 s  lmkd kills 37, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   868.7 s  ! [  860.637966][    T1] init: Service 'mdnsd' (pid 1492) exited with status 4 oneshot service took 852.168030 seconds in background
+   875.5 s  power off: rc 0 after 7.3 s
+   875.6 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   875.6 s  end: checked
+uptime 5995 s | rc=0 | before: free 3349 MiB, wired 2819 MiB | after: free 3097 MiB, wired 3380 MiB
+kernel: machines: 2048 MiB in 26562 runs,4 MiB in 56 runs; other driver messages: none
 
