@@ -15,6 +15,7 @@
 | `m1b-crash.log` | 带回写的 MMIO 读：该 vCPU 的 Run 返回 `0xe00002c7`，其他 vCPU 要靠 `Stop` 才退出 |
 | `m1c-linux.log` | 官方 `kernel-ranchu` 启动到用户态：1 / 2 / 8 vCPU（1 GiB，完整控制台）、4 vCPU（2 GiB）；4 GiB 两次分配失败 |
 | `m1c-repeat.log` | 1 / 2 / 4 / 8 vCPU，关机（smc）与重启（hvc）各 10 次，每次都校验磁盘哈希；512 MiB |
+| `m1c-memory.log` | 日常使用状态下只分配、不启动：104 次全部失败；含重试和“先占用再释放”的对照 |
 | `m1c-graphics.log` | 目标镜像里的图形组件，只读解析 |
 | `m1-kernel-summary.log` | 整个测试期间驱动的全部内核消息 |
 
@@ -31,3 +32,5 @@
 - `m1c-linux.log` 的 PL011 在 INTID 93，不在 QEMU 的 33：crate 只接受一段连续的 doorbell 编号，而磁盘在 94。
 - 出现 `memory: 3 after N of M MiB` 时 VM 还没有建立：驱动找不到连续的 64 KiB 物理内存，这取决于当时的碎片。失败后内核标签 `VM_KERN_MEMORY_HV` 的当前值为 0，内存已归还。`m1c-repeat.log` 里这类失败单独计数，等 20 秒重试，不算启动失败。
 - `m1c-graphics.log` 中 `vendor` 的内容出现两遍：一份来自 `vendor.img`，一份来自 `system.img` 里的动态分区。
+- `m1c-memory.log`：1024–4096 MiB 各 10 次、重试 30 次、对照 14 次，没有一次成功，都停在 28–566 MiB，与申请大小和空闲量无关（空闲约 2.5 GiB 时也一样）。同一次开机的 17:19–17:22，1 GiB 和 2 GiB 曾经成功，所以能否分配取决于当时的内存状态。是不是之前的测试（尤其是两次 4 GiB）加重了碎片，没有验证。
+- 内核实际用 4 KiB 页，只是对程序报告 16 KiB。因此一个 64 KiB 块要连续凑齐 16 个可搬移的页。

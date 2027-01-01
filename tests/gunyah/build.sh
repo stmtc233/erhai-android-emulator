@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds target/signed, target/irq and target/linux (ad-hoc signed, only com.apple.security.hypervisor) and target/unsigned (as signed, no entitlement).
+# Builds target/signed, target/irq, target/linux and target/memory (ad-hoc signed, only com.apple.security.hypervisor) and target/unsigned (as signed, no entitlement).
 # MACOS_REPO: a checkout of onepluspad-2pro-macos >= 1.2.0. NDK: an Android NDK, whose clang and lld build the guests.
 set -eu
 cd "$(dirname "$0")"
@@ -21,7 +21,7 @@ done
 cargo build --release
 cp target/release/gunyah-tests target/unsigned
 codesign -f -s - target/unsigned
-for program in gunyah-tests:signed irq:irq linux:linux; do
+for program in gunyah-tests:signed irq:irq linux:linux memory:memory; do
   cp "target/release/${program%:*}" "target/${program#*:}"
   codesign -f -s - --entitlements hypervisor.entitlements "target/${program#*:}"
   codesign --verify --strict "target/${program#*:}"

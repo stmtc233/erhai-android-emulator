@@ -15,6 +15,8 @@ MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
 ./prepare.py ~/Library/Android/sdk/system-images/android-37.0/google_apis_playstore/arm64-v8a target/linux-files
 ./run.sh LOG linux target/linux-files 1024 8 smc poweroff full disk
 ./repeat.sh LOG 10 512 "1 2 4 8"
+
+./memory.py ../../docs/evidence/LOG sweep 10
 ```
 
 `run.sh` 把输出追加到 `docs/evidence/LOG`，并在驱动报告异常时以 3 退出，此时不要继续。命令的含义见 `src/main.rs`（`signed`）、`src/bin/irq.rs`（`irq`）和 `src/bin/linux.rs`（`linux`）开头。`irq` 的 guest 在 `guest/`，用 Android NDK 的 clang 与 lld 编译，开启 MMU 和缓存。
