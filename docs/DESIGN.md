@@ -96,7 +96,20 @@
 - `SYSTEM_OFF` 返回 `Off`，`SYSTEM_RESET` / `RESET2` 返回 `Reset`。
 - 带回写的 MMIO 读会让该 vCPU 的 `Run` 返回 `0xe00002c7`，其他 vCPU 继续睡眠，用户态必须主动调用 `Stop`。
 
-**尚未覆盖**：`None` 返回时仍有未取走的 MMIO 读结果（约 6250 万次应答中未出现，源码显示会保留该值）；系统睡眠唤醒；真实 QEMU 线程模型。
+**M1C：启动官方 `kernel-ranchu`**（[`m1c-linux.log`](evidence/m1c-linux.log)、[`m1c-repeat.log`](evidence/m1c-repeat.log)）
+
+- 未修改的目标镜像内核以 `0x80000000` 为 RAM 起点启动到 `/init`，1/2/4/8 vCPU 全部 online，timer 正常。
+- 512 MiB 下，每种 vCPU 数的关机和重启各 10 次，全部正常。1 GiB 和 2 GiB 只验证了少数几次。
+- 在 `0x0a003c00` 放置 virtio-mmio 磁盘，用镜像自带模块读取 16 MiB，哈希全部一致。
+- 真实内核没有触发状态 7。
+
+**M1C 带来的约束：**
+
+- **Guest DTB 中所有经 doorbell 投递的 SPI 必须声明为边沿触发。** 声明为 level 时，二十几次磁盘请求引起 100001 次中断，内核随后关闭该中断；声明为 edge 时为 14 次。`virt` 板默认把 PL011、PCI INTx 和 goldfish 设备声明为 level，后端必须改写。
+- **RAM 分配受物理碎片影响。** 驱动需要连续的 64 KiB 物理块。平板运行日常程序时，4 GiB 两次都失败（停在 3207 和 1191 MiB），随后 1 GiB 失败 2 次，512 MiB 失败 7 次，稍后重试可成功，而系统内存压力一直显示正常。失败不泄漏内存。后端必须给出明确错误并支持重试。
+- launcher 按 API 级别强制最低 RAM（`main-common.c:1260` 起）：**API 37 为 4096 MB**，API 34–36 为 2560 MB，API 29–33 为 2048 MB。`-lowram` 可以取消下限。MVP 需要据此选择镜像或参数。
+
+**尚未覆盖**：2 GiB 以上的稳定分配；`None` 返回时仍有未取走的 MMIO 读结果（约 6250 万次应答中未出现，源码显示会保留该值）；系统睡眠唤醒；真实 QEMU 线程模型。
 
 ## 2. 方案选型对比
 
@@ -221,14 +234,26 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 
 | Transport 与分配器 | 是否要求动态 GPA 映射 | 依据 |
 | --- | --- | --- |
-| `pipe` + goldfish gralloc（`Minigbm` 关） | 是 | `HasSharedSlotsHostMemoryAllocator` 和 `HostMemoryAllocator` 都把宿主内存映射进 guest；guest 何时使用它们待实测 |
-| `asg` / `virtio-gpu-asg` | 是 | ASG 的环形缓冲区经 `goldfish_address_space` 共享 |
-| `virtio-gpu-pipe` + minigbm，只用 guest 内存 backing 的资源 | **预计不需要（首选候选）** | 只有 `RESOURCE_MAP` 会调用 `virtio_gpu_map_slot`；guest 是否会发出它待实测 |
-| Host Vulkan，包括 `GuestAngle` | 高风险 | host-visible 内存依赖 blob 映射 |
+| `pipe` + ranchu gralloc（**目标镜像默认**） | **是** | 每个图形缓冲区都调用 `GoldfishAddressSpaceHostMemoryAllocator::hostMalloc`（goldfish `hals/gralloc/allocator.cpp:586`），宿主再映射进 guest |
+| `asg` / `virtio-gpu-asg` | 是 | ASG 的环形缓冲区经宿主内存共享 |
+| Host Vulkan，包括 `GuestAngle` | 是 | host-visible 内存经 `kBlobMemHost3d` + `kBlobFlagMappable` 映射（`ResourceTracker.cpp:3134`） |
+| **`virtio-gpu-pipe` + minigbm，关闭 Vulkan 与 blob（采用的候选）** | **否（源码结论，待实测）** | 见下文 |
 
-`Minigbm` 开启时，launcher 会强制把 transport 改成 `virtio-gpu-pipe`（`main-common.c:1881`）。**目标镜像没有声明 `Minigbm`，真实参数行里也没有 `virtio-gpu-pci`**，所以首选候选在当前镜像上默认不启用。镜像是否自带 minigbm 组件、能否强制开启，正在核实；否则要换镜像，或改用主 RAM 内预留区域的方案。渲染端（SwiftShader 或宿主 GPU）不决定是否需要映射，起决定作用的是 transport 和分配器。
+候选路径为什么不需要映射：
 
-**问题 4 的当前结论**：源码上有候选路径，但目标镜像默认不走这条路径，是目前风险最高的一项。
+1. `VirtioGpuPipeStream` 和 minigbm 的普通资源都以 guest 内存为 backing，靠 `TRANSFER_TO_HOST` / `TRANSFER_FROM_HOST` 拷贝。
+2. minigbm 只有在设备同时提供 `RESOURCE_BLOB` 和 `HOST_VISIBLE` 时才可能使用 blob（`virtgpu_virgl.c` 的 `virgl_bo_create`）。
+3. 这两项能力由 QEMU 的 `virtio-gpu` 决定（`hw/display/virtio-gpu.c:225` 与 `virtio-gpu-pci.c` 的 host-coherent BAR）。Gunyah 后端不声明它们，guest 就无法请求映射，而不是依赖 guest 自觉不用。
+
+目标镜像（API 37.0 r7）的情况（[`m1c-graphics.log`](evidence/m1c-graphics.log)）：
+
+- 自带 minigbm allocator、`mapper.minigbm` 和 `virtio-gpu.ko`，可用 `androidboot.hardware.gralloc=minigbm` 切换。launcher 开启 `Minigbm` 时会传入它，并把 transport 强制改为 `virtio-gpu-pipe`（`main-common.c:1881`）。
+- 镜像没有声明支持 `Minigbm`，所以默认不走这条路径，强制开启后能否正常启动待实测。
+- guest 内没有找到软件 Vulkan 库，渲染由宿主端 SwiftShader 完成。
+
+代价：关闭 Vulkan 后，`GuestAngle` 和依赖 Vulkan 的应用不可用；缓冲区拷贝会降低性能。
+
+**问题 4 的当前结论**：候选路径成立的源码依据充分，还缺一次真实启动验证。
 
 ### 4.2 动态 GPA 映射审计（提前至 M0）
 

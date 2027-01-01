@@ -86,6 +86,8 @@ arm64 下并非所有设备都走 `virtio-mmio`。目标 AVD 的参数行里有 
 
 所有组都没有中断风暴。这里用的是诊断 payload，真实 guest 驱动的 ACK 行为仍要在 M2A 验证。
 
+**Guest DTB 要求**：上表中标为 Level 的设备，在 Gunyah 后端生成的 guest DTB 里都要改为 `EDGE_LO_HI`。M1C 实测，声明为 level 会引发中断风暴（见 DESIGN 1.4）。
+
 ## 汇总检查（M0 门禁）
 
 - 固定 SPI 数：13（源码核实）

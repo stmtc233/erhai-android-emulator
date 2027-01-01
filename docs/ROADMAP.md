@@ -47,12 +47,16 @@
 
 ## M1C：官方 Android `kernel-ranchu` 启动
 
-- [ ] 装载真实目标 AVD 的 `kernel-ranchu`，生成独立但源自同一 `MachineLayout` 的 RM DTB 与 Guest DTB。
-- [ ] 逐核打印并核对 MPIDR、`cpu_index` 与 RM 资源顺序；核实 `psci` conduit（`hvc`）与 architected timer PPI。
-- [ ] PL011 earlycon 输出（优先 polling，不依赖 IRQ）。
-- [ ] 挂载极简 initramfs 进入用户态，执行主动 `poweroff` / `reboot`。
+- [x] 装载真实目标 AVD 的 `kernel-ranchu`，生成独立但源自同一 `MachineLayout` 的 RM DTB 与 Guest DTB。
+- [x] 逐核打印并核对 MPIDR、`cpu_index` 与 RM 资源顺序；核实 `psci` conduit（`hvc`）与 architected timer PPI。
+- [x] PL011 earlycon 输出（优先 polling，不依赖 IRQ）。
+- [x] 挂载极简 initramfs 进入用户态，执行主动 `poweroff` / `reboot`。
 
 **门禁**：所有配置 CPU online、timer 正常、进入用户态、guest 主动关机成功（不再以“打印 Linux banner”作为终点）。
+
+---
+
+> **M1C 结果（2027-01-01）**：通过。遗留一项：大块 RAM 分配受碎片影响，4 GiB 尚未成功，见 DESIGN 1.4。
 
 ---
 
