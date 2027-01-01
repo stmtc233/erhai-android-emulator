@@ -20,7 +20,8 @@
 | 不销毁 VM 的非破坏性 vCPU kick / pause | 已实机验证，无需改驱动（需特殊入口，见 DESIGN 1.4） |
 | 目标 `virt` 主板设备拓扑与 32 个 edge-only doorbell 兼容 | 诊断 payload 已验证（需 20 个，PCI 共享 INTx）；真实驱动待 M2A |
 | 至少一条软件渲染路径避开动态 stage-2 映射 | 已在 HVF 上实测（`virtio-gpu-pipe` + minigbm，关闭 Vulkan）；Gunyah 上待 M2C |
-| ARM64 Android GKI `kernel-ranchu` 启动与关机 | 已实机验证（最多 8 vCPU、2 GiB）；4 GiB 分配失败 |
+| ARM64 Android GKI `kernel-ranchu` 启动与关机 | 已实机验证（最多 8 vCPU、2 GiB） |
+| 日常使用状态下稳定分配 guest RAM | **未通过**：1–4 GiB 连续 104 次失败，待重启后复测 |
 | Android Studio 完整集成 | 待验证 |
 
 ## 核心架构（目标：无需修改宿主内核、无需 root）
