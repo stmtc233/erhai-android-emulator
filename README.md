@@ -16,10 +16,10 @@
 | --- | --- |
 | `Sm8750Gunyah` 驱动 ABI 与权限模型 | 已源码核实 |
 | 单一共享 RAM 固定布局（启动时 `MEM_SHARE`） | 已源码核实 |
-| 重签名二进制在 SIP 开启下无 root 调用驱动 | 待实机验证 |
-| 不销毁 VM 的非破坏性 vCPU kick / pause | 待实机验证（关键门禁） |
+| 重签名二进制在 SIP 开启下无 root 调用驱动 | 已实机验证 |
+| 不销毁 VM 的非破坏性 vCPU kick / pause | 已实机验证，无需改驱动（需特殊入口，见 DESIGN 1.4） |
 | 目标 `virt` 主板设备拓扑与 32 个 edge-only doorbell 兼容 | 数量上可行但需裁剪；可靠性待实测 |
-| 至少一条软件渲染路径避开动态 stage-2 映射 | 源码上有候选（`virtio-gpu-pipe`），待实测 |
+| 至少一条软件渲染路径避开动态 stage-2 映射 | 源码上有候选，但目标镜像默认不启用，风险较高 |
 | ARM64 Android GKI `kernel-ranchu` 启动与关机 | 待验证 |
 | Android Studio 完整集成 | 待验证 |
 

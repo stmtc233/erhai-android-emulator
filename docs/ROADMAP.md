@@ -9,12 +9,12 @@
 - [x] 平板确认运行完整 `onepluspad-2pro-macos >= 1.2.0`（`ioreg` 可见 `Sm8750Gunyah`）。
 - [ ] 锁定 `37.3.10 / BuildId 16970787` 对应 AOSP manifest 及所有相关 repo git SHA。（`external/qemu` 已锁定为 `112a5c5e`，其余仓库待定）
 - [ ] 核实目标 `external/qemu` 中真实的 machine、accelerator、RAM 分配、ROM 装载与 CPU 初始化调用链。
-- [ ] （源码部分已完成，实际主板为 `virt`；设备清单待实测）提取真实 GPA map、所有隐含地址（PCI ECAM/MMIO、high aperture、32-bit 截断与 DMA mask）以及实际设备与 SPI 数量，填满 [DEVICE-MATRIX.md](DEVICE-MATRIX.md)。
+- [ ] （已完成地址表与设备清单，实际主板为 `virt`；high aperture 与 DMA mask 待 M1C）提取真实 GPA map、所有隐含地址（PCI ECAM/MMIO、high aperture、32-bit 截断与 DMA mask）以及实际设备与 SPI 数量，填满 [DEVICE-MATRIX.md](DEVICE-MATRIX.md)。
 - [x] 审计 `QuickbootFileBacked` / `mem-path` 等全部 file-backed RAM 路径，确认仅禁用快照还不够。（macOS 默认关闭，启动前仍需检查，见 DESIGN 1.3）
 - [ ] 固定一个目标 AVD 与 system image，提取并记录 `kernel-ranchu` 格式/版本、page size（4 KiB / 16 KiB）、built-in vs vendor ramdisk 模块、cmdline、bootconfig、`androidboot.hardware`、`fstab`、ADB 通道（pipe vs vsock）。
 - [ ] （映射入口已审计，候选路径待实测）**提前审计图形动态 GPA 映射**：追踪 `hv_vm_map`、`address_space_map`、`mapUserBackedRam`、`goldfish_address_space`、`AddressSpaceSharedSlotsHostMemoryAllocator`、`virtio_gpu`、`RESOURCE_MAP_BLOB` 等入口，确定至少一条软件渲染路径是否需要动态 stage-2 映射。
 - [ ] 编译未修改的 Emulator 并核验运行时动态库与 Qt 一致性。
-- [ ] 用最终签名方式（最小 entitlement）实测完成 `IOServiceOpen` → `Create` → `Start` → `Run` → `Stop`。
+- [x] 用最终签名方式（最小 entitlement）实测完成 `IOServiceOpen` → `Create` → `Start` → `Run` → `Stop`。
 
 **门禁**：确认内存模型、IRQ 预算（`<= 32`）和软件渲染 transport 至少各存在一条可实施方案。
 
@@ -24,10 +24,10 @@
 
 > **不重新造 C 版 IOKit 轮子**：直接复用 `onepluspad-2pro-macos/userland/virt/gunyah` 验证硬件与 Guest 契约，QEMU 集成时再移植为 C。
 
-- [ ] 1 vCPU、小容量 RAM，运行位置无关 ARM64 诊断 payload。
-- [ ] 验证 MMIO read/write 与共享 RAM 可执行。
-- [ ] 通过诊断 payload 打印 `CurrentEL`、`SCTLR_EL1`、`MPIDR_EL1`、`CNTFRQ_EL0`、`CNTVCT_EL0`，核实固件入口状态符合 ARM64 Linux boot protocol。
-- [ ] 重复创建、销毁 VM 验证稳定性。
+- [x] 1 vCPU、小容量 RAM，运行位置无关 ARM64 诊断 payload。
+- [x] 验证 MMIO read/write 与共享 RAM 可执行。
+- [x] 通过诊断 payload 打印 `CurrentEL`、`SCTLR_EL1`、`MPIDR_EL1`、`CNTFRQ_EL0`、`CNTVCT_EL0`，核实固件入口状态符合 ARM64 Linux boot protocol。
+- [x] 重复创建、销毁 VM 验证稳定性。
 
 **门禁**：基础 ABI、入口状态与 RAM backing 正确。
 
@@ -35,7 +35,7 @@
 
 ## M1B：中断与生命周期专项验证（关键 Go/No-Go）
 
-- [ ] **非破坏性 vCPU kick**：在 WFI 阻塞和满载两种状态下定向发信号，确认 `Run` 及时返回、保留状态（不销毁 VM）且可恢复 `Run`；在 2 / 4 / 8 vCPU 下验证 `pause_all` / `resume_all`。
+- [x] **非破坏性 vCPU kick**（需使用特殊入口，见 DESIGN 1.4）：在 WFI 阻塞和满载两种状态下定向发信号，确认 `Run` 及时返回、保留状态（不销毁 VM）且可恢复 `Run`；在 2 / 4 / 8 vCPU 下验证 `pause_all` / `resume_all`。
 - [ ] 核实 `EVENT_NONE` 保留 `value` 的边界行为。
 - [ ] Doorbell 专项测试：百万级连续触发、guest mask/unmask、单次 ISR 期间双事件到达、通知与 ACK 并发、多 vCPU IRQ affinity 变化。
 - [ ] 验证 32 个 doorbell 边界行为与 `Stop` 时所有 vCPU 可靠退出。

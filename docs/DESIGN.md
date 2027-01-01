@@ -62,11 +62,33 @@
 
 **平板上核实（只读）：**
 
-1. 驱动的 `Run` 被信号打断后，代码会返回 `None` 并保留 `resume`，不销毁 VM。满载时能否及时返回，待 M1B 实测。
-2. `Run` 没有类似 KVM `immediate_exit` 的参数。信号若在用户态检查标志之后、进入 `Run` 之前到达，可能丢失（推断，M1B 专测）。
+1. 驱动的 `Run` 被信号打断后，代码会返回 `None` 并保留 `resume`，不销毁 VM。实测见 1.4。
+2. `Run` 没有类似 KVM `immediate_exit` 的参数，因此存在信号丢失窗口。实测与解决办法见 1.4。
 3. 官方 AVD 在 `hv_vm_create` 处因 `SIGSYS` 崩溃，而 `emulator -accel-check` 仍返回可用，所以不能用它判断加速是否可用。
 4. 目标镜像为 API 37.0 `google_apis_playstore/arm64-v8a` r7，`kernel-ranchu` 是 gzip 压缩的 ARM64 Image（Linux 6.12.81，4 KiB 页）。`virtio_mmio`、`virtio_blk`、`virtio_console` 是 ramdisk 内的模块。
 5. AVD 配置为 2048 MB，模拟器实际提升到 4096 MB，RAM 会越过 4 GiB 边界。
+
+### 1.4 M0 / M1A / M1B 平板实测结果（2027-01-01）
+
+原始日志与测试程序见 [`docs/evidence/`](evidence/README.md) 和 [`tests/gunyah/`](../tests/gunyah/README.md)。共创建 93 台 64 MiB 的 VM，没有 panic 或内存回收失败。
+
+**已验证：**
+
+1. **权限**：ad-hoc 签名、只带 `com.apple.security.hypervisor` 的程序，在普通用户、SIP 开启时可以完成打开到 `Stop` 的全过程；去掉 entitlement 后打开驱动即被拒绝。
+2. **入口状态**：EL1，MMU 与缓存关闭，中断屏蔽；`CNTFRQ_EL0 = 19.2 MHz`。1/2/4/8 字节 MMIO 正确，共享 RAM 可执行。
+3. **vCPU 序号**与 `MPIDR_EL1` 低 8 位一致（8 个 vCPU 全部核对）。
+4. **非破坏性 kick 不需要改驱动**。单次信号在 WFI 和满载下各 5000 次均返回，最长约 222 µs。
+5. **普通写法会丢信号**：信号落在“检查标志”和“进入 `Run`”之间时，200 次全部卡住；随机时机下约 20 万次丢 1 次。
+6. **解决办法**：把检查标志与 `svc` 放进同一小段汇编（`tests/gunyah/src/guest.s` 的 `enter`），信号处理函数发现线程停在这一段时把 PC 移到出口。正常窗口 20 万次、放大窗口 5 万次均未丢失，后者有 689 次由该机制救回。**QEMU 后端必须采用这种入口**。
+7. **pause_all / resume_all**：2/4/8 vCPU，WFI、满载、混合负载，每组 1000 次全部通过，最慢 1.9 ms，寄存器与计数器无错误。
+
+**对实现的约束：**
+
+- PSCI 实测使用 `smc` 可启动次级 vCPU；`hvc` 尚未测试，3.6 节里的写法是待验证假设。
+- guest 用带地址回写的指令访问 GIC 时，vCPU 以状态 7 失败（由改掉指令后不再出现推断）。真实内核是否会触发，M1C 检查。
+- kick 延迟常见约 200 µs，与驱动阻塞前最多忙等 200 µs 的源码吻合。
+
+**尚未覆盖**：`None` 返回时仍有未取走的 MMIO 读结果；doorbell 压测；`Reset` 退出码；系统睡眠唤醒；真实 QEMU 线程模型。
 
 ## 2. 方案选型对比
 
@@ -196,9 +218,9 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 | `virtio-gpu-pipe` + minigbm，只用 guest 内存 backing 的资源 | **预计不需要（首选候选）** | 只有 `RESOURCE_MAP` 会调用 `virtio_gpu_map_slot`；guest 是否会发出它待实测 |
 | Host Vulkan，包括 `GuestAngle` | 高风险 | host-visible 内存依赖 blob 映射 |
 
-`Minigbm` 开启时，launcher 会强制把 transport 改成 `virtio-gpu-pipe`（`main-common.c:1881`）。目标 AVD 当前配置显示为 `pipe`，最终生效值待实测。渲染端（SwiftShader 或宿主 GPU）不决定是否需要映射，起决定作用的是 transport 和分配器。
+`Minigbm` 开启时，launcher 会强制把 transport 改成 `virtio-gpu-pipe`（`main-common.c:1881`）。**目标镜像没有声明 `Minigbm`，真实参数行里也没有 `virtio-gpu-pci`**，所以首选候选在当前镜像上默认不启用。镜像是否自带 minigbm 组件、能否强制开启，正在核实；否则要换镜像，或改用主 RAM 内预留区域的方案。渲染端（SwiftShader 或宿主 GPU）不决定是否需要映射，起决定作用的是 transport 和分配器。
 
-**问题 4 的当前结论**：存在一条源码上可行的候选路径，尚未证实。
+**问题 4 的当前结论**：源码上有候选路径，但目标镜像默认不走这条路径，是目前风险最高的一项。
 
 ### 4.2 动态 GPA 映射审计（提前至 M0）
 

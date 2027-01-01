@@ -2,11 +2,11 @@
 
 > **用途**：记录锁定版本（`37.3.10 / BuildId 16970787`）的真实设备拓扑、SPI 编号与触发类型，防止超过 `Sm8750Gunyah` 的 **32 个 doorbell 上限**，并指导逐设备的 level-to-edge 审计。
 >
-> **依据**：`external/qemu` 提交 `112a5c5e7954e4d34831d853476da67f35bc2967`。本页的地址与编号来自源码；标“待实测”的内容尚未在真实 AVD 上确认。
+> **依据**：地址与编号来自 `external/qemu` 提交 `112a5c5e7954e4d34831d853476da67f35bc2967`；设备清单来自平板上官方模拟器的真实参数行（[`m0-qemu-argv.log`](evidence/m0-qemu-argv.log)，无窗口、无快照、关音频；带窗口时可能不同）。
 
 ## 更正：实际主板是 `virt`，不是 `ranchu`
 
-Apple arm64 宿主上，launcher 传入 `-machine type=virt`（`android-qemu2-glue/main.cpp:2699`）。`type=ranchu`（`main.cpp:2719`）只用于非 arm64 宿主。因此应审计和修改 **`hw/arm/virt.c`**，`hw/arm/ranchu.c` 的地址与中断表不适用。
+Apple arm64 宿主上，launcher 传入 `-machine type=virt`（`android-qemu2-glue/main.cpp:2699`，真实参数行已确认）。`type=ranchu`（`main.cpp:2719`）只用于非 arm64 宿主。因此应审计和修改 **`hw/arm/virt.c`**，`hw/arm/ranchu.c` 的地址与中断表不适用。
 
 ## 编号约定（避免 double-offset）
 
@@ -35,31 +35,34 @@ Apple arm64 宿主上，launcher 传入 `-machine type=virt`（`android-qemu2-gl
 
 - 32 个槽位：GPA `0x0a000000 + 0x200 × n`，`spi_index = 32 + n`，`gic_intid = 64 + n`。
 - DT 已声明为 **`EDGE_LO_HI`**，与 doorbell 的触发类型一致。
-- `virtio-blk-device`（system、cache、userdata、encrypt，以及存在时的 vendor、sdcard）、`virtio-net-device`、`virtio-rng-device` 使用这里的槽位。
+- 目标 AVD 实际占用 **7** 个：5 个 `virtio-blk-device`（vendor、encrypt、userdata、cache、system）、`virtio-net-device`、`virtio-rng-device`。
 - 目标镜像写死了 `a003c00.virtio_mmio`（槽位 30，fstab）和 `a003600.virtio_mmio`（槽位 27，启动参数）。**MMIO 地址不能挪动，空槽也不能靠压缩编号去掉**；只需不为空槽分配 doorbell。
 
 ## `virtio-pci` 与 MSI
 
-arm64 下并非所有设备都走 `virtio-mmio`。launcher 会按 feature 增加以下 PCI 设备，MSI-X 向量数为 QEMU 默认值：
+arm64 下并非所有设备都走 `virtio-mmio`。目标 AVD 的参数行里有 **17** 个 `virtio-pci` 设备，另有 `virt` 自带的 `goldfish_address_space`：
 
-| 设备 | 条件 | 默认向量数 |
+| 设备 | 条件 | 数量 |
 | --- | --- | ---: |
-| `virtio-serial-pci`（logcat、modem、gnss，最多 3 个） | `VirtconsoleLogcat` / `ModemSimulator` / `GnssGrpcV1` | 每个为端口数 + 1；向量不足时 guest 驱动会退回 2 个 |
-| `virtio-gpu-pci` | transport 为 `virtio-gpu*` 或 `VirtioGpuNativeSync` | 待实测 |
-| 鼠标或触屏、键盘等输入设备 | `VirtioInput` | 待实测 |
-| `virtio-wifi-pci` | `VirtioWifi` | 待实测 |
-| `virtio-vsock-pci` | `VirtioVsockPipe` | 待实测 |
-| `virtio-snd-pci` | `VirtioSndCard` | 待实测 |
-| `goldfish_address_space` | 无条件，PCI 插槽 11 | 使用 INTx，无 MSI |
+| `virtio-serial` | `VirtconsoleLogcat`、`ModemSimulator` | 2 |
+| `virtio_input_multi_touch_pci_1..11` | `VirtioInput` | 11 |
+| `virtio-keyboard-pci` | `VirtioInput` | 1 |
+| `virtio-wifi-pci` | `VirtioWifi` | 1 |
+| `virtio-vsock-pci` | `VirtioVsockPipe` | 1 |
+| `virtio-snd-pci` | `VirtioSndCard` | 1 |
+| `virtio-gpu-pci` | transport 为 `virtio-gpu*` 或 `VirtioGpuNativeSync` | 0（当前配置未启用） |
+| `goldfish_address_space` | 无条件，PCI 插槽 11 | 1，使用 INTx，无 MSI |
+
+每个 virtio-pci 设备启用 MSI-X 时至少要 2 个向量，或由 guest 驱动退回 INTx。内核的 `ARM_GIC_V2M`、`ARM_GIC_V3`、`PCI_MSI` 均已启用。
 
 `virt` 在 macOS 上默认创建 **GICv2 + GICv2m**，v2m 声明 64 个 MSI SPI（`spi_index` 64–127）。Gunyah 提供的是 GICv3，且 doorbell 总数只有 32，所以 guest DTB 和 v2m 的数量都必须改。
 
-## 预算估算（待实测参数行确认）
+## 预算（按真实参数行）
 
 | 方案 | 估算 | 是否 `<= 32` |
 | --- | --- | --- |
-| 固定 13 + 约 7 个 virtio-mmio，PCI 全走共享 INTx | 约 20 | 是 |
-| 在上一方案之上，PCI 全用 MSI | 约 40 | **否** |
+| 固定 13 + 7 个 virtio-mmio，PCI 全走共享 INTx | 20 | 是 |
+| 在上一方案之上，17 个 PCI 设备各用 MSI-X | 至少 54 | **否** |
 | 去掉不用的固定中断，只给高负载 PCI 设备 MSI，其余走 INTx | 取决于取舍 | 可控制在 32 内 |
 
 结论：**32 个 doorbell 在数量上可行，但不能照搬默认拓扑**。可靠性仍取决于下面的触发方式验证。
@@ -76,6 +79,6 @@ arm64 下并非所有设备都走 `virtio-mmio`。launcher 会按 feature 增加
 ## 汇总检查（M0 门禁）
 
 - 固定 SPI 数：13（源码核实）
-- 目标 AVD 实际设备清单：待实测参数行
-- 需分配 doorbell 的唯一 SPI 数：待定，必须 `<= 32`
+- 目标 AVD 设备：7 个 virtio-mmio，17 个 virtio-pci（已实测）
+- 需分配 doorbell 的唯一 SPI 数：INTx 方案为 20；可靠性待 M1B 压测
 - 空 `virtio-mmio` 槽位：不分配 doorbell，保留 MMIO 和 DT 节点
