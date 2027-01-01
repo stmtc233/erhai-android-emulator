@@ -1417,3 +1417,16 @@ gunyah, as Android Studio starts it
 uptime 5995 s | rc=0 | before: free 3349 MiB, wired 2819 MiB | after: free 3097 MiB, wired 3380 MiB
 kernel: machines: 2048 MiB in 26562 runs,4 MiB in 56 runs; other driver messages: none
 
+=== 2027-01-02 00:31:50  program=avd.py
+gunyah, as Android Studio starts it
+     9.3 s  ! qemu-system-aarch64-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+    24.3 s  ! qemu-system-aarch64-headless: gunyah: can't allocate 2048 MiB of RAM: Cannot allocate memory (driver 0xe00002bd). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+    24.5 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    24.5 s  end: the emulator ended, rc 1
+      3 x qemu-system-aarchN-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+uptime 6339 s | rc=1 | before: free 2174 MiB, wired 3122 MiB | after: free 2537 MiB, wired 3026 MiB
+kernel: machines: ; other driver messages: memory: 3 after 1187 of 2048 MiB
+memory: 3 after 1209 of 2048 MiB
+memory: 3 after 1216 of 2048 MiB
+memory: 3 after 1222 of 2048 MiB
+

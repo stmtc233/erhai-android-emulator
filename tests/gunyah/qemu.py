@@ -363,15 +363,63 @@ def errors(options):
         path.unlink(missing_ok=True)
 
 
+def again(said):
+    return sum('trying again' in line for line in said)
+
+
+def ram(options):
+    """Short machines with 2 GiB, one after the other: does the driver have the memory, at once or when asked again?"""
+    outcomes, row = [], 0
+    for i in range(options.times):
+        q = machine(options, 'ram', 4, mib=2048, limit=90)
+        rc = q.wait()
+        said, serial = q.messages(), q.read('serial.log')
+        well = 'init: done, poweroff' in serial
+        outcomes.append('no memory' if any("can't allocate" in line for line in said) else ('at once' if not again(said) else f'after {again(said)} more') if well else f'FAIL rc {rc} {said}')
+        print(f'    {i + 1}: {outcomes[-1]}, {q.time:.1f} s, {free()} MiB free', flush=True)
+        row = row + 1 if outcomes[-1] == 'no memory' else 0
+        need('FAIL' not in outcomes[-1], outcomes[-1])
+        if row == 3:
+            print('    three in a row without memory: enough')
+            break
+    print('    ' + ', '.join(f'{outcomes.count(o)} {o}' for o in dict.fromkeys(outcomes)))
+
+
+def free():
+    text = subprocess.run(['vm_stat'], capture_output=True, text=True).stdout
+    return int(re.search(r'Pages free: +(\d+)', text)[1]) * int(re.search(r'page size of (\d+)', text)[1]) >> 20
+
+
+def too_much(options):
+    """More RAM than the system lets programs wire: the driver refuses before it takes a page. QEMU asks three times more, and ends."""
+    limit = int(subprocess.run(['sysctl', '-n', 'vm.global_user_wire_limit'], capture_output=True, text=True).stdout) >> 20
+    mib = (limit + 2048) & ~1
+    before, least, done = free(), [1 << 30], threading.Event()
+
+    def look():
+        while not done.wait(.1):
+            least[0] = min(least[0], free())
+    threading.Thread(target=look, daemon=True).start()
+    q = machine(options, 'too-much', 1, mib=mib)
+    rc = q.wait()
+    done.set()
+    said = q.messages()
+    need(not q.late and rc == 1 and again(said) == 3 and any("can't allocate" in line for line in said), f'rc {rc}, killed {q.late}: {said}')
+    need(7 <= q.time < 15, f'ended after {q.time:.1f} s')
+    print(f'    {mib} MiB with a limit of {limit}: asked 4 times, rc {rc} after {q.time:.1f} s; free {before} MiB before, {least[0]} at least\n    ' + [l for l in said if "can't allocate" in l][0].split(': ', 1)[1])
+
+
 CASES = {'version': version, 'boot': boot, 'smp': smp, 'stress': stress, 'pci': pci_case, 'pause': pause, 'errors': errors}
+ALONE = {'ram': ram, 'too-much': too_much}   # not part of all
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('case', nargs='+', choices=[*CASES, 'all'])
+    p.add_argument('case', nargs='+', choices=[*CASES, *ALONE, 'all'])
     p.add_argument('--accel', default='gunyah', choices=['gunyah', 'tcg'])
     p.add_argument('--emulator', type=pathlib.Path, default=HERE.parents[2] / 'emulator-gunyah')
     p.add_argument('--secs', type=int, default=40, help='of load')
+    p.add_argument('--times', type=int, default=20, help='of ram')
     options = p.parse_args()
     options.emulator = options.emulator.resolve()
     WORK.mkdir(parents=True, exist_ok=True)
@@ -379,7 +427,7 @@ def main():
     for name in CASES if 'all' in options.case else options.case:
         print(f'{name} ({options.accel})', flush=True)
         try:
-            CASES[name](options)
+            {**CASES, **ALONE}[name](options)
         except Failed as e:
             print(f'FAIL {name}: {e}'.replace(str(pathlib.Path.home()), '~'))
             return 1

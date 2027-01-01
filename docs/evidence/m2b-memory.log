@@ -38,3 +38,41 @@ kernel: machines: ; other driver messages: none
 NOTE: cold-gpu5 in m2b-avd.log, about 78 minutes and 14 Android boots after the start: "memory: 3 after 2020 of 2048 MiB", with 3156 MiB free, 3042 MiB wired, pressure 1. The next 7 requests for 2048 MiB came. So a request can fail once and the next one succeed.
 NOTE: this kernel does not print the line vm_page_find_contiguous(...) when the search fails: log stream ran during that failure and shows the driver's message only, and log show finds no other. scanned, stole and wired are not to be had without another kernel.
 
+=== 2027-01-02 00:32:38  program=qemu.py
+too-much (gunyah)
+FAIL too-much: rc 1, killed False: ['qemu-system-aarch64-headless: gunyah: RAM must be a multiple of 2 MiB']
+uptime 6362 s | rc=1 | before: free 2926 MiB, wired 2989 MiB | after: free 2867 MiB, wired 3063 MiB
+kernel: machines: ; other driver messages: none
+
+=== 2027-01-02 00:32:48  program=qemu.py
+too-much (gunyah)
+    14498 MiB with a limit of 12451: asked 4 times, rc 1 after 7.3 s; free 2933 MiB before, 2891 at least
+    gunyah: can't allocate 14498 MiB of RAM: Cannot allocate memory (driver 0xe00002be). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+PASS too-much
+uptime 6380 s | rc=0 | before: free 2958 MiB, wired 2987 MiB | after: free 2948 MiB, wired 2986 MiB
+kernel: machines: ; other driver messages: none
+
+=== 2027-01-02 00:32:59  program=qemu.py
+ram (gunyah)
+    1: no memory, 26.8 s, 1681 MiB free
+    2: no memory, 15.6 s, 1649 MiB free
+    3: no memory, 19.8 s, 1914 MiB free
+    three in a row without memory: enough
+    3 no memory
+PASS ram
+uptime 6445 s | rc=0 | before: free 2943 MiB, wired 2987 MiB | after: free 1919 MiB, wired 3222 MiB
+kernel: machines: ; other driver messages: memory: 3 after 1201 of 2048 MiB
+memory: 3 after 1430 of 2048 MiB
+memory: 3 after 919 of 2048 MiB
+memory: 3 after 1089 of 2048 MiB
+memory: 3 after 1094 of 2048 MiB
+memory: 3 after 1124 of 2048 MiB
+memory: 3 after 1137 of 2048 MiB
+memory: 3 after 1139 of 2048 MiB
+memory: 3 after 1147 of 2048 MiB
+memory: 3 after 1167 of 2048 MiB
+memory: 3 after 1256 of 2048 MiB
+memory: 3 after 1282 of 2048 MiB
+
+NOTE, 2027-01-02: at uptime 6313 s, 5 minutes after a good run and 21 Android boots after the restart, 2048 MiB stopped coming: 16 refusals in a row (retry-boot1 in m2b-avd.log, ram above), at 919 to 1430 MiB, with 2.2 to 2.9 GiB free before the runs and pressure 1. Asking again after 1, 2 and 4 s got a little further each time but never there; then QEMU ended by itself. 1536 MiB failed at 1352; 1024 MiB came in 15533 runs. So 3f9d580's normal boot is not tested yet. A success on the second try was not provoked: the second machine would need over 7 GiB.
+
