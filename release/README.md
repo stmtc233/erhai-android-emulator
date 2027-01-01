@@ -43,7 +43,7 @@ AVD、SDK 和官方模拟器都会保留。
 
 ## 已知问题
 
-- **开机约半小时后就可能启动失败，要重启平板。** 每次启动都要一次分到 2 GB 的大块连续内存，macOS 用一段时间后会分不出来，即使空闲内存充足、只启动过两三次安卓。最快一次在开机 36 分钟后，当时空闲约 2.6 GB。这时会报 `gunyah: no contiguous memory`，重试 3 次后退出。先腾出内存没有用；请重启平板，并在开机后尽早启动模拟器。见 [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
+- **开机约半小时后就可能启动失败，往往要重启平板。** 每次启动都要一次分到 2 GB 的大块连续内存，macOS 用一段时间后会分不出来，即使空闲内存充足、只启动过两三次安卓。最快一次在开机 36 分钟后，当时空闲约 2.6 GB。这时会报 `gunyah: no contiguous memory`，重试 3 次后退出。可以先试在启动命令后加 `-memory 1536`：试过两次，成功一次，代价是后台应用更常被系统关掉。仍不行就重启平板，并在开机后尽早启动模拟器。先腾出内存没有用。见 [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
 - **Android Studio 的 Run / Debug 按钮还没有试过。** Studio 里启动 AVD 用的仍是官方模拟器，不是这个版本。命令行的 adb、APK 安装和 jdb 断点调试已验证。
 - 没有快照，每次都是冷启动。在安卓里选“重启”会退出模拟器。
 - 客户机里没有 Vulkan，图形是 GLES 3.1（API 35 以上）。
@@ -69,7 +69,7 @@ Runs Android Studio's official emulator with Gunyah hardware acceleration on mac
 
 **Known issues**
 
-- **Starting can fail from about half an hour after a boot; restart the tablet then.** Each start needs 2 GB of memory in large contiguous pieces. After a while macOS can't provide them, even with plenty of memory free and after only two or three Android starts. The earliest failure was 36 minutes after a boot, with about 2.6 GB free. The emulator prints `gunyah: no contiguous memory` and exits after three retries. Freeing memory doesn't help; restart the tablet, and start the emulator soon after. See [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339).
+- **Starting can fail from about half an hour after a boot, and often needs a restart of the tablet.** Each start needs 2 GB of memory in large contiguous pieces. After a while macOS can't provide them, even with plenty of memory free and after only two or three Android starts. The earliest failure was 36 minutes after a boot, with about 2.6 GB free. The emulator prints `gunyah: no contiguous memory` and exits after three retries. You can first try adding `-memory 1536` to the command: it worked in one of two tries, and Android then closes background apps more often. If that fails too, restart the tablet and start the emulator soon after. Freeing memory doesn't help. See [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339).
 - **Android Studio's Run and Debug buttons are untested**, and Studio's own Device Manager still starts the official emulator. adb, APK installs and breakpoints with jdb were tested from the command line.
 - No snapshots; every start is a cold boot. Restarting Android ends the emulator.
 - No Vulkan in the guest. Graphics are GLES 3.1 (API 35 and later).
