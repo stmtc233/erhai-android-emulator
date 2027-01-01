@@ -1,0 +1,21 @@
+#!/bin/bash
+# package.sh VERSION FILES NOTICES OUT: packs a release from files that are already built.
+#   FILES: emulator, qemu/, lib64/ as baseline/package.sh packs them.  NOTICES: the official 37.3.10 directory, for NOTICE.txt and NOTICE.csv.
+set -euo pipefail
+[ $# = 4 ] || { sed -n 2,3p "$0"; exit 2; }
+here=$(cd "$(dirname "$0")/.." && pwd) version=$1 files=$2 notices=$3 out=$4
+name=erhai-emulator-$version
+sum() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
+mkdir -p "$out"; out=$(cd "$out" && pwd)
+[ ! -e "$out/$name" ] || { echo "$out/$name exists" >&2; exit 1; }
+mkdir -p "$out/$name/files" "$out/$name/licenses"; cd "$out/$name"
+cp -RL "$files/." files/
+(cd files && find . -type f | sed 's|^\./||' | LC_ALL=C sort | while read -r f; do sum "$f"; done) > SHA256SUMS
+cp "$here"/release/{install.sh,uninstall.sh,erhai-emulator,README.md} "$here/tests/gunyah/hypervisor.entitlements" .
+sed "s/VERSION/$version/" "$here/release/SOURCES.md" > SOURCES.md
+cp "$here/LICENSE" licenses/COPYING
+cp "$here/src/gunyah/LICENSE.BSD-2-Clause-Patent" "$notices/NOTICE.txt" "$notices/NOTICE.csv" licenses/
+chmod -R u=rwX,go=rX .
+cd ..
+COPYFILE_DISABLE=1 tar --numeric-owner --owner=0 --group=0 -cf - "$name" | xz -T0 -9 > "$name.tar.xz"
+sum "$name.tar.xz"
