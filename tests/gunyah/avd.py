@@ -281,7 +281,7 @@ def main():
     config = [line for line in config if not line.startswith('hw.camera.back')] + ['hw.camera.back=emulated']
     (folder / 'config.ini').write_text('\n'.join(config) + '\n')
     subprocess.run([SDK / 'platform-tools/adb', 'start-server'], env=ENV, capture_output=True, timeout=30)
-    env = {**ENV, **({'ERHAI_ACCEL': 'gunyah'} if o.accel == 'gunyah' else {}), **({'VK_ICD_FILENAMES': str(o.emulator.resolve() / 'lib64/vulkan/libkosmickrisp_icd.json')} if o.gpu == 'auto' else {}),
+    env = {**ENV, **({'ERHAI_ACCEL': 'gunyah'} if o.accel == 'gunyah' else {}), **({'VK_ICD_FILENAMES': str(o.emulator.resolve() / 'lib64/vulkan/libkosmickrisp_icd.json')} if o.gpu == 'auto' and 'c3dc1bd' not in str(o.emulator) else {}),
            **dict(e.split('=', 1) for e in o.env)}   # auto chooses ANGLE on Vulkan, and without this ANGLE finds no driver (cda879e)
     # -RefCountPipe: with it on, gfxstream leaves it to the guest's goldfish gralloc to release a color buffer. Minigbm's gralloc never does, and every
     # buffer stays (10 MB for a full screen). Without it the buffer goes when the guest releases the virtio-gpu resource.
@@ -289,7 +289,8 @@ def main():
                '-feature', 'Minigbm,-Vulkan,-GuestAngle,-RefCountPipe', '-lowram', '-memory', str(o.memory), '-cores', str(o.cores), '-show-kernel', '-verbose', *more]
     if o.plain:
         command = [command[0], '-avd', AVD, '-port', str(PORT), '-no-window', '-netdelay', 'none', '-netspeed', 'full', '-show-kernel', '-verbose', *more]
-    command += ['-crash-report-mode', 'never', '-no-metrics']   # a window's start uploads the crash of the run before to Google
+    if not o.plain:
+        command += ['-crash-report-mode', 'never', '-no-metrics']   # a window's start uploads the crash of the run before to Google
     if o.window:
         command.remove('-no-window')
     from_ = time.time()
