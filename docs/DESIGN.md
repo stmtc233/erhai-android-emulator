@@ -237,9 +237,9 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 | `pipe` + ranchu gralloc（**目标镜像默认**） | **是** | 每个图形缓冲区都调用 `GoldfishAddressSpaceHostMemoryAllocator::hostMalloc`（goldfish `hals/gralloc/allocator.cpp:586`），宿主再映射进 guest |
 | `asg` / `virtio-gpu-asg` | 是 | ASG 的环形缓冲区经宿主内存共享 |
 | Host Vulkan，包括 `GuestAngle` | 是 | host-visible 内存经 `kBlobMemHost3d` + `kBlobFlagMappable` 映射（`ResourceTracker.cpp:3134`） |
-| **`virtio-gpu-pipe` + minigbm，关闭 Vulkan 与 blob（采用的候选）** | **否（源码结论，待实测）** | 见下文 |
+| **`virtio-gpu-pipe` + minigbm，关闭 Vulkan（采用）** | **否（HVF 上已实测）** | 见下文 |
 
-候选路径为什么不需要映射：
+这条路径为什么不需要映射：
 
 1. `VirtioGpuPipeStream` 和 minigbm 的普通资源都以 guest 内存为 backing，靠 `TRANSFER_TO_HOST` / `TRANSFER_FROM_HOST` 拷贝。
 2. minigbm 只有在设备同时提供 `RESOURCE_BLOB` 和 `HOST_VISIBLE` 时才可能使用 blob（`virtgpu_virgl.c` 的 `virgl_bo_create`）。
@@ -248,12 +248,27 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 目标镜像（API 37.0 r7）的情况（[`m1c-graphics.log`](evidence/m1c-graphics.log)）：
 
 - 自带 minigbm allocator、`mapper.minigbm` 和 `virtio-gpu.ko`，可用 `androidboot.hardware.gralloc=minigbm` 切换。launcher 开启 `Minigbm` 时会传入它，并把 transport 强制改为 `virtio-gpu-pipe`（`main-common.c:1881`）。
-- 镜像没有声明支持 `Minigbm`，所以默认不走这条路径，强制开启后能否正常启动待实测。
+- 镜像没有声明支持 `Minigbm`，所以默认不走这条路径，但用 `-feature Minigbm,-Vulkan,-GuestAngle` 强制开启后可以正常启动。
 - guest 内没有找到软件 Vulkan 库，渲染由宿主端 SwiftShader 完成。
 
-代价：关闭 Vulkan 后，`GuestAngle` 和依赖 Vulkan 的应用不可用；缓冲区拷贝会降低性能。
+**实测（2027-01-01，Mac mini，HVF，同版本模拟器与镜像；证据见 [`m0-render-map.md`](evidence/m0-render-map.md)，随 [PR #2](https://github.com/stmtc233/erhai-android-emulator/pull/2) 提交）：**
 
-**问题 4 的当前结论**：候选路径成立的源码依据充分，还缺一次真实启动验证。
+| 配置 | 启动完成时 `hv_vm_map` 次数 | 全部操作后 |
+| --- | ---: | ---: |
+| 默认参数 | 9 | 20 |
+| 只加 `-gpu swiftshader` | 9 | 19 |
+| **`-gpu swiftshader -feature Minigbm,-Vulkan,-GuestAngle`** | **1（主 RAM）** | **1** |
+| `-gpu host`，特性开关同上 | 1（主 RAM） | 1 |
+
+- 实验组冷启动 5 次结果一致，桌面、APK 安装与运行、GLES、视频和旋转均正常。
+- 起作用的是 transport 和 gralloc，不是渲染器。宿主 GPU 渲染同样不需要动态映射，这对 M3 有利。
+- 官方二进制仍声明 blob 与 host-visible 能力，实测中未被使用。Gunyah 后端仍不声明。
+
+代价：依赖 Vulkan 的应用不可用，`HardwareDecoder` 被关闭；测试动画约 30 fps，默认配置约 55 fps（两台 VM 同时运行，仅供粗看）。
+
+局限：这是 HVF 上的观测，没有在 Gunyah 上运行 Android；摄像头、音频、多显示器和长时间运行未测。
+
+**问题 4 的结论**：已证实存在一条可用的软件渲染路径，不需要动态 GPA 映射。
 
 ### 4.2 动态 GPA 映射审计（提前至 M0）
 

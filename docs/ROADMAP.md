@@ -12,7 +12,7 @@
 - [ ] （已完成地址表与设备清单，实际主板为 `virt`；high aperture 与 DMA mask 待 M1C）提取真实 GPA map、所有隐含地址（PCI ECAM/MMIO、high aperture、32-bit 截断与 DMA mask）以及实际设备与 SPI 数量，填满 [DEVICE-MATRIX.md](DEVICE-MATRIX.md)。
 - [x] 审计 `QuickbootFileBacked` / `mem-path` 等全部 file-backed RAM 路径，确认仅禁用快照还不够。（macOS 默认关闭，启动前仍需检查，见 DESIGN 1.3）
 - [ ] 固定一个目标 AVD 与 system image，提取并记录 `kernel-ranchu` 格式/版本、page size（4 KiB / 16 KiB）、built-in vs vendor ramdisk 模块、cmdline、bootconfig、`androidboot.hardware`、`fstab`、ADB 通道（pipe vs vsock）。
-- [ ] （映射入口已审计，候选路径待实测）**提前审计图形动态 GPA 映射**：追踪 `hv_vm_map`、`address_space_map`、`mapUserBackedRam`、`goldfish_address_space`、`AddressSpaceSharedSlotsHostMemoryAllocator`、`virtio_gpu`、`RESOURCE_MAP_BLOB` 等入口，确定至少一条软件渲染路径是否需要动态 stage-2 映射。
+- [x] （已在 HVF 上实测，见 DESIGN 4.1）**提前审计图形动态 GPA 映射**：追踪 `hv_vm_map`、`address_space_map`、`mapUserBackedRam`、`goldfish_address_space`、`AddressSpaceSharedSlotsHostMemoryAllocator`、`virtio_gpu`、`RESOURCE_MAP_BLOB` 等入口，确定至少一条软件渲染路径是否需要动态 stage-2 映射。
 - [ ] 编译未修改的 Emulator 并核验运行时动态库与 Qt 一致性。
 - [x] 用最终签名方式（最小 entitlement）实测完成 `IOServiceOpen` → `Create` → `Start` → `Run` → `Stop`。
 
