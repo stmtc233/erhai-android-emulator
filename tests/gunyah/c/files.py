@@ -2,19 +2,12 @@
 """files.py DIR MIB: what boot.c needs beside prepare.py's files: DIR/initrd and the guest's trees DIR/MIB-VCPUS-END.dtb."""
 import pathlib, struct, sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from cpio import newc
+
 RAM, GICD, GICR, UART, DISK, INITRD = 0x80000000, 0x08000000, 0x080a0000, 0x09000000, 0x0a003c00, 0x84000000   # boot.c has the same
 UART_IRQ, DISK_IRQ = 33, 94
 out, mib = pathlib.Path(sys.argv[1]), int(sys.argv[2])
-
-
-def newc(files):
-    r = bytearray()
-    for i, (name, mode, minor, data) in enumerate(files + [('TRAILER!!!', 0, 0, b'')]):
-        r += b'070701' + b''.join(b'%08x' % f for f in (i + 1, mode, 0, 0, 1, 0, len(data), 0, 0, 5 if minor else 0, minor, len(name) + 1, 0))
-        r += name.encode() + b'\0'
-        r += bytes(-len(r) % 4) + data
-        r += bytes(-len(r) % 4)
-    return bytes(r)
 
 
 def fdt(root):

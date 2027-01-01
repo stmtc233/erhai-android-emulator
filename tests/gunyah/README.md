@@ -29,10 +29,54 @@ C 库 `src/gunyah` 的测试在 `c/`，不经过 Rust crate：
 ./run.sh LOG vcpu high 0x800000000
 ```
 
+## 带 Gunyah 后端的 QEMU
+
+`qemu.sh` 安装，`qemu.py` 测试。QEMU 由 `-fuchsia` 模式直接启动，不需要 AVD，也不经过 `emulator` 启动器。官方模拟器只读，所有改动都在仓库旁边的副本 `emulator-gunyah/` 里。
+
+```sh
+# 准备（内核、模块、磁盘、init）。target/ 已经有这些文件时跳过
+MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
+./prepare.py ~/Library/Android/sdk/system-images/android-37.0/google_apis_playstore/arm64-v8a target/linux-files
+
+# 安装：核对 SHA-256、复制官方模拟器、覆盖、重新签名、检查动态库。可以一次给多个包；已有的副本会改名保留
+./qemu.sh ../../../emulator-gunyah ../../../incoming/PACKAGE SHA256 [PACKAGE2 SHA256]
+
+# A 到 G，按顺序做，失败就停下来查
+./run.sh m2b-qemu.log ./qemu.py version        # A 不带加速器，能加载、能显示版本
+./run.sh m2b-qemu.log ./qemu.py boot           # B 1 vCPU，到 init，核对磁盘，关机
+./run.sh m2b-qemu.log ./qemu.py smp            # C 4、8 vCPU 各关机 5 次，再各重启 1 次
+./run.sh m2b-qemu.log ./qemu.py stress         # D virtio-mmio 可写磁盘 + 网络
+./run.sh m2b-qemu.log ./qemu.py pci            # E 两个 virtio-blk-pci 和一个 virtio-net-pci 共用一条 INTx
+./run.sh m2b-qemu.log ./qemu.py pause          # F 8 vCPU，负载下 stop/cont 1000 次
+./run.sh m2b-qemu.log ./qemu.py errors         # G doorbell 超限、9 vCPU、-mem-path、savevm、system_reset
+```
+
+`run.sh` 以 3 退出，或者 `qemu.py` 报 `FAIL`，都不要继续。每项都有时限；完整日志在 `target/qemu/<名字>/`（`qemu.log`、`serial.log`），其中有本机路径，不进仓库。
+
+加 `--accel tcg` 就用软件模拟跑同一套测试，官方程序也能跑：用来检查测试本身，也作对照。官方 37.3.10 上 `version`、`boot`、`stress`、`pci`、`pause` 都已通过；`errors` 和 `smp` 里的重启只对 Gunyah 有意义，还没有运行过。
+
+- 参数里不能有 `-qemu`：`-fuchsia` 模式把它原样传给 QEMU，QEMU 报 `invalid option`。
+- 无窗口版正常关机和参数错误时，进程都由 SIGUSR1 结束（rc -30），官方程序也一样，所以退出码不能说明成败，要看客户机和 QEMU 的输出。
+- 动态库靠 `DYLD_LIBRARY_PATH`（`lib64`、`lib64/qt/lib`、`lib64/gles_angle`、`lib64/vulkan`）。少了 `gles_angle`，启动会停在加载 `libGLESv2.dylib`。
+- 重新签名不开 hardened runtime，只留 `com.apple.security.hypervisor`。官方程序这样重签后，软件模拟仍能启动到关机。
+
+### 后端审阅（526156d）
+
+读过源码、认为没有问题的：启动前的中断由 `gunyah_start` 补发；先清 `exit_request` 再清 `thread_kicked`，中间被忽略的 kick 所带的请求随后会被检查到；持有 BQL 时停机不会死锁，因为驱动的 Stop 只等还在 trap 里的线程，并主动唤醒它们；停机后其他 vCPU 停在 `halt_cond`；`virtio-mmio` 每个设备只有一条子总线，扫描时 `-device` 已经接好。这些都还要靠上面的测试证实。
+
+待查：
+
+- `GUNYAH_EXIT_NONE` 时总是取一次 BQL。vCPU 被抢占也会这样返回，8 vCPU 满载时可能争锁。可以在 `exit_request` 为 0 时直接继续运行，先测再改。
+- 暂停时客户机的虚拟计时器不停，长时间暂停后客户机会看到时间跳变。
+- `gunyah_user_backed_map` 在不持有 BQL 的线程里 `exit(1)`，退出处理可能与正在运行的 vCPU 冲突。只有启用 Vulkan 或 GLDirectMem 的客户机才会走到。
+- `savevm` 依靠 migration blocker 拒绝；模拟器自己的快照入口没有读过。
+
+## 说明
+
 `run.sh` 把输出追加到 `docs/evidence/LOG`，并在驱动报告异常时以 3 退出，此时不要继续。命令的含义见 `src/main.rs`（`signed`）、`src/bin/irq.rs`（`irq`）和 `src/bin/linux.rs`（`linux`）开头。`irq` 的 guest 在 `guest/`，用 Android NDK 的 clang 与 lld 编译，开启 MMU 和缓存。
 
 `src/guest.s` 里的 `enter` 是不改驱动就能消除信号丢失的入口：检查标志与 `svc` 在同一段代码里，信号处理函数发现线程停在这一段时，把 PC 移到出口。QEMU 后端可以照搬这个做法。
 
 `stop`、`kick`、`pause` 依赖 `Machine` 只有连接号这一个字段，编译时会检查大小；crate 改了结构就需要跟着改。
 
-`prepare.py` 和 `image.py` 只读系统镜像。取出的内核与模块放在 `target/`，不进仓库。
+`prepare.py` 和 `image.py` 只读系统镜像。取出的内核与模块放在 `target/`，不进仓库。`cpio.py` 打包 initrd。
