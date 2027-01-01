@@ -2,7 +2,7 @@
 
 在 [onepluspad-2pro-macos](https://github.com/yzddmr6/onepluspad-2pro-macos)（`>= 1.2.0`，SM8750 / 骁龙 8 至尊版）上，通过高通 **Gunyah** 虚拟化层（`Sm8750Gunyah` IOKit 驱动）为 **Android Studio 官方模拟器（Android Emulator / `qemu-system-aarch64`）** 提供原生 ARM64 硬件加速。
 
-> **状态**：预览版。官方 API 37 AVD 已能在平板上通过 Gunyah 运行，由 Adreno 830 渲染（GLES 3.1），带窗口和无窗口均可，30 分钟连续使用没有崩溃。开机约半小时后就可能分不到 2 GB 内存而启动失败，往往要重启平板；Android Studio 的 Run / Debug 按钮还没有试过。
+> **状态**：预览版。官方 API 37 AVD 已能在平板上通过 Gunyah 运行，由 Adreno 830 渲染（GLES 3.1），带窗口和无窗口均可，30 分钟连续使用没有崩溃。开机约半小时后经常分不到 2 GB 内存而启动失败，要换小内存、等待或重启平板；Android Studio 里的启动按钮仍会打开官方模拟器并崩溃，要用命令启动。
 
 ## 下载和安装
 
@@ -38,8 +38,8 @@ bash install.sh
 | 目标 `virt` 主板设备拓扑与 32 个 edge-only doorbell 兼容 | 已实机验证（需 20 个，PCI 共享 INTx） |
 | 渲染路径避开动态 stage-2 映射 | 已实机验证（`virtio-gpu-pipe` + minigbm，关闭 Vulkan），软件渲染和显卡渲染均可用 |
 | ARM64 Android GKI `kernel-ranchu` 启动与关机 | 已实机验证（最多 8 vCPU、2 GiB） |
-| 日常使用状态下稳定分配 guest RAM | **未解决**：开机约半小时后 2 GiB 就可能分配失败，空闲内存充足、只启动过两三次时也会；最快在开机后 36 分钟出现，往往需重启平板（上游 [#1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)） |
-| Android Studio 完整集成 | ADB、APK 安装和 jdb 断点调试已验证；Studio 界面待验证，它启动 AVD 时用的仍是官方模拟器 |
+| 日常使用状态下稳定分配 guest RAM | **未解决**：开机约半小时后 2 GiB 经常分配失败，空闲内存充足时也会。一次开机后的 5 个多小时里，15 次成功 5 次；改用 1536 MiB 后 9 次成功 4 次（上游 [#1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)） |
+| Android Studio 完整集成 | ADB、APK 安装和 jdb 断点调试已验证；Studio 界面待验证，它启动 AVD 时用的仍是官方模拟器，在平板上一启动就崩溃 |
 
 ## 核心架构（目标：无需修改宿主内核、无需 root）
 
