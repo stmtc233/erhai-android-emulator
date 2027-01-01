@@ -1677,3 +1677,92 @@ memory: 3 after 1900 of 2048 MiB
 memory: 3 after 1901 of 2048 MiB
 memory: 3 after 1901 of 2048 MiB
 
+=== 2027-01-02 02:27:00  program=avd.py
+gunyah, as Android Studio starts it
+     7.9 s  ! qemu-system-aarch64-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+    42.1 s  ! qemu-system-aarch64-headless: gunyah: can't allocate 2048 MiB of RAM: Cannot allocate memory (driver 0xe00002bd). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+    42.4 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    42.4 s  end: the emulator ended, rc 1
+      3 x qemu-system-aarchN-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+uptime 2788 s | rc=1 | before: free 2017 MiB, wired 2723 MiB | after: free 2164 MiB, wired 2747 MiB
+kernel: machines: ; other driver messages: memory: 3 after 1264 of 2048 MiB
+memory: 3 after 1230 of 2048 MiB
+memory: 3 after 1193 of 2048 MiB
+memory: 3 after 1061 of 2048 MiB
+
+=== 2027-01-02 02:27:48  program=avd.py
+gunyah, as Android Studio starts it, options -memory 1536
+     8.6 s  ! qemu-system-aarch64-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+    30.4 s  ! qemu-system-aarch64-headless: gunyah: can't allocate 1536 MiB of RAM: Cannot allocate memory (driver 0xe00002bd). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+    30.8 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    30.8 s  end: the emulator ended, rc 1
+      3 x qemu-system-aarchN-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+uptime 2824 s | rc=1 | before: free 2101 MiB, wired 2770 MiB | after: free 2105 MiB, wired 2791 MiB
+kernel: machines: ; other driver messages: memory: 3 after 1050 of 1536 MiB
+memory: 3 after 1048 of 1536 MiB
+memory: 3 after 997 of 1536 MiB
+memory: 3 after 945 of 1536 MiB
+
+=== 2027-01-02 02:28:24  program=avd.py
+gunyah, as Android Studio starts it, options -memory 1280
+     7.1 s  ! qemu-system-aarch64-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+    40.2 s  ! qemu-system-aarch64-headless: gunyah: can't allocate 1280 MiB of RAM: Cannot allocate memory (driver 0xe00002bd). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+    40.3 s  processes left: ['netsimd']; pressure 1, swapouts 0, CPU limit 100 %
+    40.3 s  end: the emulator ended, rc 1
+      3 x qemu-system-aarchN-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+uptime 2870 s | rc=1 | before: free 2032 MiB, wired 2800 MiB | after: free 1575 MiB, wired 2676 MiB
+kernel: machines: ; other driver messages: memory: 3 after 891 of 1280 MiB
+memory: 3 after 896 of 1280 MiB
+memory: 3 after 899 of 1280 MiB
+memory: 3 after 1205 of 1280 MiB
+
+=== 2027-01-02 02:37:00  program=avd.py
+gunyah, as Android Studio starts it
+     9.6 s  ! qemu-system-aarch64-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+    23.8 s  ! qemu-system-aarch64-headless: gunyah: can't allocate 2048 MiB of RAM: Cannot allocate memory (driver 0xe00002bd). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+    24.5 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    24.5 s  end: the emulator ended, rc 1
+      3 x qemu-system-aarchN-headless: warning: gunyah: no contiguous memory for the RAM yet, trying again
+uptime 3370 s | rc=1 | before: free 2151 MiB, wired 2479 MiB | after: free 2282 MiB, wired 2466 MiB
+kernel: machines: ; other driver messages: memory: 3 after 1649 of 2048 MiB
+memory: 3 after 1653 of 2048 MiB
+memory: 3 after 1654 of 2048 MiB
+memory: 3 after 1657 of 2048 MiB
+
+=== 2027-01-02 02:37:30  program=avd.py
+gunyah, as Android Studio starts it, options -memory 1536
+     8.9 s  kernel
+     8.9 s  ! [    0.007649][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     9.1 s  first stage
+     9.1 s  virtio disks
+     9.1 s  partitions
+     9.2 s  second stage
+     9.9 s  ! [    1.016389][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 304) exited with status 254 oneshot service took 0.004000 seconds in background
+    10.0 s  ! [    1.196701][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 344) exited with status 1 waiting took 0.008000 seconds
+    10.5 s  zygote
+    10.6 s  ! [    1.715750][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 435) exited with status 1 oneshot service took 0.006000 seconds in background
+    10.8 s  SurfaceFlinger
+    10.8 s  ! [    1.952407][    T1] init: Service 'misctrl' (pid 490) exited with status 1 oneshot service took 0.018000 seconds in background
+    10.8 s  adbd
+    11.7 s  adb online
+    18.1 s  boot completed
+    18.3 s  the test app is there from before
+    25.1 s  instrumentation: file=true; sha256_mib_s=1 thread 1302, 4 threads 1397; starts=292; window=true; -1
+    29.5 s  scrolling: 102 frames, janky 16 (15.69%), p50 20ms, p90 32ms
+    29.6 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    77.9 s  pictures: daily-b4-1536-*.png; GLES in the guest: GLES: Google (Google Inc. (Apple)), Android Emulator OpenGL ES Translator (ANGLE (Apple, Vulkan 1.4.363 (QUALCOMMCORPORATION Adreno 830 (0x00000064)), KosmicKrisp-26.2.99)), OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.1 git hash: fbf66f49c7cc))
+    78.1 s  apps: com.android.settings, com.android.chrome, com.google.android.deskclock, com.google.android.calendar, com.google.android.contacts, com.google.android.apps.photos, dev.erhai.check
+   216.6 s  memory, 10 apps: footprint 2474 MB, rss 2199, mem/compressed/threads/ports 2474M 0B 106 330, fds 91 | free 162, compressor 1330, wired 4743, swap 0.00M, pressure 1
+   366.6 s  memory, 20 apps: footprint 2470 MB, rss 2009, mem/compressed/threads/ports 2470M 168M 111/2 339, fds 88 | free 62, compressor 1625, wired 5028, swap 0.00M, pressure 1
+   516.1 s  memory, 30 apps: footprint 2572 MB, rss 2070, mem/compressed/threads/ports 2572M 168M 93 323, fds 88 | free 82, compressor 1615, wired 5050, swap 0.00M, pressure 1
+   516.2 s  use: 30 apps opened; lmkd kills 96, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   667.4 s  memory, 40 apps: footprint 2504 MB, rss 2014, mem/compressed/threads/ports 2504M 160M 92 321, fds 88 | free 159, compressor 1600, wired 5007, swap 0.00M, pressure 1
+   678.0 s  use: 40 apps opened, am start -W takes 226 ms (median), 1306 at most; screenshots without a picture: none; lmkd kills 96, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   678.1 s  lmkd kills 96, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   678.8 s  ! [  670.001494][    T1] init: Service 'mdnsd' (pid 1499) exited with status 4 oneshot service took 661.718994 seconds in background
+   686.4 s  power off: rc 0 after 8.3 s
+   686.5 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   686.5 s  end: checked
+uptime 4062 s | rc=0 | before: free 2312 MiB, wired 2466 MiB | after: free 2851 MiB, wired 2751 MiB
+kernel: machines: 1536 MiB in 22051 runs,4 MiB in 54 runs; other driver messages: none
+

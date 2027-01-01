@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """daily.py EMULATOR [--rounds 12] [--every 30] [--use 10] [--pace 15] [--before N]: how long after a start of the tablet does the driver still find 2 GiB?
 Every round boots the AVD without a window, uses it, powers it off and leaves the machine alone until the next. Before and after: the host's memory, and what the
-kernel holds wired by owner (zprint), to tell memory that is not given back from memory that is only in pieces. A refusal is tried again 10 minutes later; three in
-a row, memory pressure or a new panic end it. Writes docs/evidence/m3-daily.log; every run's own entry is in m2b-avd.log. caffeinate lasts as long as this."""
+kernel holds wired by owner (zprint), to tell memory that is not given back from memory that is only in pieces. A refusal is tried again at once with --less, then 10 minutes later; three rounds in
+a row without any, memory pressure or a new panic end it. Writes docs/evidence/m3-daily.log; every run's own entry is in m2b-avd.log. caffeinate lasts as long as this."""
 import argparse, os, pathlib, re, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -68,12 +68,14 @@ def main():
     p.add_argument('--pace', type=float, default=15)
     p.add_argument('--first', type=int, default=1, help='the first round, to go on after a stop')
     p.add_argument('--row', type=int, default=0, help='refusals in a row before it')
+    p.add_argument('--less', type=int, nargs='*', default=[], help='MiB to try at once after a refusal')
+    p.add_argument('--until', help='HH:MM in the morning: no round begins later')
     p.add_argument('--name', default='daily', help="of the runs' logs")
     p.add_argument('--at', help='HH:MM of the first round')
     p.add_argument('--before', type=int, default=0, help='machines since the start of the tablet')
     o = p.parse_args()
     subprocess.Popen(['caffeinate', '-i', '-w', str(os.getpid())])
-    first, machines, row, had = owners(), o.before, o.row, panics()
+    first, machines, row, had, tried = owners(), o.before, o.row, panics(), False
     if o.first > 1:   # what the first round found, as far as the log has it
         for line in re.findall(r'wired by owner.*: (.*)', LOG.read_text()):
             first.update({k.strip(): float(v) for k, v in re.findall(r'([^,]+?) (\d+) to \d+', line)})
@@ -85,35 +87,44 @@ def main():
         if pressure() != '1':
             say(f'STOP: memory pressure {pressure()}')
             break
-        before, up, top, studio = host(), uptime(), largest(), subprocess.run(['pgrep', '-x', 'studio'], capture_output=True).returncode == 0
-        out = run('./run.sh', 'm2b-avd.log', './avd.py', f'{o.name}{n}', '--plain', '--cold', '--check', '--use', f'{o.use:g}', '--pace', f'{o.pace:g}', '--secs', '200',
-                  '--emulator', o.emulator, limit=60 * o.use + 400)
-        runs = re.search(r'2048 MiB in (\d+) runs', out)
-        again = sum(int(k or 1) for k in re.findall(r'^ +(\d+) x qemu[^\n]*trying again', out, re.M)) or out.count('trying again')
-        refused = re.findall(r'memory: 3 after (\d+) of 2048', out.split('STOP:')[0])
-        machines += bool(runs)
-        apps = re.search(r'use: (\d+) apps opened, .*?(crashes \d+, native crashes \d+, ANRs \d+)', out)
-        off = re.search(r'power off: (rc \S+ after \S+ s)', out)
-        end = re.search(r'  end: (.*)', out)
-        row = 0 if runs else row + 1
-        after = host()
-        say(f'{time.strftime("%H:%M:%S", time.localtime(began))} round {n}: uptime {up // 60} min, Android Studio {"open" if studio else "closed"}, machine {machines}: '
-            + (f'2048 MiB in {runs[1]} runs' if runs else f'NO MEMORY, got {", ".join(refused) or "?"}') + f', asked again {again} times; '
-            + (f'{apps[1]} apps, {apps[2]}; ' if apps else '') + (f'power off {off[1]}; ' if off else '') + f'end: {end[1] if end else "?"}')
-        say(f'  before {before}\n  after  {after}, pressure {pressure()}\n  largest before: {top}\n  largest after: {largest()}')
-        now = owners()
-        change = sorted(now, key=lambda k: -abs(now[k] - first.get(k, 0)))[:8]
-        say('  wired by owner, since the first round: ' + ', '.join(f'{k} {first.get(k, 0):.0f} to {now[k]:.0f}' for k in change))
-        if panics() > had or (runs and not (end and end[1].startswith('checked'))):
+        if o.until and time.strftime('%H:%M') >= o.until and time.strftime('%H') < '12':
+            say(f'{o.until} is here')
+            break
+        came = ''
+        for mib in [2048, *o.less]:
+            before, up, top, studio = host(), uptime(), largest(), subprocess.run(['pgrep', '-x', 'studio'], capture_output=True).returncode == 0
+            name = f'{o.name}{n}' + (f'-{mib}' if mib != 2048 else '')
+            out = run('./run.sh', 'm2b-avd.log', './avd.py', name, '--plain', '--cold', '--check', '--use', f'{o.use:g}', '--pace', f'{o.pace:g}', '--secs', '200',
+                      '--emulator', o.emulator, *(['--shots', '--', '-memory', str(mib)] if mib != 2048 else []), limit=60 * o.use + 500)
+            runs = re.search(r'(\d{3,}) MiB in (\d+) runs', out)
+            again = sum(int(k or 1) for k in re.findall(r'^ +(\d+) x qemu[^\n]*trying again', out, re.M)) or out.count('trying again')
+            refused = re.findall(r'memory: 3 after (\d+ of \d+)', out.split('STOP:')[0])
+            machines += bool(runs)
+            apps = re.search(r'use: (\d+) apps opened, am start -W takes (.*?);.*?(lmkd kills \d+, crashes \d+, native crashes \d+, ANRs \d+)', out)
+            boot = re.search(r'([\d.]+ s)  boot completed', out)
+            off = re.search(r'power off: (rc \S+ after \S+ s)', out)
+            end = re.search(r'  end: (.*)', out)
+            say(f'{time.strftime("%H:%M:%S")} round {n}, {mib} MiB: uptime {up // 60} min, Android Studio {"open" if studio else "closed"}, machine {machines}: '
+                + (f'{runs[1]} MiB in {runs[2]} runs' if runs else f'NO MEMORY, got {", ".join(refused) or "?"}') + f', asked again {again} times; '
+                + (f'boot {boot[1]}; ' if boot else '') + (f'{apps[1]} apps, start {apps[2]}, {apps[3]}; ' if apps else '') + (f'power off {off[1]}; ' if off else '')
+                + f'end: {end[1] if end else "?"}')
+            say(f'  before {before}\n  after  {host()}, pressure {pressure()}\n  largest before: {top}\n  largest after: {largest()}')
+            now = owners()
+            change = sorted(now, key=lambda k: -abs(now[k] - first.get(k, 0)))[:8]
+            say('  wired by owner, since the first round: ' + ', '.join(f'{k} {first.get(k, 0):.0f} to {now[k]:.0f}' for k in change))
+            came = 'well' if runs and end and end[1].startswith('checked') else 'badly' if runs or not refused else ''
+            if came or panics() > had or pressure() != '1' or mib == 1536 and tried:
+                break
+        tried = tried or came == 'well' and mib == 1536     # once 1536 came, nothing smaller is asked for
+        row = 0 if came else row + 1
+        if panics() > had or came == 'badly':
             say('STOP: a panic' if panics() > had else 'STOP: the run failed otherwise')
             break
-        if row and pressure() == '1':
-            run('./memory.py', str(LOG), 'control', '1', '2300', limit=240)
         if row == 3:
-            say('STOP: three refusals in a row')
+            say('STOP: three rounds in a row without memory')
             break
         if n < o.rounds:
-            time.sleep(max(0, began + 60 * (o.every if runs else 10) - time.time()))
+            time.sleep(max(0, began + 60 * (o.every if came else 10) - time.time()))
     say('=== end')
 
 
