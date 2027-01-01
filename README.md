@@ -2,7 +2,7 @@
 
 在 [onepluspad-2pro-macos](https://github.com/yzddmr6/onepluspad-2pro-macos)（`>= 1.2.0`，SM8750 / 骁龙 8 至尊版）上，通过高通 **Gunyah** 虚拟化层（`Sm8750Gunyah` IOKit 驱动）为 **Android Studio 官方模拟器（Android Emulator / `qemu-system-aarch64`）** 提供原生 ARM64 硬件加速。
 
-> **状态**：设计与可行性取证阶段（未发布可用二进制）。当前若需立刻调试 Android App，可先用 `onepluspad-2pro-macos v1.2.0` 自带的 `krunkit` + Docker + Redroid（ARM64）。本仓库专注解决 **Android Studio 原生 AVD**。
+> **状态**：可行性已验证，QEMU 后端第一版已写完但尚未编译运行（见 [src/README.md](src/README.md)，未发布可用二进制）。当前若需立刻调试 Android App，可先用 `onepluspad-2pro-macos v1.2.0` 自带的 `krunkit` + Docker + Redroid（ARM64）。本仓库专注解决 **Android Studio 原生 AVD**。
 
 ## 为什么不做 `Hypervisor.framework` 兼容垫片？
 
@@ -32,7 +32,7 @@
 
 - **独立 Gunyah accelerator**：对接 `Sm8750Gunyah`，在 board 创建主 RAM 时直接提供匿名预留 backing，严格区分 `Create`（分配并覆盖 VA 映射）与 `Start`（flush、`MEM_LEND`/`MEM_SHARE` 提交并启动）。
 - **Ranchu board 适配**：将主 RAM 从 `0x40000000` 挪至 `0x80000000`（`2 GiB` 起），boot parcel 放 `0x40200000`，由同一份 `MachineLayout` 生成相互独立的 RM DTB 与 Guest DTB，并以页内位置无关的 ARM64 跳板引导 `kernel-ranchu`。
-- **极简 IRQ 路由（`hw/intc/gunyah-irq.c`）**：优先提供 `qemu_irq` → Gunyah doorbell 路由器，避免在 EL2 已托管 GICv3 时伪造完整 GIC 设备模型；硬性校验实际 doorbell 总数 `<= 32`。
+- **极简 IRQ 路由（`target/arm/gunyah.c`）**：优先提供 `qemu_irq` → Gunyah doorbell 路由器，避免在 EL2 已托管 GICv3 时伪造完整 GIC 设备模型；硬性校验实际 doorbell 总数 `<= 32`。
 - **显式启动器选择与两阶段分发**：开发期使用独立完整运行目录与显式开关（如 `ERHAI_ACCEL=gunyah`）；稳定并完成 ABI/Qt 动态库核验后，再评估 SDK 原位替换与回滚脚本。
 
 详见 [docs/DESIGN.md](docs/DESIGN.md)、[docs/DEVICE-MATRIX.md](docs/DEVICE-MATRIX.md) 与 [docs/ROADMAP.md](docs/ROADMAP.md)。

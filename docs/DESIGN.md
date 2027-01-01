@@ -202,7 +202,7 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 
 ### 3.5 IRQ 路由与 Level-to-Edge 问题
 
-- **不预设伪造完整 `arm_gicv3_gunyah.c`**：若 Ranchu QOM 允许，优先实现极简 GPIO sink 路由器（`hw/intc/gunyah-irq.c`）；仅在 Ranchu 强依赖 GIC DeviceState 类型/属性时再包一层最小 QOM 代理。
+- **不预设伪造完整 `arm_gicv3_gunyah.c`**：若 Ranchu QOM 允许，优先实现极简 GPIO sink 路由器（`target/arm/gunyah.c`）；仅在 Ranchu 强依赖 GIC DeviceState 类型/属性时再包一层最小 QOM 代理。
 - **统一编号命名**（严防 double-offset）：明确区分 `spi_index`（DT 里的 SPI 序号，如 `16`）、`gic_intid`（`32 + spi_index = 48`）、`bell_label`（与 `gic_intid` 一致，`48`）。支持稀疏集合，不强制连续 `Range<u32>`。
 - **硬性上限校验**：只为**实际挂有设备**的静态 transport 分配 doorbell（警惕 Ranchu 预建空 `virtio-mmio` 槽位）；在 `Start` 前强校验总数 `<= 32`，超限直接失败退出。
 - **放弃“通用 `prev_level` 转换器”幻想**：EL2 隐藏了 GIC IAR/EOIR/active/mask 状态，单纯 `0->1` 上升沿在多事件并发时必然丢中断，盲目在读寄存器后补发则会引发中断风暴。必须**按设备审计协议**（详见 [DEVICE-MATRIX.md](DEVICE-MATRIX.md)）：

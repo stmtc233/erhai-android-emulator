@@ -62,10 +62,12 @@
 
 ## M2A：QEMU accelerator 集成
 
+> 第一版代码已写完（`src/`、`patches/`），只在 Linux 上对改动的文件做过语法检查，尚未在 macOS 上编译和运行，所以下列各项都还没有打勾。IRQ 路由与 vCPU 循环合在 `target/arm/gunyah.c` 一个文件里，没有单独的 `hw/intc/gunyah-irq.c`。
+
 - [ ] Board 创建主 RAM 时直接接入 Gunyah backing（`memory_region_init_ram_ptr`），建立 `Start` 前数据完整性断言。
 - [ ] 实现 vCPU 线程、BQL 释放/获取与严格 MMIO 分发及错误策略。
-- [ ] 实现极简 IRQ router（`hw/intc/gunyah-irq.c` 或必要时的最小 QOM 代理），强制校验 doorbell `<= 32`。
-- [ ] 显式拒绝快照、file-backed RAM、RAM resize/balloon/discard、设备热插拔。
+- [ ] 实现极简 IRQ router（`target/arm/gunyah.c` 或必要时的最小 QOM 代理），强制校验 doorbell `<= 32`。
+- [ ] 显式拒绝快照、file-backed RAM、RAM resize/balloon/discard、设备热插拔（第一版已写快照、file-backed RAM 和动态映射；balloon/discard 与热插拔尚未处理）。
 - [ ] 用 QEMU 跑通与 M1C 相同的测试 Linux，并进行 `virtio-blk` 高队列深度读写与 `virtio-net` 持续收发压测。
 
 **门禁**：QEMU 设备模型与 Gunyah vCPU 稳定协作，无死锁、无永久 pending、无无界中断风暴。
