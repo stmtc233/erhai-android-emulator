@@ -18,6 +18,7 @@
 | `m1c-memory.log` | 只分配、不启动。重启前 104 次全部失败；重启后 69 分钟内 29 次全部成功（含 3 次 4 GiB） |
 | `m1c-graphics.log` | 目标镜像里的图形组件，只读解析 |
 | `m2a-c.log` | C 库 `src/gunyah`：官方内核启动 31 次，race 5 万次，8 vCPU pause 1000 次，15 个地址的设备访问 |
+| `m2b-qemu.log` | 带 Gunyah 后端的 QEMU，`-fuchsia` 直接启动。`NOTE` 行说明用的是哪个程序：最初是 526156d，后来是改过一条指令的临时副本，再后来是正式包 cb1b376 |
 | `m1-kernel-summary.log` | 整个测试期间驱动的全部内核消息 |
 
 读日志时注意：

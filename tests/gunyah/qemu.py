@@ -13,7 +13,7 @@ Cases, in this order:
 
 --accel tcg runs the same with the official emulator and no Gunyah: a check of this program, and the reference for its numbers.
 Everything has a time limit. The full logs go to target/qemu/."""
-import argparse, hashlib, json, os, pathlib, random, re, shutil, signal, socket, statistics, subprocess, sys, threading, time
+import argparse, datetime, hashlib, json, os, pathlib, random, re, shutil, signal, socket, statistics, subprocess, sys, threading, time
 
 from cpio import newc
 
@@ -66,7 +66,7 @@ class Echo:
 
 class Qemu:
     def __init__(self, options, name, args, limit):
-        self.name, self.limit, self.from_ = name, limit, time.time()
+        self.name, self.limit, self.from_, self.first = name, limit, time.time(), None
         self.dir = WORK / name
         shutil.rmtree(self.dir, ignore_errors=True)
         (self.dir / 'home').mkdir(parents=True)
@@ -87,6 +87,11 @@ class Qemu:
         self.process.kill()
 
     def wait(self):
+        serial = self.dir / 'serial.log'
+        while self.first is None and self.process.poll() is None:   # when the guest's first line came
+            if serial.exists() and serial.stat().st_size:
+                self.first = time.time() - self.from_
+            time.sleep(0.02)
         rc = self.process.wait()
         self.timer.cancel()
         self.log.close()
@@ -186,6 +191,8 @@ def boot(options):
     q = machine(options, 'boot', 1)
     rc, serial, said = finish(q, 1)
     print(f'    1 vCPU: power off after {q.time:.1f} s, disk right; rc {rc} (the official emulator has -30 here: its main thread ends by SIGUSR1)')
+    began = datetime.datetime.fromtimestamp(q.from_)
+    print(f'    QEMU began at {began:%H:%M:%S.%f}'[:-3] + f', the guest\'s first line came after {q.first or 0:.2f} s')
     interrupts(serial, 'virtio|uart|arch_timer')
     need(not said, said)
 
@@ -329,13 +336,15 @@ def errors(options):
     refused(options, 'doorbells', "can't run", 1, *many)
     refused(options, '9-vcpus', 'at most 8 vCPUs', 9)
     refused(options, 'mem-path', "can't be backed by a file", 1, '-mem-path', str(WORK))
-    path = control('errors')
-    q = machine(options, 'savevm', 4, '-qmp', f'unix:{path},server,nowait', append='end=poweroff stress=15 disks=0', limit=90)
+    path, snapshots = control('errors'), WORK / 'savevm.qcow2'   # a disk that could take a snapshot, so that only the accelerator refuses
+    subprocess.run([options.emulator / 'qemu-img', 'create', '-q', '-f', 'qcow2', snapshots, '16M'], check=True, timeout=20)
+    q = machine(options, 'savevm', 4, '-qmp', f'unix:{path},server,nowait', '-drive', f'file={snapshots},format=qcow2,if=none,id=s0',
+                '-device', 'virtio-blk-device,drive=s0,serial=s0', append='end=poweroff stress=15 disks=0', limit=90)
     try:
         qmp = Qmp(q, path)
         serial_until(q, 'init: stress begins', 60)
         answer = qmp('human-monitor-command', **{'command-line': 'savevm x'})
-        need(answer.get('return') or 'error' in answer, f'savevm gives no message: {answer}')
+        need("so there are no snapshots" in str(answer), f'savevm is not refused by the accelerator: {answer}')
         print('    savevm:', str(answer.get('return') or answer['error']['desc']).strip())
         need(qmp('query-status')['return']['status'] == 'running', 'the guest does not run after savevm')
         finish(q, 4)

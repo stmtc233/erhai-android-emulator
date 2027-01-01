@@ -54,6 +54,17 @@ static bool irq_level[MAX_SPIS];
 static DECLARE_BITMAP(has_bell, MAX_SPIS);
 static DECLARE_BITMAP(reported, MAX_SPIS);
 
+/*
+ * For errors after the renderer's start. exit() would hang: it destroys the renderer on this thread, when EGL is already gone. The official
+ * emulator hangs so too, for example without its kernel. The end of the process closes the driver, which frees the VM.
+ */
+static void QEMU_NORETURN gunyah_die(void)
+{
+    fflush(stdout);
+    fflush(stderr);
+    _exit(1);
+}
+
 static void gunyah_stop(void)
 {
     int err;
@@ -136,23 +147,23 @@ void gunyah_allocate_ram(MemoryRegion *mr, const char *name, uint64_t size)
 
     if (mem_path || nb_numa_nodes) {
         error_report("gunyah: RAM can't be backed by a file or split into NUMA nodes");
-        exit(1);
+        gunyah_die();
     }
     if (!size || size % GUNYAH_RAM_UNIT) {
         error_report("gunyah: RAM must be a multiple of 2 MiB");
-        exit(1);
+        gunyah_die();
     }
     reserved = mmap(NULL, size + GUNYAH_RAM_UNIT, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (reserved == MAP_FAILED) {
         error_report("gunyah: can't reserve addresses for RAM: %s", strerror(errno));
-        exit(1);
+        gunyah_die();
     }
     ram = (void *)QEMU_ALIGN_UP((uintptr_t)reserved, GUNYAH_RAM_UNIT);
     /* Not in gunyah_init_machine: vl.c creates the migration state only after the accelerator. */
     error_setg(&blocker, "Gunyah doesn't show the vCPUs' registers, so there are no snapshots");
     if (migrate_add_blocker(blocker, &local_err) < 0) {
         error_report_err(local_err);
-        exit(1);
+        gunyah_die();
     }
     /* The driver allocates the pages and maps them over the reservation. */
     err = gunyah_vm_create_ram(vm, ram, size);
@@ -160,7 +171,7 @@ void gunyah_allocate_ram(MemoryRegion *mr, const char *name, uint64_t size)
         error_report("gunyah: can't allocate %" PRIu64 " MiB of RAM: %s (driver 0x%x). The driver needs large contiguous blocks; "
                      "a restart of the tablet or less RAM for the AVD helps",
                      size >> 20, strerror(-err), gunyah_vm_last_error(vm));
-        exit(1);
+        gunyah_die();
     }
     memory_region_init_ram_ptr(mr, NULL, name, size, ram);
     vmstate_register_ram_global(mr);
@@ -189,7 +200,7 @@ void gunyah_set_board(hwaddr ram_base, hwaddr gicd_base, hwaddr gicr_base, const
     /* The driver ignores doorbells past its limit without an error, so this must be known before the start. */
     if (gunyah_vm_check_config(&config, why, sizeof(why))) {
         error_report("gunyah: this machine can't run: %s", why);
-        exit(1);
+        gunyah_die();
     }
 }
 
@@ -230,7 +241,7 @@ void gunyah_init_vcpu(CPUState *cpu)
 
     if (err) {
         error_report("gunyah: can't set up vCPU %d: %s", cpu->cpu_index, strerror(-err));
-        exit(1);
+        gunyah_die();
     }
 }
 
@@ -321,7 +332,7 @@ static void gunyah_user_backed_map(uint64_t gpa, void *hva, uint64_t size, int f
     /* Called with or without the BQL, and the guest would use an address where nothing is: don't go on. */
     error_report("gunyah: a device wants to map %" PRIu64 " KiB at 0x%" PRIx64 " while the guest runs, which Gunyah can't do. "
                  "Start with -gpu swiftshader -feature Minigbm,-Vulkan,-GuestAngle", size >> 10, gpa);
-    exit(1);
+    gunyah_die();
 }
 
 static void gunyah_user_backed_unmap(uint64_t gpa, uint64_t size)

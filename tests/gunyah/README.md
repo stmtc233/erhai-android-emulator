@@ -54,7 +54,7 @@ MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
 
 `run.sh` 以 3 退出，或者 `qemu.py` 报 `FAIL`，都不要继续。每项都有时限；完整日志在 `target/qemu/<名字>/`（`qemu.log`、`serial.log`），其中有本机路径，不进仓库。
 
-加 `--accel tcg` 就用软件模拟跑同一套测试，官方程序也能跑：用来检查测试本身，也作对照。官方 37.3.10 上 `version`、`boot`、`stress`、`pci`、`pause` 都已通过；`errors` 和 `smp` 里的重启只对 Gunyah 有意义，还没有运行过。
+加 `--accel tcg` 就用软件模拟跑同一套测试，官方程序也能跑：用来检查测试本身，也作对照。官方 37.3.10 上 `version`、`boot`、`stress`、`pci`、`pause` 都已通过；`errors` 和 `smp` 里的重启只对 Gunyah 有意义。
 
 - `-feature -Vulkan` 不能少：自己编译的版本（不论加速器）在 `-fuchsia` 模式下初始化 gfxstream 的 Vulkan 时中止，报 `Failed to find memory type for ColorBuffers`；官方程序没有这个问题。根因待查。
 - 参数里不能有 `-qemu`：`-fuchsia` 模式把它原样传给 QEMU，QEMU 报 `invalid option`。
@@ -70,7 +70,7 @@ MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
 
 - `GUNYAH_EXIT_NONE` 时总是取一次 BQL。vCPU 被抢占也会这样返回，8 vCPU 满载时可能争锁。可以在 `exit_request` 为 0 时直接继续运行，先测再改。
 - 暂停时客户机的虚拟计时器不停，长时间暂停后客户机会看到时间跳变。
-- `gunyah_user_backed_map` 在不持有 BQL 的线程里 `exit(1)`，退出处理可能与正在运行的 vCPU 冲突。只有启用 Vulkan 或 GLDirectMem 的客户机才会走到。
+- 渲染器启动后，QEMU 里的 `exit(1)` 会卡住：它在主循环线程上析构渲染器，而 EGL 的工作线程不再返回。官方程序也这样（`-kernel` 指向不存在的文件，12 秒后仍不退出）。后端自己的错误因此改用 `_exit`；QEMU 其他地方的错误仍会卡住，没有处理。
 - `savevm` 依靠 migration blocker 拒绝；模拟器自己的快照入口没有读过。
 
 ## 说明
