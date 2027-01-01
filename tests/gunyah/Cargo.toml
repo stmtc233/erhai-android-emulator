@@ -1,0 +1,14 @@
+[package]
+name = "gunyah-tests"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+publish = false
+
+[dependencies]
+# A symlink to userland/virt/gunyah of onepluspad-2pro-macos, made by build.sh; that repository is never changed.
+gunyah = { path = "vendor-gunyah" }
+libc = "0.2"
+
+[profile.release]
+debug = 1

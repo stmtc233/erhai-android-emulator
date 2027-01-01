@@ -1,0 +1,18 @@
+# Gunyah 测试程序
+
+直接用参考仓库的 Rust crate `gunyah` 建 VM，不改驱动，也不改参考仓库。每条命令有 100 秒看门狗。
+
+```sh
+MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
+./run.sh LOG signed stop
+./run.sh LOG signed diag 50
+./run.sh LOG signed kick wfi 5000
+./run.sh LOG signed race atomic 50000 3000 5000
+./run.sh LOG signed pause 8 mixed atomic 1000
+```
+
+`run.sh` 把输出追加到 `docs/evidence/LOG`，并在驱动报告异常时以 3 退出，此时不要继续。命令的含义见 `src/main.rs` 开头。
+
+`src/guest.s` 里的 `enter` 是不改驱动就能消除信号丢失的入口：检查标志与 `svc` 在同一段代码里，信号处理函数发现线程停在这一段时，把 PC 移到出口。QEMU 后端可以照搬这个做法。
+
+`stop`、`kick`、`pause` 依赖 `Machine` 只有连接号这一个字段，编译时会检查大小；crate 改了结构就需要跟着改。

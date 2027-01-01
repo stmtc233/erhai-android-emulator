@@ -1,0 +1,80 @@
+=== 2027-01-01 16:56:56  program=signed
+$ gunyah-tests race self 200 1
+signal between check and trap: Run still blocked after 20ms in 200 of 200
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=400 with_pending_answer=0 answer_changed=0 | handler_ran=600 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 229 MiB, wired 2332 MiB | after: free 220 MiB, wired 2316 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:57:04  program=signed
+$ gunyah-tests race naive 100000 600
+signal 0..600 ns after the resume, until out of Run: n=100000 min=3.2µs p50=26.0µs p90=203.1µs p99=210.7µs p99.9=226.1µs max=438.8µs
+naive: lost (none within 20ms) 0 of 100000; further signals 0
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=100001 with_pending_answer=0 answer_changed=0 | handler_ran=100000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 171 MiB, wired 2368 MiB | after: free 160 MiB, wired 2391 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:57:19  program=signed
+$ gunyah-tests race naive 100000 3000
+signal 0..3000 ns after the resume, until out of Run: n=100000 min=3.3µs p50=32.9µs p90=202.6µs p99=209.7µs p99.9=230.5µs max=20.0ms
+naive: lost (none within 20ms) 1 of 100000; further signals 1
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=100002 with_pending_answer=0 answer_changed=0 | handler_ran=100001 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 206 MiB, wired 2348 MiB | after: free 252 MiB, wired 2320 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:57:34  program=signed
+$ gunyah-tests race resend 100000 600
+signal 0..600 ns after the resume, until out of Run: n=100000 min=3.2µs p50=20.6µs p90=206.6µs p99=213.3µs p99.9=232.5µs max=377.6µs
+resend: lost (none within 20ms) 0 of 100000; further signals 48634
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=100001 with_pending_answer=0 answer_changed=0 | handler_ran=147023 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 239 MiB, wired 2330 MiB | after: free 383 MiB, wired 2251 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:57:49  program=signed
+$ gunyah-tests race atomic 100000 600
+signal 0..600 ns after the resume, until out of Run: n=100000 min=166.0ns p50=29.7µs p90=203.0µs p99=210.5µs p99.9=230.5µs max=374.5µs
+atomic: lost (none within 20ms) 0 of 100000; further signals 0
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=99997 with_pending_answer=0 answer_changed=0 | handler_ran=100000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 308 MiB, wired 2325 MiB | after: free 327 MiB, wired 2314 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:58:03  program=signed
+$ gunyah-tests race atomic 100000 3000
+signal 0..3000 ns after the resume, until out of Run: n=100000 min=3.2µs p50=32.2µs p90=202.5µs p99=209.4µs p99.9=229.8µs max=337.8µs
+atomic: lost (none within 20ms) 0 of 100000; further signals 0
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=100001 with_pending_answer=0 answer_changed=0 | handler_ran=100000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 250 MiB, wired 2359 MiB | after: free 248 MiB, wired 2389 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:58:31  program=signed
+$ gunyah-tests race naive 2000 3000 5000
+signal 0..3000 ns after the resume, until out of Run: n=2000 min=3.3µs p50=16.1µs p90=204.5µs p99=20.0ms p99.9=20.0ms max=20.1ms
+naive: lost (none within 20ms) 22 of 2000; further signals 22
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=2002 with_pending_answer=0 answer_changed=0 | handler_ran=2022 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 311 MiB, wired 2316 MiB | after: free 296 MiB, wired 2305 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:58:36  program=signed
+$ gunyah-tests race atomic 50000 3000 5000
+signal 0..3000 ns after the resume, until out of Run: n=50000 min=3.2µs p50=15.6µs p90=204.4µs p99=210.9µs p99.9=226.8µs max=354.2µs
+atomic: lost (none within 20ms) 0 of 50000; further signals 0
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=49313 with_pending_answer=0 answer_changed=0 | handler_ran=50000 moved_out_of_entry=689 | exit=Off
+PASS
+rc=0 | before: free 247 MiB, wired 2356 MiB | after: free 302 MiB, wired 2301 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:58:45  program=signed
+$ gunyah-tests race resend 20000 3000 5000
+signal 0..3000 ns after the resume, until out of Run: n=20000 min=3.2µs p50=200.9µs p90=206.3µs p99=213.9µs p99.9=236.1µs max=326.2µs
+resend: lost (none within 20ms) 0 of 20000; further signals 8763
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=20002 with_pending_answer=0 answer_changed=0 | handler_ran=25951 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 292 MiB, wired 2312 MiB | after: free 301 MiB, wired 2301 MiB
+kernel: 2 machines; other driver messages: none
+
