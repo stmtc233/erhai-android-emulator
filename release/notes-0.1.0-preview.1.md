@@ -15,7 +15,7 @@ bash install.sh
 
 ### 已知问题
 
-- **可能分不到内存而启动失败，开着 Android Studio 时也遇到过。** 每次启动都要一次分到 2 GB 的大块连续内存。最快一次失败在开机 37 分钟后，之前只启动过 8 次安卓；当时开着 Android Studio，空闲内存只有约 212 MB。原因没有查清，也没有对照测试证实与 Studio 有关。失败时会报 `gunyah: no contiguous memory`，重试 3 次后退出。已知有效的办法是重启平板。先启动模拟器再开 Studio 也许有用，还没有验证。见 [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
+- **可能分不到内存而启动失败，开着 Android Studio 时也遇到过。** 每次启动都要一次分到 2 GB 的大块连续内存。最快一次失败在开机 37 分钟后，之前只启动过 8 次安卓；当时开着 Android Studio，空闲内存只有约 212 MB。原因没有查清，也没有对照测试证实与 Studio 有关。失败时会报 `gunyah: no contiguous memory`，重试 3 次后退出。已知有效的办法是重启平板；试过先腾出约 2.3 GB 空闲内存，没有用。先启动模拟器再开 Studio 也许有用，还没有验证。见 [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
 - **Android Studio 的 Run / Debug 按钮还没有试过**，Studio 自己启动的仍是官方模拟器。命令行的 adb、APK 安装和 jdb 断点调试已验证。
 - 没有快照，每次都是冷启动；客户机没有 Vulkan，图形是 GLES 3.1。
 - 早期测试里 18 次关机有 2 次卡住，之后没有再出现。麦克风没有测过。
