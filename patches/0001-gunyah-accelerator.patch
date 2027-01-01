@@ -11,10 +11,18 @@ index 93162d4..42c4df5 100644
  #define CONFIG_KVM 1
  #endif
 diff --git a/android-qemu2-glue/main.cpp b/android-qemu2-glue/main.cpp
-index c515874..12071d8 100644
+index c515874..b233476 100644
 --- a/android-qemu2-glue/main.cpp
 +++ b/android-qemu2-glue/main.cpp
-@@ -887,6 +887,17 @@ static void enableSignalTermination() {
+@@ -139,6 +139,7 @@ extern "C" {
+ #include <algorithm>
+ #include <regex>
+ #include <string>
++#include <vector>
+ #include <string_view>
+ #include <thread>
+ 
+@@ -887,6 +888,17 @@ static void enableSignalTermination() {
  #endif
  }
  
@@ -32,7 +40,39 @@ index c515874..12071d8 100644
  static bool isCrostini() {
      struct stat buf;
      return is_linux && stat("/dev/.cros_milestone", &buf) == 0;
-@@ -2011,6 +2022,12 @@ extern "C" int main(int argc, char** argv) {
+@@ -1687,6 +1699,31 @@ extern "C" int main(int argc, char** argv) {
+     getConsoleAgents()->settings->inject_android_cmdLine(
+             android::base::createEscapedLaunchString(argc, argv).c_str());
+ 
++    // Defaults that Gunyah needs, before the user's own options, which win.
++    std::vector<char*> gunyahArgv;
++    if (useGunyah()) {
++        // Nothing can be mapped into the running guest, so buffers must be in
++        // its RAM: minigbm without Vulkan. RefCountPipe would make the renderer
++        // wait for goldfish's gralloc to free them, which never happens.
++        std::string features = "Minigbm,-Vulkan,-GuestAngle,-RefCountPipe";
++        const std::string own =
++                System::get()->envGet("ANDROID_EMULATOR_FEATURES");
++        if (!own.empty()) {
++            features += "," + own;
++        }
++        System::get()->envSet("ANDROID_EMULATOR_FEATURES", features);
++
++        // The RAM is allocated at once and in full, so take the AVD's size
++        // (-lowram) and not at least 4 GiB.
++        static char kGpu[] = "-gpu", kSwiftshader[] = "swiftshader",
++                    kLowram[] = "-lowram";
++        gunyahArgv.assign(argv, argv + argc + 1);
++        gunyahArgv.insert(gunyahArgv.begin() + 1,
++                          {kGpu, kSwiftshader, kLowram});
++        argc += 3;
++        argv = gunyahArgv.data();
++    }
++
+     AndroidOptions* opts = &sOpts[0];
+     AndroidHwConfig* hw = getConsoleAgents()->settings->hw();
+     if (!emulator_parseCommonCommandLineOptions(&argc, &argv,
+@@ -2011,6 +2048,12 @@ extern "C" int main(int argc, char** argv) {
              opts->no_snapshot_load = true;
              opts->no_snapshot_save = true;
              badSnapshots = true;
@@ -45,7 +85,7 @@ index c515874..12071d8 100644
          } else if (opts->snapshot) {
              // Never save snapshot on exit if we are booting with a snapshot;
              // it will overwrite quickboot state
-@@ -2699,9 +2716,13 @@ extern "C" int main(int argc, char** argv) {
+@@ -2699,9 +2742,13 @@ extern "C" int main(int argc, char** argv) {
      args.add2("-machine", "type=virt");
      char* accel_status = NULL;
      CpuAccelMode accel_mode = ACCEL_AUTO;
