@@ -11,6 +11,8 @@
 | `m1b-race.log` | 信号落在进入 `Run` 前后的竞态 |
 | `m1b-race-v1-handler-flaw.log` | **作废**：对照组也启用了“移出入口”，只留作记录 |
 | `m1b-pause.log` | 2 / 4 / 8 vCPU 的 pause_all / resume_all |
+| `m1b-irq.log` | doorbell 百万次、屏蔽与 ISR 窗口、共享电平线重敲、32/33 个 doorbell、改亲和性、未取走的应答、PSCI 退出码 |
+| `m1b-crash.log` | 带回写的 MMIO 读：该 vCPU 的 Run 返回 `0xe00002c7`，其他 vCPU 要靠 `Stop` 才退出 |
 | `m1-kernel-summary.log` | 整个测试期间驱动的全部内核消息 |
 
 读日志时注意：
@@ -19,3 +21,6 @@
 - `m1b-kick.log` 开头两次各 20 次的试跑，每轮循环次数是后来的 16 倍。
 - `m1b-pause.log` 有三次显示 `0 machines`：当时内核日志还查不到。事后重查整个时间段，共 93 台 VM，与运行次数一致，没有遗漏，见 `m1-kernel-summary.log`。
 - 每次运行前后的空闲内存受其他程序影响，单次差值不能说明问题。
+- `m1b-irq.log` 里第一次 `windows 10000` 失败（“3 interrupts for two rings”）是测试的统计窗口太短，上一轮迟到的中断算进了下一轮。静默判定由 10 µs 加长到 300 µs 后重跑通过，并核对了累计中断数不超过敲击数。
+- `m1b-crash.log` 的 `STOP` 是预期结果：这条命令专门触发 `state 7`。
+- 每台 VM 有两条内核消息，所以 `kernel: 2 machines` 是一台 VM。

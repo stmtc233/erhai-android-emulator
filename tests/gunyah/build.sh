@@ -1,13 +1,26 @@
 #!/bin/sh
-# Builds target/signed (ad-hoc, only com.apple.security.hypervisor) and target/unsigned (the same program, no entitlement).
-# MACOS_REPO: a checkout of onepluspad-2pro-macos >= 1.2.0.
+# Builds target/signed and target/irq (ad-hoc signed, only com.apple.security.hypervisor) and target/unsigned (as signed, no entitlement).
+# MACOS_REPO: a checkout of onepluspad-2pro-macos >= 1.2.0. NDK: an Android NDK, whose clang and lld build the guests.
 set -eu
 cd "$(dirname "$0")"
 : "${MACOS_REPO:?set MACOS_REPO to a checkout of onepluspad-2pro-macos}"
+: "${NDK:=$HOME/Library/Android/sdk/ndk/28.2.13676358}"
+bin=$(echo "$NDK"/toolchains/llvm/prebuilt/*/bin)
 ln -sfn "$MACOS_REPO/userland/virt/gunyah" vendor-gunyah
+
+mkdir -p target/guest
+for source in guest/start.S guest/irq.c; do
+  "$bin/clang" --target=aarch64-none-elf -ffreestanding -fno-pic -mgeneral-regs-only -mstrict-align -mno-outline-atomics -O2 -Wall -Wextra \
+    -c "$source" -o "target/guest/$(basename "${source%.*}").o"
+done
+"$bin/ld.lld" -T guest/guest.ld target/guest/start.o target/guest/irq.o -o target/guest/irq.elf
+"$bin/llvm-objcopy" -O binary target/guest/irq.elf target/guest/irq.bin
+
 cargo build --release
 cp target/release/gunyah-tests target/unsigned
-cp target/release/gunyah-tests target/signed
 codesign -f -s - target/unsigned
-codesign -f -s - --entitlements hypervisor.entitlements target/signed
-codesign --verify --strict target/signed
+for program in gunyah-tests:signed irq:irq; do
+  cp "target/release/${program%:*}" "target/${program#*:}"
+  codesign -f -s - --entitlements hypervisor.entitlements "target/${program#*:}"
+  codesign --verify --strict "target/${program#*:}"
+done
