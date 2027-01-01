@@ -412,3 +412,220 @@ gunyah, 2048 MiB, 4 cores
 rc=1 | before: free 4279 MiB, wired 2285 MiB | after: free 5598 MiB, wired 2146 MiB
 kernel: 0 machines; other driver messages: none
 
+=== 2027-01-01 22:05:04  program=avd.py
+gunyah, as Android Studio starts it
+     7.6 s  kernel
+     7.7 s  ! [    0.006241][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     7.8 s  first stage
+     7.8 s  virtio disks
+     7.9 s  partitions
+     7.9 s  second stage
+     8.7 s  ! [    1.104194][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 277) exited with status 254 oneshot service took 0.029000 seconds in background
+     8.9 s  ! [    1.291592][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 314) exited with status 1 waiting took 0.010000 seconds
+     9.4 s  zygote
+     9.4 s  ! [    1.832869][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 400) exited with status 1 oneshot service took 0.012000 seconds in background
+     9.7 s  SurfaceFlinger
+     9.8 s  ! [    2.146577][    T1] init: Service 'misctrl' (pid 459) exited with status 1 oneshot service took 0.044000 seconds in background
+     9.8 s  adbd
+    10.7 s  adb online
+    51.7 s  boot completed
+    52.0 s  the test app is there from before
+    60.0 s  instrumentation: file=true; sha256_mib_s=1 thread 801, 2 threads 855; starts=55; window=true; -1
+    67.3 s  scrolling: 91 frames, janky 60 (65.93%), p50 46ms, p90 117ms
+    67.4 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    68.3 s  apps: com.android.settings, com.android.chrome, com.google.android.deskclock, com.google.android.calendar, com.google.android.contacts, com.google.android.apps.photos, dev.erhai.check
+   129.4 s  memory, 10 apps: footprint 2688 MB, rss 2717, mem/compressed/threads/ports 2688M 0B 114/19 311, fds 85 | free 765, compressor 1330, wired 4469, swap 0.00M, pressure 1
+   130.5 s  use: 10 apps opened, am start -W takes 1430 ms (median), 5345 at most; screenshots without a picture: ['com.android.chrome 15580', 'com.google.android.deskclock 15580']; lmkd kills 29, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   130.6 s  lmkd kills 29, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   131.5 s  ! [  123.918892][    T1] init: Service 'mdnsd' (pid 1494) exited with status 4 oneshot service took 80.920998 seconds in background
+   139.6 s  power off: rc 0 after 8.9 s
+   139.7 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   139.7 s  end: checked
+rc=0 | before: free 4952 MiB, wired 2306 MiB | after: free 4393 MiB, wired 2163 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 22:07:38  program=avd.py
+gunyah, as Android Studio starts it, options -gpu host -feature RefCountPipe
+     8.8 s  kernel
+     8.9 s  ! [    0.005795][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     9.0 s  first stage
+     9.0 s  virtio disks
+     9.1 s  partitions
+     9.1 s  second stage
+     9.8 s  ! [    1.035993][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 276) exited with status 254 oneshot service took 0.006000 seconds in background
+    10.0 s  ! [    1.216411][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 314) exited with status 1 waiting took 0.010000 seconds
+    10.5 s  zygote
+    10.5 s  ! [    1.724668][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 403) exited with status 1 oneshot service took 0.008000 seconds in background
+    10.8 s  SurfaceFlinger
+    10.8 s  ! [    2.031336][    T1] init: Service 'misctrl' (pid 459) exited with status 1 oneshot service took 0.029000 seconds in background
+    10.9 s  adbd
+    11.7 s  adb online
+    18.3 s  boot completed
+    18.4 s  the test app is there from before
+    21.8 s  instrumentation: file=true; sha256_mib_s=1 thread 481, 2 threads 948; starts=58; window=true; -1
+    25.9 s  scrolling: 106 frames, janky 11 (10.38%), p50 16ms, p90 21ms
+    26.0 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    26.0 s  lmkd kills 3, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    27.2 s  ! [   18.432112][    T1] init: Service 'mdnsd' (pid 1355) exited with status 4 oneshot service took 9.447000 seconds in background
+    34.2 s  power off: rc 0 after 8.1 s
+    34.2 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    34.2 s  end: checked
+rc=0 | before: free 4388 MiB, wired 2171 MiB | after: free 4262 MiB, wired 2243 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 22:19:08  program=avd.py
+gunyah, 2048 MiB, 4 cores, host
+     7.1 s  kernel
+     7.2 s  ! [    0.006846][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     7.3 s  first stage
+     7.3 s  virtio disks
+     7.3 s  partitions
+     7.4 s  second stage
+     8.2 s  ! [    1.117755][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 304) exited with status 254 oneshot service took 0.007000 seconds in background
+     8.4 s  ! [    1.374492][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 343) exited with status 1 waiting took 0.011000 seconds
+     9.1 s  zygote
+     9.1 s  ! [    2.063981][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 436) exited with status 1 oneshot service took 0.011000 seconds in background
+     9.4 s  SurfaceFlinger
+     9.4 s  ! [    2.324626][    T1] init: Service 'misctrl' (pid 489) exited with status 1 oneshot service took 0.035000 seconds in background
+     9.4 s  adbd
+    10.7 s  adb online
+    14.0 s  boot completed
+    14.1 s  the test app is there from before
+    18.1 s  instrumentation: file=true; sha256_mib_s=1 thread 857, 4 threads 1317; starts=60; window=true; -1
+    21.9 s  scrolling: 88 frames, janky 10 (11.36%), p50 16ms, p90 26ms
+    22.4 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    64.7 s  pictures: host1-*.png; GLES in the guest: GLES: Google (QUALCOMM CORPORATION), Android Emulator OpenGL ES Translator (QUALCOMMCORPORATION Adreno 830), OpenGL ES 3.0 (4.1 Metal - 91.7)
+   254.8 s  after 180 s alone: the emulator has 13 % of a core, load 0.25 1.14 0.62 1/2192 4043
+   258.4 s  scrolling when settled: 196 frames, janky 1 (0.51%), p50 5ms, p90 16ms; the emulator takes 115 % of a core
+   261.9 s  scrolling when settled: 193 frames, janky 10 (5.18%), p50 16ms, p90 16ms; the emulator takes 104 % of a core
+   265.6 s  scrolling when settled: 182 frames, janky 27 (14.84%), p50 16ms, p90 16ms; the emulator takes 106 % of a core
+   267.1 s  SHA-256 when settled, MiB/s: 1 thread 2455, 4 threads 9640; pressure 1, swapouts 0, CPU limit 100 %
+   267.2 s  lmkd kills 28, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   267.8 s  ! [  260.743455][    T1] init: Service 'mdnsd' (pid 1360) exited with status 4 oneshot service took 253.994003 seconds in background
+   275.7 s  power off: rc 0 after 8.5 s
+   275.8 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   275.8 s  end: checked
+rc=0 | before: free 3401 MiB, wired 2350 MiB | after: free 4223 MiB, wired 2305 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 22:23:47  program=avd.py
+gunyah, 2048 MiB, 4 cores, swiftshader
+     7.0 s  kernel
+     7.1 s  ! [    0.006669][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     7.2 s  first stage
+     7.2 s  virtio disks
+     7.3 s  partitions
+     7.3 s  second stage
+     8.1 s  ! [    1.128404][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 304) exited with status 254 oneshot service took 0.006000 seconds in background
+     8.3 s  ! [    1.355932][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 344) exited with status 1 waiting took 0.009000 seconds
+     8.8 s  zygote
+     8.9 s  ! [    1.897467][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 434) exited with status 1 oneshot service took 0.007000 seconds in background
+     9.1 s  SurfaceFlinger
+     9.1 s  ! [    2.135720][    T1] init: Service 'misctrl' (pid 490) exited with status 1 oneshot service took 0.012000 seconds in background
+     9.2 s  adbd
+     9.7 s  adb online
+    23.6 s  boot completed
+    23.8 s  the test app is there from before
+    32.3 s  instrumentation: file=true; sha256_mib_s=1 thread 1108, 4 threads 1976; starts=64; window=true; -1
+    40.3 s  scrolling: 80 frames, janky 57 (71.25%), p50 53ms, p90 73ms
+    40.6 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+   100.8 s  pictures: soft1-*.png; GLES in the guest: GLES: Google (Google Inc. (Google)), Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)), OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.1 git hash: fbf66f49c7cc))
+   291.0 s  after 180 s alone: the emulator has 10 % of a core, load 0.56 2.83 1.59 1/2458 4354
+   296.3 s  scrolling when settled: 166 frames, janky 86 (51.81%), p50 48ms, p90 73ms; the emulator takes 519 % of a core
+   300.9 s  scrolling when settled: 181 frames, janky 85 (46.96%), p50 48ms, p90 73ms; the emulator takes 536 % of a core
+   305.7 s  scrolling when settled: 171 frames, janky 98 (57.31%), p50 53ms, p90 81ms; the emulator takes 503 % of a core
+   309.6 s  SHA-256 when settled, MiB/s: 1 thread 2394, 4 threads 8271; pressure 1, swapouts 0, CPU limit 100 %
+   309.7 s  lmkd kills 24, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   311.5 s  ! [  304.568295][    T1] init: Service 'mdnsd' (pid 1395) exited with status 4 oneshot service took 288.847992 seconds in background
+   317.7 s  power off: rc 0 after 7.9 s
+   317.8 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   317.8 s  end: checked
+rc=0 | before: free 4191 MiB, wired 2315 MiB | after: free 3171 MiB, wired 2521 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 22:29:07  program=avd.py
+gunyah, 2048 MiB, 4 cores, host
+     5.6 s  kernel
+     5.6 s  ! [    0.006019][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     5.8 s  first stage
+     5.8 s  virtio disks
+     5.8 s  partitions
+     5.9 s  second stage
+     6.7 s  ! [    1.157274][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 302) exited with status 254 oneshot service took 0.038000 seconds in background
+     7.0 s  ! [    1.396777][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 340) exited with status 1 waiting took 0.012000 seconds
+     7.6 s  zygote
+     7.6 s  ! [    2.047978][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 433) exited with status 1 oneshot service took 0.008000 seconds in background
+     7.8 s  SurfaceFlinger
+     7.9 s  ! [    2.303404][    T1] init: Service 'misctrl' (pid 490) exited with status 1 oneshot service took 0.015000 seconds in background
+     7.9 s  adbd
+     9.6 s  adb online
+    12.9 s  boot completed
+    13.1 s  the test app is there from before
+    16.6 s  instrumentation: file=true; sha256_mib_s=1 thread 500, 4 threads 2243; starts=68; window=true; -1
+    20.8 s  scrolling: 80 frames, janky 12 (15.00%), p50 16ms, p90 34ms
+    20.9 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    69.2 s  pictures: host2-*.png; GLES in the guest: GLES: Google (QUALCOMM CORPORATION), Android Emulator OpenGL ES Translator (QUALCOMMCORPORATION Adreno 830), OpenGL ES 3.0 (4.1 Metal - 91.7)
+   259.3 s  after 180 s alone: the emulator has 11 % of a core, load 0.36 1.37 0.74 1/2328 4300
+   263.3 s  scrolling when settled: 184 frames, janky 13 (7.07%), p50 6ms, p90 16ms; the emulator takes 117 % of a core
+   266.9 s  scrolling when settled: 190 frames, janky 9 (4.74%), p50 16ms, p90 16ms; the emulator takes 94 % of a core
+   270.3 s  scrolling when settled: 202 frames, janky 0 (0.00%), p50 16ms, p90 16ms; the emulator takes 118 % of a core
+   271.8 s  SHA-256 when settled, MiB/s: 1 thread 2586, 4 threads 9265; pressure 1, swapouts 0, CPU limit 100 %
+   271.9 s  lmkd kills 27, crashes 1, native crashes 1, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   272.7 s  ! [  267.181043][    T1] init: Service 'mdnsd' (pid 1372) exited with status 4 oneshot service took 260.484985 seconds in background
+   280.9 s  power off: rc 0 after 9.0 s
+   281.0 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   281.0 s  end: checked
+rc=0 | before: free 3144 MiB, wired 2545 MiB | after: free 3385 MiB, wired 2564 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 22:33:51  program=avd.py
+gunyah, 2048 MiB, 4 cores, swiftshader
+     5.7 s  kernel
+     5.7 s  ! [    0.009478][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     5.9 s  first stage
+     5.9 s  virtio disks
+     5.9 s  partitions
+     6.0 s  second stage
+     6.7 s  ! [    1.005841][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 306) exited with status 254 oneshot service took 0.025000 seconds in background
+     6.8 s  ! [    1.186144][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 345) exited with status 1 waiting took 0.009000 seconds
+     7.3 s  zygote
+     7.3 s  ! [    1.671509][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 436) exited with status 1 oneshot service took 0.010000 seconds in background
+     7.6 s  SurfaceFlinger
+     7.6 s  ! [    1.904718][    T1] init: Service 'misctrl' (pid 492) exited with status 1 oneshot service took 0.011000 seconds in background
+     7.6 s  adbd
+     8.6 s  adb online
+    19.7 s  boot completed
+    20.3 s  the test app is there from before
+    28.3 s  instrumentation: file=true; sha256_mib_s=1 thread 517, 4 threads 1674; starts=72; window=true; -1
+    34.3 s  scrolling: 77 frames, janky 48 (62.34%), p50 48ms, p90 81ms
+    34.4 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    88.6 s  pictures: soft2-*.png; GLES in the guest: GLES: Google (Google Inc. (Google)), Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)), OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.1 git hash: fbf66f49c7cc))
+   278.7 s  after 180 s alone: the emulator has 11 % of a core, load 0.58 2.90 1.62 3/2321 4465
+   284.0 s  scrolling when settled: 172 frames, janky 68 (39.53%), p50 36ms, p90 73ms; the emulator takes 563 % of a core
+   288.8 s  scrolling when settled: 180 frames, janky 87 (48.33%), p50 46ms, p90 73ms; the emulator takes 541 % of a core
+   293.1 s  scrolling when settled: 178 frames, janky 64 (35.96%), p50 32ms, p90 57ms; the emulator takes 614 % of a core
+   297.0 s  SHA-256 when settled, MiB/s: 1 thread 2162, 4 threads 8092; pressure 1, swapouts 0, CPU limit 100 %
+   297.1 s  lmkd kills 33, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   298.6 s  ! [  292.908576][    T1] init: Service 'mdnsd' (pid 1413) exited with status 4 oneshot service took 280.121002 seconds in background
+   305.4 s  power off: rc 0 after 8.2 s
+   305.5 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+   305.5 s  end: checked
+rc=0 | before: free 3294 MiB, wired 2572 MiB | after: free 3269 MiB, wired 2821 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 22:39:14  program=avd.py
+gunyah, 2048 MiB, 4 cores, host
+     9.3 s  ! qemu-system-aarch64-headless: gunyah: can't allocate 2048 MiB of RAM: Cannot allocate memory (driver 0xe00002bd). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+     9.8 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+     9.8 s  end: the emulator ended, rc 1
+rc=1 | before: free 3174 MiB, wired 2718 MiB | after: free 3017 MiB, wired 2862 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 22:39:54  program=avd.py
+gunyah, 2048 MiB, 4 cores, host
+    19.1 s  ! qemu-system-aarch64-headless: gunyah: can't allocate 2048 MiB of RAM: Cannot allocate memory (driver 0xe00002bd). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+    19.4 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    19.4 s  end: the emulator ended, rc 1
+rc=1 | before: free 3069 MiB, wired 2618 MiB | after: free 3133 MiB, wired 2591 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 1759 of 2048 MiB
+

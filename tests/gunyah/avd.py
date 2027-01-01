@@ -9,8 +9,10 @@ with --use), and the emulator is ended at once when the memory pressure is criti
   --check   after the boot: installs target/check.apk (app/build.sh) if it is not there, runs its instrumentation, scrolls, powers off
   --settle  after that: leaves the guest alone for so long, then measures the emulator's CPU time and scrolls again
   --use     after that: opens system apps in turn, scrolls them and looks at a screenshot of each, for so many minutes
-  --plain   starts it as Android Studio does: no options for graphics, memory or snapshots, and the AVD asks for 2048 MiB, "auto" graphics and
+  --plain   starts it as Android Studio does: no options for graphics, memory or snapshots, and the AVD asks for 4 cores, 2048 MiB, "auto" graphics and
             quick boot, so that the log shows what the launcher chooses by itself under Gunyah
+  --shots   after the boot: saves pictures of the same few screens as NAME-*.png
+  --gpu     swiftshader (the default) or host: the Mac's GPU
   --pace    with --use: seconds from one app to the next; 0, the default: at once; -1: opens nothing, the guest is idle
 Every 15 s NAME.memory gets a line on the emulator's and the host's memory, and every 5 minutes vmmap's summary. The use ends, and fails, when
 the emulator's footprint passes 5500 MiB.
@@ -37,7 +39,7 @@ hw.lcd.density=420
 hw.lcd.height=2400
 hw.lcd.width=1080
 hw.sdCard=no
-hw.camera.back=none
+hw.camera.back=emulated
 hw.camera.front=none
 image.sysdir.1={IMAGE}
 tag.display=Google Play
@@ -153,6 +155,35 @@ def cpu(pid, secs=10):
     return f'{(spent() - before) / (time.time() - from_) * 100:.0f} % of a core'
 
 
+def spent(pid):
+    """CPU seconds so far."""
+    total = 0
+    for part in run('ps', '-o', 'time=', '-p', str(pid)).strip().split(':'):
+        total = total * 60 + float(part or 0)
+    return total
+
+
+def shots(name, say):
+    """The same screens in every run, to compare the renderers."""
+    adb('shell', 'pm', 'grant', 'com.android.camera2', 'android.permission.CAMERA')
+    entry = lambda app: (adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', app).splitlines() or ['?'])[-1]
+    adb('shell', 'input', 'keyevent', 'HOME')
+    time.sleep(2)
+    for what, *start in (('home',), ('settings', '-a', 'android.settings.SETTINGS'), ('calendar', '-n', entry('com.google.android.calendar')),
+                         ('chrome', '-n', entry('com.android.chrome')), ('camera', '-a', 'android.media.action.STILL_IMAGE_CAMERA'), ('check', '-n', 'dev.erhai.check/.Main')):
+        if start:
+            adb('shell', 'am', 'start', '-W', *start, limit=30)
+            time.sleep(6)
+        if what == 'camera' and 'NEXT' in adb('shell', 'uiautomator dump /data/local/tmp/ui.xml >/dev/null; cat /data/local/tmp/ui.xml', limit=30):
+            adb('shell', 'input', 'tap', '540', '2325')   # its question about locations, the first time
+            time.sleep(5)
+        shot = subprocess.run([SDK / 'platform-tools/adb', '-s', f'emulator-{PORT}', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30, env=ENV).stdout
+        (AVDS / f'{name}-{what}.png').write_bytes(shot)
+        adb('shell', 'input', 'keyevent', 'HOME')
+        time.sleep(1)
+    say(f'pictures: {name}-*.png; GLES in the guest: ' + next((line.strip() for line in adb('shell', 'dumpsys', 'SurfaceFlinger').splitlines() if 'GLES:' in line), '?'))
+
+
 def settle(secs, pid, say):
     adb('shell', 'input', 'keyevent', 'HOME')
     time.sleep(secs)
@@ -160,8 +191,9 @@ def settle(secs, pid, say):
     adb('shell', 'am', 'start', '-W', 'dev.erhai.check/.Main')
     for i in range(3):
         adb('shell', 'dumpsys', 'gfxinfo', 'dev.erhai.check', 'reset')
+        before, from_ = spent(pid), time.time()
         scroll(16)
-        say('scrolling when settled: ' + frames('dev.erhai.check'))
+        say(f'scrolling when settled: {frames("dev.erhai.check")}; the emulator takes {100 * (spent(pid) - before) / (time.time() - from_):.0f} % of a core')
     results = re.findall(r'sha256_mib_s=(.*)', adb('shell', 'am', 'instrument', '-w', 'dev.erhai.check/.Check', limit=90))
     say(f'SHA-256 when settled, MiB/s: {"".join(results)}; {host()}')
 
@@ -209,6 +241,8 @@ def main():
     p.add_argument('--settle', type=int, default=0)
     p.add_argument('--use', type=int, default=0)
     p.add_argument('--pace', type=int, default=0)
+    p.add_argument('--shots', action='store_true')
+    p.add_argument('--gpu', default='swiftshader', choices=['swiftshader', 'host'])
     p.add_argument('--plain', action='store_true')
     p.add_argument('--emulator', type=pathlib.Path)
     o = p.parse_args(argv)
@@ -221,20 +255,21 @@ def main():
         folder.mkdir()
         (folder / 'config.ini').write_text(CONFIG)
         (AVDS / f'{AVD}.ini').write_text(f'avd.ini.encoding=UTF-8\npath={folder}\ntarget=android-37.0\n')
-    config = [line for line in (folder / 'config.ini').read_text().splitlines() if not re.match(r'(hw\.ramSize|hw\.gpu\.mode|fastboot\.\w+) *=', line)]
-    config += ['hw.ramSize=2048', 'hw.gpu.mode=auto', 'fastboot.forceColdBoot=no', 'fastboot.forceFastBoot=yes'] if o.plain else ['hw.gpu.mode=swiftshader', 'fastboot.forceColdBoot=yes']
+    config = [line for line in (folder / 'config.ini').read_text().splitlines() if not re.match(r'(hw\.ramSize|hw\.gpu\.mode|hw\.cpu\.ncore|fastboot\.\w+) *=', line)]
+    config += ['hw.ramSize=2048', 'hw.cpu.ncore=4', 'hw.gpu.mode=auto', 'fastboot.forceColdBoot=no', 'fastboot.forceFastBoot=yes'] if o.plain else ['hw.gpu.mode=swiftshader', 'fastboot.forceColdBoot=yes']
+    config = [line for line in config if not line.startswith('hw.camera.back')] + ['hw.camera.back=emulated']
     (folder / 'config.ini').write_text('\n'.join(config) + '\n')
     subprocess.run([SDK / 'platform-tools/adb', 'start-server'], env=ENV, capture_output=True, timeout=30)
     env = {**ENV, **({'ERHAI_ACCEL': 'gunyah'} if o.accel == 'gunyah' else {})}
     # -RefCountPipe: with it on, gfxstream leaves it to the guest's goldfish gralloc to release a color buffer. Minigbm's gralloc never does, and every
     # buffer stays (10 MB for a full screen). Without it the buffer goes when the guest releases the virtio-gpu resource.
-    command = [o.emulator.resolve() / 'emulator', '-avd', AVD, '-port', str(PORT), '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader',
+    command = [o.emulator.resolve() / 'emulator', '-avd', AVD, '-port', str(PORT), '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', o.gpu,
                '-feature', 'Minigbm,-Vulkan,-GuestAngle,-RefCountPipe', '-lowram', '-memory', str(o.memory), '-cores', str(o.cores), '-show-kernel', '-verbose', *more]
     if o.plain:
         command = [command[0], '-avd', AVD, '-port', str(PORT), '-no-window', '-netdelay', 'none', '-netspeed', 'full', '-show-kernel', '-verbose', *more]
     from_ = time.time()
     since = lambda: time.time() - from_
-    print(f'{o.accel}, ' + ('as Android Studio starts it' if o.plain else f'{o.memory} MiB, {o.cores} cores') + (f', options {" ".join(more)}' if more else ''), flush=True)
+    print(f'{o.accel}, ' + ('as Android Studio starts it' if o.plain else f'{o.memory} MiB, {o.cores} cores, {o.gpu}') + (f', options {" ".join(more)}' if more else ''), flush=True)
     emulator = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', start_new_session=True)
     reached, bad, good, logcat = set(), {}, True, None
     say = lambda text: print(f'  {since():6.1f} s  {text}'.replace(str(pathlib.Path.home()), '~'), flush=True)
@@ -275,11 +310,13 @@ def main():
                 step('adb online')
         elif 'boot completed' not in reached and adb('shell', 'getprop', 'sys.boot_completed') == '1':
             step('boot completed')
-            if o.check or o.settle or o.use:
+            if o.check or o.shots or o.settle or o.use:
                 log = AVDS / f'{o.name}.logcat'
                 logcat = subprocess.Popen([SDK / 'platform-tools/adb', '-s', f'emulator-{PORT}', 'logcat', '-b', 'events,main,system,crash'],
                                           stdin=subprocess.DEVNULL, stdout=open(log, 'w'), stderr=subprocess.DEVNULL, env=ENV)   # ends with the emulator
                 good = check(say)
+                if o.shots:
+                    shots(o.name, say)
                 if o.settle:
                     settle(o.settle, emulator.pid, say)
                 if o.use:
@@ -302,6 +339,12 @@ def main():
             why = 'FAIL: the emulator still runs 40 s after the power off'
             run('sample', str(emulator.pid), '3', '-file', str(AVDS / f'{o.name}.sample'))
             say(f'{why}; its threads: {o.name}.sample')
+            # Does a kick of the vCPUs bring the end? Stop and start through the emulator's console interrupt them.
+            say('avd stop, avd start: ' + ' '.join(adb('emu', 'avd', what).replace('\n', ' ') or 'no answer' for what in ('stop', 'start')))
+            try:
+                say(f'then it ends, rc {emulator.wait(10)}')
+            except subprocess.TimeoutExpired:
+                say('it still runs 10 s later')
     if emulator.poll() is None:
         emulator.send_signal(signal.SIGTERM)
         try:
