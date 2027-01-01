@@ -22,3 +22,21 @@
 NOTE: round 2 asked again 3 times, not 4: the first version counted the first message twice, and listed the amounts twice. Android Studio and a java process were open from about 00:57 on, so in rounds 2 and 3, not when round 1 began.
 NOTE: rounds 3 and later start through the preview's launcher (preview 0.1.0-preview.1, no options but the AVD, the port and -no-window; quick boot allowed).
 NOTE: dmesg needs root, so the kernel's line about the search for contiguous pages isn't here.
+=== 2027-01-02 01:47:33 every 30 min, use 10 min, an app every 15 s; 1 machines since the start of the tablet; MiB
+01:47:33 round 1: uptime 6 min, Android Studio closed, machine 2: 2048 MiB in 18340 runs, asked again 0 times; 40 apps, crashes 0, native crashes 0, ANRs 0; power off rc 0 after 8.5 s; end: checked
+  before {'free': 2904, 'wired': 2629, 'compressor': 1104, 'file': 3846, 'anonymous': 5132, 'free_count': 2904}
+  after  {'free': 3678, 'wired': 2715, 'compressor': 1260, 'file': 3327, 'anonymous': 4635, 'free_count': 3678}, pressure 1
+  largest before: WindowServer     598M, Claude Helper (R 408M, Codex (Aperitif  374M, Codex (Aperitif) 247M, ChatGPT          235M
+  largest after: WindowServer     634M, Codex (Aperitif  518M, Claude Helper (R 422M, Codex (Aperitif) 258M, ChatGPT          241M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED 3387 to 3506, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2540, org.erhai.driver.Sm8750Gpu 480 to 532, iokit.IOSurface 607 to 632, VM_KERN_MEMORY_PTE 299 to 304, VM_KERN_MEMORY_STACK 5 to 9, VM_KERN_MEMORY_SECURITY 114 to 115, VM_KERN_MEMORY_IOKIT 31 to 31
+02:17:33 round 2: uptime 36 min, Android Studio closed, machine 2: NO MEMORY, got 1896, 1900, 1901, 1901, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 2572, 'wired': 2893, 'compressor': 1250, 'file': 3932, 'anonymous': 4967, 'free_count': 2572}
+  after  {'free': 2959, 'wired': 2677, 'compressor': 1250, 'file': 3740, 'anonymous': 4989, 'free_count': 2960}, pressure 1
+  largest before: WindowServer     603M, Codex (Aperitif  501M, Claude Helper (R 418M, Codex (Aperitif) 353M, ChatGPT          246M
+  largest after: WindowServer     600M, Codex (Aperitif  389M, Claude Helper (R 376M, Codex (Aperitif) 246M, ChatGPT          225M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED 3387 to 3436, VM_KERN_COUNT_WIRED_MANAGED 2421 to 2470, iokit.IOSurface 607 to 615, org.erhai.driver.Sm8750Gpu 480 to 474, VM_KERN_MEMORY_PTE 299 to 305, VM_KERN_MEMORY_STACK 5 to 9, VM_KERN_MEMORY_SECURITY 114 to 116, VM_KERN_MEMORY_OSFMK 3 to 4
+=== 2027-01-02 02:18:01 control 1; sizes in MiB
+2027-01-02 02:18:01 mib=2048 control prepare=0 rc=1 | ok=0 create_s=4.69 close_s=0.01 pressure_during=1 free_first=3199 free_least=1193 free_last=1204 samples=207 | before free=3197 file=3740 anon=4989 wired=2678 comp=1250 swapouts=0 level=1 | after free=3162 file=3735 anon=4990 wired=2710 comp=1250 swapouts=0 level=1 | kernel: memory: 3 after 1960 of 2048 MiB
+2027-01-02 02:18:13 mib=2048 control prepare=2300 rc=1 | prepared=2300 free_while_held=822 prepare_s=0.77 ok=0 create_s=10.39 close_s=0.02 pressure_during=1 free_first=3126 free_least=1274 free_last=1274 samples=459 | before free=3142 file=3743 anon=5019 wired=2699 comp=1250 swapouts=0 level=1 | after free=3189 file=3742 anon=4986 wired=2685 comp=1250 swapouts=0 level=1 | kernel: memory: 3 after 1915 of 2048 MiB
+2027-01-02 02:18:32 mib=2048 control prepare=0 rc=1 | ok=0 create_s=2.78 close_s=0.00 pressure_during=1 free_first=3180 free_least=2946 free_last=2946 samples=123 | before free=3179 file=3742 anon=4940 wired=2741 comp=1250 swapouts=0 level=1 | after free=3213 file=3742 anon=4941 wired=2705 comp=1250 swapouts=0 level=1 | kernel: memory: 3 after 1923 of 2048 MiB
+=== end
