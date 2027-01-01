@@ -1384,3 +1384,5 @@ gunyah, as Android Studio starts it
 uptime 5116 s | rc=0 | before: free 156 MiB, wired 4881 MiB | after: free 3328 MiB, wired 2855 MiB
 kernel: machines: 2048 MiB in 27394 runs,4 MiB in 64 runs; other driver messages: none
 
+NOTE on dbg, 2027-01-02: debug.py PASS, all 12 steps. gl.py fence on KosmicKrisp: right for 420 s (143784 frames) and 110 s (23529 frames), a third each with glFenceSync, EGL fences and native fences.
+
