@@ -41,9 +41,8 @@ one() {
 }
 export -f get one
 
-{ sed -nE 's/.*<project path="([^"]+)" name="([^"]+)".* revision="([0-9a-f]{40})".*/\1 \2 \3/p' "$here/emulator-37.3.10-16970787.xml"
-  awk '$1 == "platform/prebuilts/android-emulator-build/qt" {print "prebuilts/android-emulator-build/qt", $1, $2}' "$here/pins.tsv"
-} | xargs -P 6 -L 1 bash -c 'set -euo pipefail; one "$@"' _
+sed -nE 's/.*<project path="([^"]+)" name="([^"]+)".* revision="([0-9a-f]{40})".*/\1 \2 \3/p' "$here/emulator-37.3.10-16970787.xml" |
+  xargs -P 6 -L 1 bash -c 'set -euo pipefail; one "$@"' _
 
 ln -sf build/bazel/toplevel.bazelrc .bazelrc
 ln -sf build/bazel/toplevel.bazelversion .bazelversion

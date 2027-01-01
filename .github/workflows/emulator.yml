@@ -16,41 +16,24 @@ jobs:
     timeout-minutes: 350
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
-      CCACHE_DIR: ${{ github.workspace }}/../ccache
+      CCACHE_DIR: /Users/runner/ccache
       CCACHE_COMPILERCHECK: content
       CCACHE_MAXSIZE: 2G
     steps:
       - uses: actions/checkout@v7
-      - name: Tools and free space
+      - name: Tools
         run: |
           sw_vers; sysctl -n hw.ncpu hw.memsize; df -h /System/Volumes/Data
           sudo xcode-select -s "$DEVELOPER_DIR"
           HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ccache
-          # Other Xcodes and the phone simulators take the space that the build needs.
-          for x in /Applications/Xcode*.app; do [ "$(realpath "$x")" = "$(realpath /Applications/Xcode_26.5.app)" ] || sudo rm -rf "$x"; done
-          sudo rm -rf ~/Library/Android /Library/Developer/CoreSimulator/Volumes ~/Library/Developer/CoreSimulator || true
-          df -h /System/Volumes/Data
-      - name: Source from the cache
-        id: source
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ github.workspace }}/../emu-src
-          key: source-${{ hashFiles('baseline/fetch-min.sh', 'baseline/pins.tsv', 'baseline/*.xml') }}
-      - name: Source from googlesource.com
-        if: steps.source.outputs.cache-hit != 'true'
+      - name: Source
         run: |
           time baseline/fetch-min.sh ../emu-src
           du -sh ../emu-src; df -h /System/Volumes/Data
-      - name: Keep the source
-        if: steps.source.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: ${{ github.workspace }}/../emu-src
-          key: ${{ steps.source.outputs.cache-primary-key }}
       - name: Compiler cache
         uses: actions/cache/restore@v6
         with:
-          path: ${{ github.workspace }}/../ccache
+          path: ~/ccache
           key: ccache-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ccache-
       - name: Patch
@@ -68,7 +51,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v6
         with:
-          path: ${{ github.workspace }}/../ccache
+          path: ~/ccache
           key: ccache-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Package
         run: |
