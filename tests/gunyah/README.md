@@ -38,7 +38,7 @@ C 库 `src/gunyah` 的测试在 `c/`，不经过 Rust crate：
 MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
 ./prepare.py ~/Library/Android/sdk/system-images/android-37.0/google_apis_playstore/arm64-v8a target/linux-files
 
-# 安装：核对 SHA-256、复制官方模拟器、覆盖、重新签名、检查动态库。可以一次给多个包；已有的副本会改名保留
+# 安装：核对 SHA-256、复制官方模拟器、覆盖、重新签名、检查动态库。可以一次给多个包；包里有 emulator 启动器时一并安装；已有的副本会改名保留
 ./qemu.sh ../../../emulator-gunyah ../../../incoming/PACKAGE SHA256 [PACKAGE2 SHA256]
 
 # A 到 G，按顺序做，失败就停下来查

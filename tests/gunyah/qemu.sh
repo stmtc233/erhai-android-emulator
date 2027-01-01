@@ -9,7 +9,7 @@ build=16970787
 
 check() {  # the same search as dyld's with the variables that the launcher sets
   local dir=$1 file name lib bad=0 found
-  for file in "$dir"/qemu/darwin-aarch64/qemu-system-aarch64* "$dir"/lib64/*.dylib; do
+  for file in "$dir"/emulator "$dir"/qemu/darwin-aarch64/qemu-system-aarch64* "$dir"/lib64/*.dylib; do
     [ -f "$file" ] || continue
     while read -r lib; do
       case $lib in
@@ -50,6 +50,8 @@ while [ $# -gt 0 ]; do
   for part in qemu lib64; do
     [ ! -d "$(dirname "$root")/$part" ] || cp -R "$(dirname "$root")/$part" "$all/"
   done
+  # The launcher lies beside them, in the packages with a window only.
+  [ ! -f "$(dirname "$root")/emulator" ] || cp "$(dirname "$root")/emulator" "$all/"
   echo "package: $(basename "$package"), SHA-256 $got"
 done
 
@@ -70,5 +72,5 @@ while read -r file; do
   esac
   codesign --verify --strict "$dir/$file"
   echo "signed: $file"
-done < <(cd "$all" && find qemu lib64 -type f 2>/dev/null)
+done < <(cd "$all" && find emulator qemu lib64 -type f 2>/dev/null)
 check "$dir"
