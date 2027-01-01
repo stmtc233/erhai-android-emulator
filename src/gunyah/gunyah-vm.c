@@ -88,6 +88,14 @@ int gunyah_vm_open(GunyahVm **out)
         __atomic_store_n(&open_error, 0, __ATOMIC_RELAXED);
         return -ENOMEM;
     }
+#ifdef GUNYAH_TEST_RESERVED     /* an experiment, tests/gunyah/c/reserve.c */
+    vm->connection = test_reserved_connection();
+    if (vm->connection) {
+        IOObjectRelease(service);
+        *out = vm;
+        return 0;
+    }
+#endif
     int rc = result(&open_error, IOServiceOpen(service, mach_task_self(), 0, &vm->connection));
     IOObjectRelease(service);
     if (rc) {
@@ -103,6 +111,17 @@ int gunyah_vm_create_ram(GunyahVm *vm, void *host_va, uint64_t size)
     if (!host_va || (uintptr_t)host_va % 0x4000 || !size || size % GUNYAH_RAM_UNIT) {
         return refuse(vm, EINVAL);
     }
+#ifdef GUNYAH_TEST_RESERVED
+    if (test_reserved_ram) {
+        mach_vm_address_t at = (uintptr_t)host_va;
+        int mapped = result(&vm->error, mach_vm_map(mach_task_self(), &at, size, 0, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, test_reserved_ram, 0, FALSE,
+                                                    VM_PROT_READ | VM_PROT_WRITE, VM_PROT_READ | VM_PROT_WRITE, VM_INHERIT_NONE));
+        if (!mapped) {
+            vm->ram_size = size;
+        }
+        return mapped;
+    }
+#endif
     const uint64_t in[] = { size, (uintptr_t)host_va };
     int rc = call(vm, METHOD_CREATE, in, 2, NULL, 0, NULL, 0);
     if (!rc) {

@@ -21,7 +21,10 @@ done
 library=../../src/gunyah/gunyah-vm.c   # the C library and its tests: target/boot, target/vcpu
 cc -std=c99 -Wall -Wextra -O2 c/boot.c $library -framework IOKit -o target/boot
 cc -std=c99 -Wall -Wextra -O2 -DGUNYAH_TEST_WIDEN c/vcpu.c c/guest.S $library -framework IOKit -o target/vcpu
-codesign -f -s - --entitlements hypervisor.entitlements target/boot target/vcpu
+cc -std=c99 -Wall -Wextra -O2 c/reserve.c -framework IOKit -o target/reserve
+cc -std=c99 -Wall -Wextra -O2 -DGUNYAH_TEST_RESERVED -include mach/mach_vm.h -include IOKit/IOKitLib.h -include c/reserved.h \
+  c/boot.c $library -framework IOKit -o target/boot-reserved
+codesign -f -s - --entitlements hypervisor.entitlements target/boot target/vcpu target/reserve target/boot-reserved
 
 cargo build --release
 cp target/release/gunyah-tests target/unsigned
