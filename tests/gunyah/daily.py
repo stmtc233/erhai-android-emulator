@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""daily.py EMULATOR [--rounds 12] [--every 30] [--use 10] [--pace 15] [--before N]: how long after a start of the tablet does the driver still find 2 GiB?
+Every round boots the AVD without a window, uses it, powers it off and leaves the machine alone until the next. Before and after: the host's memory, and what the
+kernel holds wired by owner (zprint), to tell memory that is not given back from memory that is only in pieces. A refusal is tried again 10 minutes later; three in
+a row, memory pressure or a new panic end it. Writes docs/evidence/m3-daily.log; every run's own entry is in m2b-avd.log. caffeinate lasts as long as this."""
+import argparse, os, pathlib, re, subprocess, sys, time
+
+HERE = pathlib.Path(__file__).resolve().parent
+LOG = HERE.parents[1] / 'docs/evidence/m3-daily.log'
+
+
+def run(*command, limit=60):
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=limit, errors='replace').stdout
+    except subprocess.TimeoutExpired:
+        return ''
+
+
+def say(text):
+    print(text, flush=True)
+    with open(LOG, 'a') as out:
+        out.write(text + '\n')
+
+
+def uptime():
+    return int(time.time() - int(re.search(r'sec = (\d+)', run('sysctl', '-n', 'kern.boottime'))[1]))
+
+
+def pressure():
+    return run('sysctl', '-n', 'kern.memorystatus_vm_pressure_level').strip()
+
+
+def host():
+    vm = dict(re.findall(r'"?([^:"\n]+)"?:\s+(\d+)\.', run('vm_stat')))
+    mib = lambda key: int(vm.get(key, 0)) * 16384 >> 20
+    return {'free': mib('Pages free'), 'wired': mib('Pages wired down'), 'compressor': mib('Pages occupied by compressor'), 'file': mib('File-backed pages'),
+            'anonymous': mib('Anonymous pages')}
+
+
+def owners():
+    """MiB of wired kernel memory by owner: zprint's tags, whose next to last columns are the peak and the current size."""
+    names = dict(re.findall(r'^ *(\d+) +\d+ +\S+ +\S+ +\S+ +(\S+)', run('kextstat', '-l'), re.M))
+    found = {}
+    for line in run('zprint').splitlines():
+        m = re.match(r'(\S.*?) {2,}.*?(\d+)K$', line)
+        if m and not line.startswith('VM_KERN_COUNT_MAP'):
+            name = re.sub(r'unloaded kmod (\d+)', lambda k: names.get(k[1], k[0]), m[1]).replace('com.apple.', '')
+            found[name] = found.get(name, 0) + int(m[2]) / 1024
+    return found
+
+
+def panics():
+    return sum('panic' in name.lower() for name in os.listdir('/Library/Logs/DiagnosticReports'))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('emulator')
+    p.add_argument('--rounds', type=int, default=12)
+    p.add_argument('--every', type=float, default=30)
+    p.add_argument('--use', type=float, default=10)
+    p.add_argument('--pace', type=float, default=15)
+    p.add_argument('--before', type=int, default=0, help='machines since the start of the tablet')
+    o = p.parse_args()
+    subprocess.Popen(['caffeinate', '-i', '-w', str(os.getpid())])
+    first, machines, row, had = owners(), o.before, 0, panics()
+    say(f'=== {time.strftime("%Y-%m-%d %H:%M:%S")} every {o.every:g} min, use {o.use:g} min, an app every {o.pace:g} s; {machines} machines since the start of the tablet; MiB')
+    for n in range(1, o.rounds + 1):
+        began = time.time()
+        if pressure() != '1':
+            say(f'STOP: memory pressure {pressure()}')
+            break
+        before, up = host(), uptime()
+        out = run('./run.sh', 'm2b-avd.log', './avd.py', f'daily{n}', '--plain', '--cold', '--check', '--use', f'{o.use:g}', '--pace', f'{o.pace:g}', '--secs', '200',
+                  '--emulator', o.emulator, limit=60 * o.use + 400)
+        runs = re.search(r'2048 MiB in (\d+) runs', out)
+        again = sum(int(k or 1) for k in re.findall(r'(?:(\d+) x )?qemu[^\n]*trying again', out))
+        refused = re.findall(r'memory: 3 after (\d+) of 2048', out)
+        machines += bool(runs)
+        apps = re.search(r'use: (\d+) apps opened, .*?(crashes \d+, native crashes \d+, ANRs \d+)', out)
+        off = re.search(r'power off: (rc \S+ after \S+ s)', out)
+        end = re.search(r'  end: (.*)', out)
+        row = 0 if runs else row + 1
+        after = host()
+        say(f'{time.strftime("%H:%M:%S", time.localtime(began))} round {n}: uptime {up // 60} min, machine {machines}: '
+            + (f'2048 MiB in {runs[1]} runs' if runs else f'NO MEMORY, got {", ".join(refused) or "?"}') + f', asked again {again} times; '
+            + (f'{apps[1]} apps, {apps[2]}; ' if apps else '') + (f'power off {off[1]}; ' if off else '') + f'end: {end[1] if end else "?"}')
+        say(f'  before {before}\n  after  {after}, pressure {pressure()}')
+        now = owners()
+        change = sorted(now, key=lambda k: -abs(now[k] - first.get(k, 0)))[:8]
+        say('  wired by owner, since the first round: ' + ', '.join(f'{k} {first.get(k, 0):.0f} to {now[k]:.0f}' for k in change))
+        if panics() > had or (runs and not (end and end[1].startswith('checked'))):
+            say('STOP: a panic' if panics() > had else 'STOP: the run failed otherwise')
+            break
+        if row == 3:
+            say('STOP: three refusals in a row')
+            break
+        if n < o.rounds:
+            time.sleep(max(0, began + 60 * (o.every if runs else 10) - time.time()))
+    say('=== end')
+
+
+main()
