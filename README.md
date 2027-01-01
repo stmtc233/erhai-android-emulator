@@ -21,7 +21,7 @@
 | 目标 `virt` 主板设备拓扑与 32 个 edge-only doorbell 兼容 | 已实机验证（需 20 个，PCI 共享 INTx） |
 | 渲染路径避开动态 stage-2 映射 | 已实机验证（`virtio-gpu-pipe` + minigbm，关闭 Vulkan），软件渲染和显卡渲染均可用 |
 | ARM64 Android GKI `kernel-ranchu` 启动与关机 | 已实机验证（最多 8 vCPU、2 GiB） |
-| 日常使用状态下稳定分配 guest RAM | 多数时候成功；偶发失败重试可恢复，长时间大量创建 VM 后会持续失败，需重启（上游 [#1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)） |
+| 日常使用状态下稳定分配 guest RAM | **未解决**：频繁启动 VM 后 2 GiB 会持续分配失败，最快在开机后 1 小时 45 分出现，需重启（上游 [#1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)） |
 | Android Studio 完整集成 | ADB、APK 安装和 jdb 断点调试已验证；Studio 界面待验证 |
 
 ## 核心架构（目标：无需修改宿主内核、无需 root）
