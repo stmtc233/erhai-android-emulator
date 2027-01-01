@@ -20,7 +20,7 @@ baseline/compare.sh ~/Library/Android/sdk/emulator OUT/distribution/emulator
 [`emulator.yml`](../.github/workflows/emulator.yml) 用公开仓库免费的 `macos-26` 机器（3 核、7 GB 内存）编译带 Gunyah 后端的版本。改动 `src/`、`patches/`、`scripts/`、`baseline/` 后推送就会自动开始，也可以在 Actions 页面手动运行。
 
 - [`fetch-min.sh`](fetch-min.sh) 只下载编译会读到的部分，约 9 GB，5 分钟。整套源码约 60 GB。
-- 第一次完整编译 57 分钟，全程 64 分钟。源码加产物约占 25 GB，机器上空闲 96 GB。之后用 ccache。
+- 第一次完整编译 57 分钟，全程 64 分钟。源码加产物约占 25 GB，机器上空闲 96 GB。有 ccache 缓存时编译 5 分半，全程 13 分钟（源码没有改动时实测）。
 - 产物是 `gunyah-<提交>.tar.xz`，包含所有自行编译的程序和动态库，保留 14 天，登录 GitHub 才能下载。解压到官方目录的**副本**上使用。
 - GitHub 的机器没有跑启动测试，能否进入桌面要在真机上验证：把包解压到官方副本，再运行 `EXTRA=-no-window baseline/boot.sh`。
 
