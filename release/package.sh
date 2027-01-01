@@ -17,5 +17,6 @@ cp "$here/LICENSE" licenses/COPYING
 cp "$here/src/gunyah/LICENSE.BSD-2-Clause-Patent" "$notices/NOTICE.txt" "$notices/NOTICE.csv" licenses/
 chmod -R u=rwX,go=rX .
 cd ..
-COPYFILE_DISABLE=1 tar --numeric-owner --owner=0 --group=0 -cf - "$name" | xz -T0 -9 > "$name.tar.xz"
+if tar --version | grep -q GNU; then owner="--numeric-owner --owner=0 --group=0"; else owner="--uid 0 --gid 0 --no-xattrs"; fi
+COPYFILE_DISABLE=1 tar $owner -cf - "$name" | xz -T0 -9 > "$name.tar.xz"
 sum "$name.tar.xz"
