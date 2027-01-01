@@ -1,0 +1,91 @@
+# Builds the emulator with the Gunyah backend on a free GitHub runner and packs the programs and libraries compiled here.
+# The runner has no HVF, so it can't boot an AVD. That check stays on a Mac.
+name: emulator
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/emulator.yml, 'baseline/**', 'patches/**', 'scripts/**', 'src/**', '!**.md']
+permissions:
+  contents: read
+concurrency:
+  group: emulator-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 350
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      CCACHE_DIR: ${{ github.workspace }}/../ccache
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 2G
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tools and free space
+        run: |
+          sw_vers; sysctl -n hw.ncpu hw.memsize; df -h /System/Volumes/Data
+          sudo xcode-select -s "$DEVELOPER_DIR"
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ccache
+          # Other Xcodes and the phone simulators take the space that the build needs.
+          for x in /Applications/Xcode*.app; do [ "$(realpath "$x")" = "$(realpath /Applications/Xcode_26.5.app)" ] || sudo rm -rf "$x"; done
+          sudo rm -rf ~/Library/Android /Library/Developer/CoreSimulator/Volumes ~/Library/Developer/CoreSimulator || true
+          df -h /System/Volumes/Data
+      - name: Source from the cache
+        id: source
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ github.workspace }}/../emu-src
+          key: source-${{ hashFiles('baseline/fetch-min.sh', 'baseline/pins.tsv', 'baseline/*.xml') }}
+      - name: Source from googlesource.com
+        if: steps.source.outputs.cache-hit != 'true'
+        run: |
+          time baseline/fetch-min.sh ../emu-src
+          du -sh ../emu-src; df -h /System/Volumes/Data
+      - name: Keep the source
+        if: steps.source.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ github.workspace }}/../emu-src
+          key: ${{ steps.source.outputs.cache-primary-key }}
+      - name: Compiler cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ github.workspace }}/../ccache
+          key: ccache-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-
+      - name: Patch
+        run: |
+          git -C ../emu-src/external/qemu apply --unidiff-zero "$PWD/baseline/sdk-26.5.patch"
+          scripts/apply.sh ../emu-src/external/qemu
+      - name: Configure
+        run: CCACHE=$(command -v ccache) baseline/build.sh ../emu-src ../emu-out configure
+      - name: Compile
+        run: |
+          time baseline/build.sh ../emu-src ../emu-out install > compile.log 2>&1 || { grep -nE 'error:|FAILED' compile.log | head -50; tail -30 compile.log; exit 1; }
+          tail -2 compile.log; ccache -s
+          du -sh ../emu-out; df -h /System/Volumes/Data
+      - name: Keep the compiler cache
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ github.workspace }}/../ccache
+          key: ccache-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Package
+        run: |
+          e=../emu-out/distribution/emulator
+          codesign --verify --strict $e/qemu/darwin-aarch64/qemu-system-aarch64 $e/qemu/darwin-aarch64/qemu-system-aarch64-headless
+          codesign -d --entitlements - $e/qemu/darwin-aarch64/qemu-system-aarch64-headless
+          mkdir package
+          baseline/package.sh $e $e "package/gunyah-${GITHUB_SHA::7}.tar.xz" all | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gunyah-${{ github.sha }}
+          path: package
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: log
+          path: compile.log
+          retention-days: 7
