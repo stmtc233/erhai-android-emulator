@@ -102,6 +102,23 @@ index c515874..b233476 100644
  #ifdef __APPLE__
          if (avd && avdInfo_getApiLevel(avd) >= 21 &&
              !strcmp(avdInfo_getTargetAbi(avd), "arm64-v8a")) {
+diff --git a/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp b/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp
+index 81a2275..240a9b2 100644
+--- a/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp
++++ b/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp
+@@ -218,5 +218,12 @@ bool androidEmuglConfigInit(
+         }
+     }
+ 
++    // With Gunyah 'auto' means the same with and without a window: the GPU, when
++    // it is good enough. Otherwise a run without a window tests another renderer.
++    const char* accel = getenv("ERHAI_ACCEL");
++    if (accel && !strcmp(accel, "gunyah")) {
++        noWindow = false;
++    }
++
+     return emuglConfig_init(config, gpuChoice.c_str(), noWindow, apiLevel);
+ }
 diff --git a/cmake-main.darwin-aarch64.inc b/cmake-main.darwin-aarch64.inc
 index bab2c0e..8b6d94c 100644
 --- a/cmake-main.darwin-aarch64.inc

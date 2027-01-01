@@ -6,7 +6,7 @@
 | --- | --- |
 | `src/gunyah/` | 驱动层 C 库，不依赖 QEMU；放进源码树的 `accel/gunyah/` |
 | `src/qemu/` | QEMU 侧的新文件：加速器、vCPU 循环、MMIO、中断到 doorbell 的路由 |
-| `patches/` | 对现有文件的改动：`cpus.c`、`virt.c`、`cpu.c`、`main.cpp`、`virtio-gpu-pci.c` 和构建配置 |
+| `patches/` | 对现有文件的改动：`cpus.c`、`virt.c`、`cpu.c`、`main.cpp`、`main-emugl.cpp`、`virtio-gpu-pci.c` 和构建配置 |
 
 ```sh
 scripts/apply.sh <external/qemu 目录>      # 提交不符时拒绝执行
