@@ -54,9 +54,9 @@ def adb(*args, limit=10):
         return ''
 
 
-APPS = ['com.android.settings/.Settings', 'com.android.chrome/com.google.android.apps.chrome.Main', 'com.google.android.deskclock/com.android.deskclock.DeskClock',
-        'com.google.android.calendar/com.android.calendar.AllInOneActivity', 'com.google.android.contacts/com.android.contacts.activities.PeopleActivity',
-        'dev.erhai.check/.Main']
+APPS = ['com.android.settings', 'com.android.chrome', 'com.google.android.deskclock', 'com.google.android.calendar', 'com.google.android.contacts',
+        'com.google.android.apps.photos', 'dev.erhai.check']
+STILL = ['com.android.chrome']   # only looked at: its first page has buttons that accept terms
 
 
 def host():
@@ -66,9 +66,9 @@ def host():
     return f'pressure {get("kern.memorystatus_vm_pressure_level")}, swapouts {swapouts}, CPU limit {thermal[1] + " %" if thermal else "none reported"}'
 
 
-def trouble():
-    """From the guest's log: processes that lmkd killed, crashes and ANRs, each since the boot."""
-    events = adb('logcat', '-d', '-b', 'events,main,system,crash', limit=40)
+def trouble(log):
+    """From the guest's log, which is read all the time: processes that lmkd killed, crashes and ANRs, each since the boot."""
+    events = log.read_text(errors='replace')
     return (f'lmkd kills {len(re.findall(r"lowmemorykiller: Kill ", events))}, crashes {len(re.findall(r" am_crash ?: ", events))}, '
             f'native crashes {len(re.findall(r"Fatal signal", events))}, ANRs {len(re.findall(r" am_anr ?: ", events))}')
 
@@ -99,22 +99,28 @@ def check(say):
     return bool(results) and results[-1] == '-1'
 
 
-def use(minutes, say, alive):
-    until, n, small = time.time() + 60 * minutes, 0, []
+def use(minutes, say, alive, log):
+    until, n, small, starts = time.time() + 60 * minutes, 0, [], []
+    found = {app: adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', app).splitlines()[-1:] for app in APPS}
+    apps = [(app, name[0]) for app, name in found.items() if name and '/' in name[0]]
+    say('apps: ' + ', '.join(app for app, _ in apps))
     while time.time() < until and alive():
-        app = APPS[n % len(APPS)]
-        adb('shell', 'am', 'start', '-W', '-n', app, limit=30)
-        scroll(6)
+        app, name = apps[n % len(apps)]
+        started = re.search(r'TotalTime: (\d+)', adb('shell', 'am', 'start', '-W', '-n', name, limit=30))
+        starts.append(int(started[1]) if started else 0)
+        if app not in STILL:
+            scroll(6)
         shot = subprocess.run([SDK / 'platform-tools/adb', '-s', f'emulator-{PORT}', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30, env=ENV).stdout
-        (AVDS / f'use-{n % len(APPS)}.png').write_bytes(shot)
+        (AVDS / f'use-{app}.png').write_bytes(shot)
         if len(shot) < 20000:   # one colour: a black screen
             small.append(f'{app} {len(shot)}')
         adb('shell', 'input', 'keyevent', 'HOME')
         n += 1
         if n % 30 == 0:
-            say(f'use: {n} apps opened; {trouble()}; {host()}')
+            say(f'use: {n} apps opened; {trouble(log)}; {host()}')
         time.sleep(1)
-    say(f'use: {n} apps opened, screenshots without a picture: {small or "none"}; {trouble()}; {host()}')
+    starts.sort()
+    say(f'use: {n} apps opened, am start -W takes {starts[n // 2]} ms (median), {starts[-1]} at most; screenshots without a picture: {small or "none"}; {trouble(log)}; {host()}')
 
 
 def main():
@@ -147,7 +153,7 @@ def main():
     since = lambda: time.time() - from_
     print(f'{o.accel}, {o.memory} MiB, {o.cores} cores', flush=True)
     emulator = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', start_new_session=True)
-    reached, bad, good = set(), {}, True
+    reached, bad, good, logcat = set(), {}, True, None
     say = lambda text: print(f'  {since():6.1f} s  {text}'.replace(str(pathlib.Path.home()), '~'), flush=True)
     critical = lambda: 'pressure 4' in host()
 
@@ -185,11 +191,14 @@ def main():
         elif 'boot completed' not in reached and adb('shell', 'getprop', 'sys.boot_completed') == '1':
             step('boot completed')
             if o.check or o.use:
+                log = AVDS / f'{o.name}.logcat'
+                logcat = subprocess.Popen([SDK / 'platform-tools/adb', '-s', f'emulator-{PORT}', 'logcat', '-b', 'events,main,system,crash'],
+                                          stdin=subprocess.DEVNULL, stdout=open(log, 'w'), stderr=subprocess.DEVNULL, env=ENV)   # ends with the emulator
                 good = check(say)
                 cpu = subprocess.run(['ps', '-o', '%cpu=', '-p', str(emulator.pid)], capture_output=True, text=True).stdout.strip()
                 if o.use:
-                    use(o.use, say, lambda: emulator.poll() is None and not critical())
-                say(f'{trouble()}; {host()}; the emulator has {cpu} % of a core')
+                    use(o.use, say, lambda: emulator.poll() is None and not critical(), log)
+                say(f'{trouble(log)}; {host()}; the emulator has {cpu} % of a core')
                 why = 'checked'
                 break
         time.sleep(1)
@@ -209,6 +218,8 @@ def main():
             emulator.kill()
             why += '; it did not end by SIGTERM'
     reader.join(5)
+    if logcat:
+        logcat.kill()
     left = subprocess.run(['pgrep', '-fl', f'netsimd|{AVD} '], capture_output=True, text=True).stdout.splitlines()
     left = [line for line in left if 'avd.py' not in line and 'pgrep' not in line]
     say(f'processes left: {[pathlib.Path(line.split()[1]).name for line in left] or "none"}; {host()}')
