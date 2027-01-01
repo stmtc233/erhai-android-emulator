@@ -2,7 +2,7 @@
 
 在 [onepluspad-2pro-macos](https://github.com/yzddmr6/onepluspad-2pro-macos)（`>= 1.2.0`，SM8750 / 骁龙 8 至尊版）上，通过高通 **Gunyah** 虚拟化层（`Sm8750Gunyah` IOKit 驱动）为 **Android Studio 官方模拟器（Android Emulator / `qemu-system-aarch64`）** 提供原生 ARM64 硬件加速。
 
-> **状态**：可行性已验证，QEMU 后端第一版已编译通过，尚未在平板上运行（见 [src/README.md](src/README.md)，未发布可用二进制）。当前若需立刻调试 Android App，可先用 `onepluspad-2pro-macos v1.2.0` 自带的 `krunkit` + Docker + Redroid（ARM64）。本仓库专注解决 **Android Studio 原生 AVD**。
+> **状态**：可行性已验证，QEMU 后端已能在平板上通过 Gunyah 启动 Linux，安卓系统尚未验证（见 [src/README.md](src/README.md)，未发布可用二进制）。当前若需立刻调试 Android App，可先用 `onepluspad-2pro-macos v1.2.0` 自带的 `krunkit` + Docker + Redroid（ARM64）。本仓库专注解决 **Android Studio 原生 AVD**。
 
 ## 为什么不做 `Hypervisor.framework` 兼容垫片？
 

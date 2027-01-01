@@ -62,11 +62,20 @@
 
 ## M2A：QEMU accelerator 集成
 
-> 第一版代码已写完（`src/`、`patches/`），已在 macOS 上编译通过；不启用 Gunyah 时，HVF 路径在 Mac mini 上仍能启动 API 37 AVD。Gunyah 路径尚未运行过，所以下列各项都还没有打勾。IRQ 路由与 vCPU 循环合在 `target/arm/gunyah.c` 一个文件里，没有单独的 `hw/intc/gunyah-irq.c`。
+> 代码在 `src/` 和 `patches/`，已在 macOS 上编译通过。不启用 Gunyah 时，HVF 路径在 Mac mini 上仍能启动 API 37 AVD。平板上用 `cb1b376` 的正式包实测（[`m2b-qemu.log`](evidence/m2b-qemu.log)）：
+>
+> - 1、4、8 vCPU 启动到用户态并正常关机，4 和 8 vCPU 各 5 次；单核从启动到关机 5.2 秒。
+> - 4 vCPU 下磁盘和网络同时收发 40 秒，磁盘约 12.3 GiB、网络约 1.6 GiB，0 错误。
+> - 两块磁盘和一块网卡共用一条 INTx，0 错误。
+> - 8 vCPU 满载下暂停恢复 1000 次，0 错误，响应中位数 8.2 ms，最慢 48.9 ms。
+> - 出错时进程卡住不退出的问题已在 `f841d33` 修改，待用正式包复测。
+> - 尚未完成：5 分钟持续收发。
+>
+> IRQ 路由与 vCPU 循环合在 `target/arm/gunyah.c` 一个文件里，没有单独的 `hw/intc/gunyah-irq.c`。
 
-- [ ] Board 创建主 RAM 时直接接入 Gunyah backing（`memory_region_init_ram_ptr`），建立 `Start` 前数据完整性断言。
-- [ ] 实现 vCPU 线程、BQL 释放/获取与严格 MMIO 分发及错误策略。
-- [ ] 实现极简 IRQ router（`target/arm/gunyah.c` 或必要时的最小 QOM 代理），强制校验 doorbell `<= 32`。
+- [x] Board 创建主 RAM 时直接接入 Gunyah backing（`memory_region_init_ram_ptr`），建立 `Start` 前数据完整性断言。
+- [x] 实现 vCPU 线程、BQL 释放/获取与严格 MMIO 分发及错误策略。
+- [x] 实现极简 IRQ router（`target/arm/gunyah.c` 或必要时的最小 QOM 代理），强制校验 doorbell `<= 32`。
 - [ ] 显式拒绝快照、file-backed RAM、RAM resize/balloon/discard、设备热插拔（第一版已写快照、file-backed RAM 和动态映射；balloon/discard 与热插拔尚未处理）。
 - [ ] 用 QEMU 跑通与 M1C 相同的测试 Linux，并进行 `virtio-blk` 高队列深度读写与 `virtio-net` 持续收发压测。
 
