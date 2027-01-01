@@ -34,7 +34,13 @@ def host():
     vm = dict(re.findall(r'"?([^:"\n]+)"?:\s+(\d+)\.', run('vm_stat')))
     mib = lambda key: int(vm.get(key, 0)) * 16384 >> 20
     return {'free': mib('Pages free'), 'wired': mib('Pages wired down'), 'compressor': mib('Pages occupied by compressor'), 'file': mib('File-backed pages'),
-            'anonymous': mib('Anonymous pages')}
+            'anonymous': mib('Anonymous pages'), 'free_count': int(run('sysctl', '-n', 'vm.page_free_count') or 0) >> 6}
+
+
+def largest():
+    """The five programs with the largest footprint, MiB."""
+    lines = run('top', '-l', '1', '-o', 'mem', '-n', '5', '-stats', 'mem,command').splitlines()
+    return ', '.join(' '.join(reversed(line.split(None, 1))).strip() for line in lines[-5:])
 
 
 def owners():
@@ -60,22 +66,30 @@ def main():
     p.add_argument('--every', type=float, default=30)
     p.add_argument('--use', type=float, default=10)
     p.add_argument('--pace', type=float, default=15)
+    p.add_argument('--first', type=int, default=1, help='the first round, to go on after a stop')
+    p.add_argument('--row', type=int, default=0, help='refusals in a row before it')
+    p.add_argument('--at', help='HH:MM of the first round')
     p.add_argument('--before', type=int, default=0, help='machines since the start of the tablet')
     o = p.parse_args()
     subprocess.Popen(['caffeinate', '-i', '-w', str(os.getpid())])
-    first, machines, row, had = owners(), o.before, 0, panics()
+    first, machines, row, had = owners(), o.before, o.row, panics()
+    if o.first > 1:   # what the first round found, as far as the log has it
+        for line in re.findall(r'wired by owner.*: (.*)', LOG.read_text()):
+            first.update({k.strip(): float(v) for k, v in re.findall(r'([^,]+?) (\d+) to \d+', line)})
     say(f'=== {time.strftime("%Y-%m-%d %H:%M:%S")} every {o.every:g} min, use {o.use:g} min, an app every {o.pace:g} s; {machines} machines since the start of the tablet; MiB')
-    for n in range(1, o.rounds + 1):
+    if o.at:
+        time.sleep(max(0, time.mktime(time.strptime(time.strftime('%Y-%m-%d ') + o.at, '%Y-%m-%d %H:%M')) - time.time()))
+    for n in range(o.first, o.rounds + 1):
         began = time.time()
         if pressure() != '1':
             say(f'STOP: memory pressure {pressure()}')
             break
-        before, up = host(), uptime()
+        before, up, top = host(), uptime(), largest()
         out = run('./run.sh', 'm2b-avd.log', './avd.py', f'daily{n}', '--plain', '--cold', '--check', '--use', f'{o.use:g}', '--pace', f'{o.pace:g}', '--secs', '200',
                   '--emulator', o.emulator, limit=60 * o.use + 400)
         runs = re.search(r'2048 MiB in (\d+) runs', out)
-        again = sum(int(k or 1) for k in re.findall(r'(?:(\d+) x )?qemu[^\n]*trying again', out))
-        refused = re.findall(r'memory: 3 after (\d+) of 2048', out)
+        again = sum(int(k or 1) for k in re.findall(r'^ +(\d+) x qemu[^\n]*trying again', out, re.M)) or out.count('trying again')
+        refused = re.findall(r'memory: 3 after (\d+) of 2048', out.split('STOP:')[0])
         machines += bool(runs)
         apps = re.search(r'use: (\d+) apps opened, .*?(crashes \d+, native crashes \d+, ANRs \d+)', out)
         off = re.search(r'power off: (rc \S+ after \S+ s)', out)
@@ -85,13 +99,15 @@ def main():
         say(f'{time.strftime("%H:%M:%S", time.localtime(began))} round {n}: uptime {up // 60} min, machine {machines}: '
             + (f'2048 MiB in {runs[1]} runs' if runs else f'NO MEMORY, got {", ".join(refused) or "?"}') + f', asked again {again} times; '
             + (f'{apps[1]} apps, {apps[2]}; ' if apps else '') + (f'power off {off[1]}; ' if off else '') + f'end: {end[1] if end else "?"}')
-        say(f'  before {before}\n  after  {after}, pressure {pressure()}')
+        say(f'  before {before}\n  after  {after}, pressure {pressure()}\n  largest before: {top}\n  largest after: {largest()}')
         now = owners()
         change = sorted(now, key=lambda k: -abs(now[k] - first.get(k, 0)))[:8]
         say('  wired by owner, since the first round: ' + ', '.join(f'{k} {first.get(k, 0):.0f} to {now[k]:.0f}' for k in change))
         if panics() > had or (runs and not (end and end[1].startswith('checked'))):
             say('STOP: a panic' if panics() > had else 'STOP: the run failed otherwise')
             break
+        if row and pressure() == '1':
+            run('./memory.py', str(LOG), 'control', '1', '2300', limit=240)
         if row == 3:
             say('STOP: three refusals in a row')
             break

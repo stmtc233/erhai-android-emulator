@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 //! Whether the driver gets memory for a machine: one Create, closed at once, never a Start.
-//!   memory MIB [PREPARE]   PREPARE: first touch and release so many MiB (at most 2048) of anonymous memory
+//!   memory MIB [PREPARE]   PREPARE: first touch and release so many MiB (at most 2400) of anonymous memory
 //! Exit status 0: allocated, 1: refused, 4: memory pressure asks to stop. Nothing else is tried in one process.
 
 use std::time::{Duration, Instant};
@@ -36,7 +36,7 @@ fn main() {
     gunyah_tests::begin(120);
     let args: Vec<usize> = std::env::args().skip(1).map(|a| a.parse().expect("MiB")).collect();
     let (mib, prepare) = (args[0], args.get(1).copied().unwrap_or(0));
-    assert!(mib <= 4096 && prepare <= 2048);
+    assert!(mib <= 4096 && prepare <= 2400);
     if prepare != 0 {
         if pressure() != 1 {
             println!("pressure {} before the preparation", pressure());
