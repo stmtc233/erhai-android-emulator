@@ -129,6 +129,7 @@ qemu_irq *gunyah_allocate_irqs(int n)
 
 void gunyah_allocate_ram(MemoryRegion *mr, const char *name, uint64_t size)
 {
+    Error *blocker = NULL, *local_err = NULL;
     uint8_t *reserved;
     void *ram;
     int err;
@@ -147,6 +148,12 @@ void gunyah_allocate_ram(MemoryRegion *mr, const char *name, uint64_t size)
         exit(1);
     }
     ram = (void *)QEMU_ALIGN_UP((uintptr_t)reserved, GUNYAH_RAM_UNIT);
+    /* Not in gunyah_init_machine: vl.c creates the migration state only after the accelerator. */
+    error_setg(&blocker, "Gunyah doesn't show the vCPUs' registers, so there are no snapshots");
+    if (migrate_add_blocker(blocker, &local_err) < 0) {
+        error_report_err(local_err);
+        exit(1);
+    }
     /* The driver allocates the pages and maps them over the reservation. */
     err = gunyah_vm_create_ram(vm, ram, size);
     if (err) {
@@ -324,7 +331,6 @@ static void gunyah_user_backed_unmap(uint64_t gpa, uint64_t size)
 static int gunyah_init_machine(MachineState *ms)
 {
     static Notifier exit_notifier = { .notify = gunyah_exit };
-    Error *blocker = NULL, *local_err = NULL;
     int err;
 
     if (smp_cpus > GUNYAH_MAX_VCPUS) {
@@ -334,11 +340,6 @@ static int gunyah_init_machine(MachineState *ms)
     err = gunyah_vm_open(&vm);
     if (err) {
         return err;
-    }
-    error_setg(&blocker, "Gunyah doesn't show the vCPUs' registers, so there are no snapshots");
-    if (migrate_add_blocker(blocker, &local_err) < 0) {
-        error_report_err(local_err);
-        return -EINVAL;
     }
     qemu_set_user_backed_mapping_funcs(gunyah_user_backed_map, gunyah_user_backed_unmap);
     qemu_register_reset(gunyah_reset, NULL);
