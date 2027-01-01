@@ -90,7 +90,10 @@ int gunyah_vcpu_run(GunyahVm *vm, uint32_t idx, const uint32_t *exit_request, ui
 /* Set the thread's exit_request first. The thread leaves the guest, or does not enter it; its state is kept. */
 int gunyah_vcpu_kick(pthread_t thread);
 
-/* One edge of an interrupt in cfg->bells. -ENOENT: it is not one of them. */
+/*
+ * One edge of an interrupt in cfg->bells. -ENOENT: it is not one of them. -EAGAIN: the machine was not started yet, and the edge is
+ * dropped: the caller rings again after the start if the line is still high.
+ */
 int gunyah_vm_ring(GunyahVm *vm, uint32_t intid);
 
 /*

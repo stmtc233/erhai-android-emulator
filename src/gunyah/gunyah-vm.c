@@ -29,6 +29,7 @@ struct GunyahVm {
     io_connect_t connection;
     uint32_t error;
     uint64_t ram_size;
+    uint32_t started;
     uint32_t ended;     /* GUNYAH_EXIT_OFF or _RESET, once a vCPU saw it */
 };
 
@@ -447,15 +448,56 @@ int gunyah_vm_start(GunyahVm *vm, const GunyahVmConfig *cfg)
         gunyah_vm_stop(vm);
         return refuse(vm, EIO);
     }
+    if (!rc) {
+        __atomic_store_n(&vm->started, 1, __ATOMIC_RELEASE);
+    }
     return rc;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ vCPUs */
 
-/* gunyah-enter.S */
+/*
+ * IOConnectTrap2(connection, TRAP_RUN, vcpu, event), unless *exit_request is set: then NOT_ENTERED.
+ *
+ * A signal between the check and the trap would be lost: the thread would go on to sleep in the driver. So the handler moves a thread
+ * that it finds in [gunyah_enter, gunyah_enter_trap] to gunyah_enter_out. Once the trap has begun, the signal ends it.
+ */
 extern uint32_t gunyah_enter(const uint32_t *exit_request, uint32_t connection, uintptr_t vcpu, void *event);
 extern const char gunyah_enter_trap[], gunyah_enter_out[];
 #define NOT_ENTERED UINT32_MAX
+
+#ifdef GUNYAH_TEST_WIDEN    /* tests only: turns of a loop that make the window wide enough to hit */
+uint64_t gunyah_test_widen;
+#define WIDEN \
+    "adrp   x8, _gunyah_test_widen@PAGE\n" \
+    "ldr    x8, [x8, _gunyah_test_widen@PAGEOFF]\n" \
+    "cbz    x8, 2f\n" \
+    "1: subs x8, x8, #1\n" \
+    "b.ne   1b\n" \
+    "2:\n"
+#else
+#define WIDEN
+#endif
+
+__asm__(
+    ".text\n"
+    ".globl _gunyah_enter, _gunyah_enter_trap, _gunyah_enter_out\n"
+    ".private_extern _gunyah_enter, _gunyah_enter_trap, _gunyah_enter_out\n"
+    ".p2align 2\n"
+    "_gunyah_enter:\n"
+    "ldr    w8, [x0]\n"
+    "cbnz   w8, _gunyah_enter_out\n"
+    WIDEN
+    "mov    w0, w1\n"
+    "mov    w1, #0\n"          /* TRAP_RUN */
+    "mov    x16, #-100\n"      /* iokit_user_client_trap */
+    "_gunyah_enter_trap:\n"
+    "svc    #0x80\n"
+    "ret\n"
+    "_gunyah_enter_out:\n"
+    "mov    w0, #-1\n"
+    "ret\n"
+);
 
 static int handler_error;
 
@@ -554,6 +596,9 @@ int gunyah_vcpu_run(GunyahVm *vm, uint32_t idx, const uint32_t *exit_request, ui
 
 int gunyah_vm_ring(GunyahVm *vm, uint32_t intid)
 {
+    if (!__atomic_load_n(&vm->started, __ATOMIC_ACQUIRE)) {
+        return refuse(vm, EAGAIN);
+    }
     return result(&vm->error, IOConnectTrap2(vm->connection, TRAP_RING, intid, 0));
 }
 

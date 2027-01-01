@@ -1,9 +1,9 @@
 # Gunyah 驱动层（C）
 
-`gunyah-vm.h` 是接口，实现在 `gunyah-vm.c` 与 `gunyah-enter.S`。C99，只依赖 IOKit、pthread 和 libc，程序需要 entitlement `com.apple.security.hypervisor`。
+`gunyah-vm.h` 是接口，实现在 `gunyah-vm.c`。C99，只依赖 IOKit、pthread 和 libc，程序需要 entitlement `com.apple.security.hypervisor`。
 
 ```sh
-cc -std=c99 -Wall -Wextra -c gunyah-vm.c gunyah-enter.S     # 链接时加 -framework IOKit
+cc -std=c99 -Wall -Wextra -c gunyah-vm.c     # 链接时加 -framework IOKit
 ```
 
 与驱动通信的部分和 RM 设备树移植自 `onepluspad-2pro-macos` 1.2.0 的 `userland/virt/gunyah`（BSD-2-Clause-Patent，与 GPL-2.0 兼容，原文见 `LICENSE.BSD-2-Clause-Patent`）。
