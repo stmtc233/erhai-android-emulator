@@ -63,3 +63,224 @@ gunyah, 2048 MiB, 4 cores
 rc=0 | before: free 3149 MiB, wired 2277 MiB | after: free 3335 MiB, wired 2300 MiB
 kernel: 2 machines; other driver messages: none
 
+NOTE: from here on the real package, 55e5402
+=== 2027-01-01 20:42:22  program=avd.py
+gunyah, 2048 MiB, 4 cores
+     8.7 s  kernel
+     8.8 s  ! [    0.007007][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     8.9 s  first stage
+     8.9 s  virtio disks
+     9.0 s  partitions
+     9.0 s  second stage
+     9.6 s  ! [    0.928176][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 303) exited with status 254 oneshot service took 0.012000 seconds in background
+     9.9 s  ! [    1.144742][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 345) exited with status 1 waiting took 0.007000 seconds
+    10.3 s  zygote
+    10.3 s  ! [    1.634620][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 436) exited with status 1 oneshot service took 0.007000 seconds in background
+    10.6 s  SurfaceFlinger
+    10.6 s  ! [    1.852766][    T1] init: Service 'misctrl' (pid 489) exited with status 1 oneshot service took 0.012000 seconds in background
+    10.6 s  adbd
+    11.7 s  adb online
+    21.7 s  boot completed
+    21.9 s  the test app is there from before
+    28.2 s  instrumentation: file=true; sha256_mib_s=1 thread 640, 4 threads 1965; starts=13; window=true; -1
+    34.5 s  scrolling: 70 frames, janky 48 (68.57%), p50 46ms, p90 81ms
+    34.6 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    34.6 s  lmkd kills 11, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    35.6 s  ! [   26.843779][    T1] init: Service 'mdnsd' (pid 1430) exited with status 4 oneshot service took 14.506000 seconds in background
+    43.6 s  power off: rc 0 after 9.0 s
+    43.7 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    43.7 s  end: checked
+rc=0 | before: free 3535 MiB, wired 2088 MiB | after: free 3544 MiB, wired 2108 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 20:43:08  program=avd.py
+gunyah, 2048 MiB, 4 cores
+     5.9 s  kernel
+     6.0 s  ! [    0.010074][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     6.1 s  first stage
+     6.1 s  virtio disks
+     6.1 s  partitions
+     6.2 s  second stage
+     6.8 s  ! [    0.924789][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 306) exited with status 254 oneshot service took 0.003000 seconds in background
+     7.0 s  ! [    1.107268][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 345) exited with status 1 waiting took 0.008000 seconds
+     7.4 s  zygote
+     7.4 s  ! [    1.568971][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 436) exited with status 1 oneshot service took 0.010000 seconds in background
+     7.6 s  SurfaceFlinger
+     7.7 s  ! [    1.786926][    T1] init: Service 'misctrl' (pid 492) exited with status 1 oneshot service took 0.009000 seconds in background
+     7.7 s  adbd
+     8.5 s  adb online
+    18.5 s  boot completed
+    18.6 s  the test app is there from before
+    24.8 s  instrumentation: file=true; sha256_mib_s=1 thread 565, 4 threads 1741; starts=15; window=true; -1
+    30.3 s  scrolling: 63 frames, janky 48 (76.19%), p50 61ms, p90 97ms
+    30.4 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    30.5 s  lmkd kills 9, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    31.9 s  ! [   26.031909][    T1] init: Service 'mdnsd' (pid 1451) exited with status 4 oneshot service took 13.897000 seconds in background
+    37.9 s  power off: rc 0 after 7.3 s
+    37.9 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    37.9 s  end: checked
+rc=0 | before: free 3560 MiB, wired 2083 MiB | after: free 3311 MiB, wired 2246 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 20:43:48  program=avd.py
+gunyah, 2048 MiB, 4 cores
+     6.0 s  kernel
+     6.0 s  ! [    0.005821][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     6.2 s  first stage
+     6.2 s  virtio disks
+     6.2 s  partitions
+     6.3 s  second stage
+     6.9 s  ! [    0.971999][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 302) exited with status 254 oneshot service took 0.024000 seconds in background
+     7.1 s  ! [    1.160477][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 341) exited with status 1 waiting took 0.007000 seconds
+     7.6 s  zygote
+     7.6 s  ! [    1.682830][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 434) exited with status 1 oneshot service took 0.007000 seconds in background
+     7.9 s  SurfaceFlinger
+     7.9 s  ! [    1.932088][    T1] init: Service 'misctrl' (pid 489) exited with status 1 oneshot service took 0.011000 seconds in background
+     7.9 s  adbd
+     8.5 s  adb online
+    19.7 s  boot completed
+    19.9 s  the test app is there from before
+    28.4 s  instrumentation: file=true; sha256_mib_s=1 thread 592, 4 threads 1259; starts=17; window=true; -1
+    33.9 s  scrolling: 23 frames, janky 18 (78.26%), p50 77ms, p90 200ms
+    34.3 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    34.4 s  lmkd kills 13, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    35.2 s  ! [   29.252520][    T1] init: Service 'mdnsd' (pid 1426) exited with status 4 oneshot service took 15.890000 seconds in background
+    43.1 s  power off: rc 0 after 8.7 s
+    43.2 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    43.2 s  end: checked
+rc=0 | before: free 3274 MiB, wired 2331 MiB | after: free 3307 MiB, wired 2308 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 20:44:33  program=avd.py
+gunyah, 2048 MiB, 4 cores
+     6.5 s  kernel
+     6.5 s  ! [    0.004593][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     6.7 s  first stage
+     6.7 s  virtio disks
+     6.7 s  partitions
+     6.8 s  second stage
+     7.5 s  ! [    1.030212][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 304) exited with status 254 oneshot service took 0.030000 seconds in background
+     7.7 s  ! [    1.214525][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 342) exited with status 1 waiting took 0.007000 seconds
+     8.1 s  zygote
+     8.2 s  ! [    1.726813][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 434) exited with status 1 oneshot service took 0.009000 seconds in background
+     8.4 s  SurfaceFlinger
+     8.4 s  ! [    1.960688][    T1] init: Service 'misctrl' (pid 489) exited with status 1 oneshot service took 0.012000 seconds in background
+     8.5 s  adbd
+     9.6 s  adb online
+    20.6 s  boot completed
+    20.8 s  the test app is there from before
+    30.2 s  instrumentation: file=true; sha256_mib_s=1 thread 1069, 4 threads 1578; starts=19; window=true; -1
+    37.2 s  scrolling: 65 frames, janky 53 (81.54%), p50 53ms, p90 89ms
+    37.4 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    37.5 s  lmkd kills 14, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    38.9 s  ! [   32.444123][    T1] init: Service 'mdnsd' (pid 1426) exited with status 4 oneshot service took 19.139000 seconds in background
+    45.7 s  power off: rc 0 after 8.2 s
+    45.8 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    45.8 s  end: checked
+rc=0 | before: free 3330 MiB, wired 2252 MiB | after: free 3293 MiB, wired 2332 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 20:45:21  program=avd.py
+gunyah, 2048 MiB, 4 cores
+     7.4 s  kernel
+     7.5 s  ! [    0.006177][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     7.6 s  first stage
+     7.6 s  virtio disks
+     7.6 s  partitions
+     7.7 s  second stage
+     8.4 s  ! [    1.019396][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 305) exited with status 254 oneshot service took 0.035000 seconds in background
+     8.6 s  ! [    1.205102][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 344) exited with status 1 waiting took 0.009000 seconds
+     9.1 s  zygote
+     9.1 s  ! [    1.742098][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 436) exited with status 1 oneshot service took 0.012000 seconds in background
+     9.4 s  SurfaceFlinger
+     9.4 s  ! [    1.992417][    T1] init: Service 'misctrl' (pid 491) exited with status 1 oneshot service took 0.015000 seconds in background
+     9.4 s  adbd
+    10.6 s  adb online
+    20.5 s  boot completed
+    20.8 s  the test app is there from before
+    28.7 s  instrumentation: file=true; sha256_mib_s=1 thread 1088, 4 threads 902; starts=21; window=true; -1
+    36.1 s  scrolling: 78 frames, janky 57 (73.08%), p50 61ms, p90 77ms
+    36.3 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    36.3 s  lmkd kills 9, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    37.6 s  ! [   30.198334][    T1] init: Service 'mdnsd' (pid 1389) exited with status 4 oneshot service took 17.499001 seconds in background
+    44.3 s  power off: rc 0 after 7.9 s
+    44.4 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    44.4 s  end: checked
+rc=0 | before: free 3265 MiB, wired 2340 MiB | after: free 3216 MiB, wired 2262 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 20:46:12  program=avd.py
+gunyah, 2048 MiB, 4 cores
+     5.7 s  kernel
+     5.8 s  ! [    0.005030][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     5.9 s  first stage
+     5.9 s  virtio disks
+     6.0 s  partitions
+     6.0 s  second stage
+     6.7 s  ! [    1.010447][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 303) exited with status 254 oneshot service took 0.006000 seconds in background
+     6.9 s  ! [    1.210494][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 341) exited with status 1 waiting took 0.009000 seconds
+     7.4 s  zygote
+     7.4 s  ! [    1.735167][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 432) exited with status 1 oneshot service took 0.007000 seconds in background
+     7.7 s  SurfaceFlinger
+     7.7 s  ! [    1.992697][    T1] init: Service 'misctrl' (pid 488) exited with status 1 oneshot service took 0.009000 seconds in background
+     7.8 s  adbd
+     8.6 s  adb online
+    19.7 s  boot completed
+    20.1 s  the test app is there from before
+    25.8 s  instrumentation: file=true; sha256_mib_s=1 thread 852, 4 threads 1079; starts=23; window=true; -1
+    31.7 s  scrolling: 69 frames, janky 51 (73.91%), p50 61ms, p90 109ms
+    31.8 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+   221.9 s  after 180 s alone: the emulator has 10 % of a core, load 0.99 2.45 1.21 2/2177 4275
+   226.2 s  scrolling when settled: 142 frames, janky 62 (43.66%), p50 27ms, p90 57ms
+   230.0 s  scrolling when settled: 165 frames, janky 58 (35.15%), p50 29ms, p90 53ms
+   234.2 s  scrolling when settled: 174 frames, janky 68 (39.08%), p50 38ms, p90 61ms
+   237.6 s  SHA-256 when settled, MiB/s: 1 thread 2406, 4 threads 8047; pressure 1, swapouts 0, CPU limit 100 %
+   238.2 s  apps: com.android.settings, com.android.chrome, com.google.android.deskclock, com.google.android.calendar, com.google.android.contacts, com.google.android.apps.photos, dev.erhai.check
+   362.8 s  use: 30 apps opened; lmkd kills 38, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   472.9 s  use: 60 apps opened; lmkd kills 39, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   579.6 s  use: 90 apps opened; lmkd kills 39, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   688.3 s  use: 120 apps opened; lmkd kills 39, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   797.6 s  use: 150 apps opened; lmkd kills 39, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+   905.5 s  use: 180 apps opened; lmkd kills 39, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1014.7 s  use: 210 apps opened; lmkd kills 39, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1123.2 s  use: 240 apps opened; lmkd kills 39, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1236.7 s  use: 270 apps opened; lmkd kills 45, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1342.6 s  use: 300 apps opened; lmkd kills 45, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1504.0 s  use: 330 apps opened; lmkd kills 45, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1505.2 s  use: 330 apps opened, am start -W takes 659 ms (median), 6198 at most; screenshots without a picture: ['com.android.settings 0']; lmkd kills 45, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1505.4 s  lmkd kills 45, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+  1505.5 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+  1505.5 s  end: checked
+rc=0 | before: free 3199 MiB, wired 2272 MiB | after: free 6912 MiB, wired 1891 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 21:11:23  program=avd.py
+gunyah, 2048 MiB, 4 cores
+     5.6 s  kernel
+     5.6 s  ! [    0.005116][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     5.8 s  first stage
+     5.8 s  virtio disks
+     5.8 s  partitions
+     5.9 s  second stage
+     6.6 s  ! [    1.067903][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 307) exited with status 254 oneshot service took 0.027000 seconds in background
+     7.1 s  ! [    1.539376][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 347) exited with status 1 waiting took 0.010000 seconds
+     7.7 s  zygote
+     7.7 s  ! [    2.147502][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 436) exited with status 1 oneshot service took 0.010000 seconds in background
+     7.9 s  SurfaceFlinger
+     8.0 s  ! [    2.405483][    T1] init: Service 'misctrl' (pid 493) exited with status 1 oneshot service took 0.011000 seconds in background
+     8.0 s  adbd
+     9.5 s  adb online
+    19.6 s  boot completed
+    19.8 s  the test app is there from before
+    25.9 s  instrumentation: file=true; sha256_mib_s=1 thread 1050, 4 threads 2536; starts=28; window=true; -1
+    31.1 s  scrolling: 51 frames, janky 43 (84.31%), p50 65ms, p90 101ms
+    31.2 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    31.3 s  lmkd kills 8, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %
+    32.8 s  ! [   27.273556][    T1] init: Service 'mdnsd' (pid 1403) exited with status 4 oneshot service took 14.082000 seconds in background
+    39.5 s  power off: rc 0 after 8.2 s
+    39.6 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    39.6 s  end: checked
+rc=0 | before: free 6529 MiB, wired 1909 MiB | after: free 5258 MiB, wired 1886 MiB
+kernel: 0 machines; other driver messages: none
+
+NOTE: the run of 20:46:12 FAILED, whatever its last line says: the emulator disappeared after about 21 of 30 minutes of use. avd.py did not notice, and did not keep the rc

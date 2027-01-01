@@ -219,3 +219,20 @@ PASS errors
 rc=0 | before: free 796 MiB, wired 2243 MiB | after: free 1071 MiB, wired 2142 MiB
 kernel: 5 machines; other driver messages: none
 
+NOTE: from here on the real package, 55e5402
+=== 2027-01-01 20:41:25  program=qemu.py
+version (gunyah)
+    Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+PASS version
+pci (gunyah)
+    stress vdb: 294117 requests, 9797 MiB, slowest 9.1 ms, errors=0
+    stress vdc: 296021 requests, 9854 MiB, slowest 9.3 ms, errors=0
+    stress net: 42210 requests, 1316 MiB, slowest 8.6 ms, errors=0
+    stress ends after 40.1 s, errors=0
+    2 images: the guest and the host read the same
+     17: 17 0 0 0 GICv3 95 Edge virtio0
+     18: 375311 0 0 0 GICv3 35 Edge virtio1, virtio2, virtio3
+PASS pci
+rc=0 | before: free 3392 MiB, wired 2382 MiB | after: free 3608 MiB, wired 2076 MiB
+kernel: 2 machines; other driver messages: none
+

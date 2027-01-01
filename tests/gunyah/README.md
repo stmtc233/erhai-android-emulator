@@ -72,7 +72,16 @@ MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
 ./run.sh m2b-avd.log ./avd.py NAME --check --use 30 --secs 300
 ```
 
-完整日志在 `avd/NAME.log`，其中有本机路径和局域网地址，不进仓库。
+在任何 Apple 芯片的 Mac 上作对照（官方模拟器加 HVF，其他参数相同；需要 SDK 里的同一个系统镜像、build-tools 和 platform，`avd/` 建在仓库旁边）：
+
+```sh
+./app/build.sh
+./avd.py hvf30 --accel hvf --check --use 30 --secs 300             # 不停切换应用
+./avd.py hvf-slow --accel hvf --check --use 10 --pace 30 --secs 300    # 每分钟两个应用
+./avd.py hvf-idle --accel hvf --check --use 10 --pace -1 --secs 300    # 空闲
+```
+
+`avd/NAME.memory` 每 15 秒记一行模拟器和宿主的内存，每 5 分钟附一份 `vmmap -summary`。完整日志在 `avd/NAME.log`，其中有本机路径和局域网地址，不进仓库。
 
 ### 后端审阅（526156d）
 

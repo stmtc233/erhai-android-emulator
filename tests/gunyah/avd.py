@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""avd.py NAME [--memory MIB] [--cores N] [--secs N] [--accel gunyah|hvf] [--check] [--use MINUTES] [-- EMULATOR OPTIONS]: starts an AVD of its own without a window
+"""avd.py NAME [--memory MIB] [--cores N] [--secs N] [--accel gunyah|hvf] [--check] [--settle SECS] [--use MINUTES [--pace SECS]] [-- EMULATOR OPTIONS]: starts an AVD of its own without a window
 and notes when it reaches each step of the boot.
 
 Everything is in the project's avd/ folder, beside the repository: the AVD (made here, from the system image in the SDK, which is only read),
@@ -7,7 +7,11 @@ a HOME with an adb key of its own, and NAME.log, every line of the emulator with
 5137, so the user's server and emulators stay as they are. The guest is powered off after --secs (from the start, or from the boot's end
 with --use), and the emulator is ended at once when the memory pressure is critical.
   --check   after the boot: installs target/check.apk (app/build.sh) if it is not there, runs its instrumentation, scrolls, powers off
-  --use     after that: opens system apps in turn, scrolls them and looks at a screenshot of each, for so many minutes"""
+  --settle  after that: leaves the guest alone for so long, then measures the emulator's CPU time and scrolls again
+  --use     after that: opens system apps in turn, scrolls them and looks at a screenshot of each, for so many minutes
+  --pace    with --use: seconds from one app to the next; 0, the default: at once; -1: opens nothing, the guest is idle
+Every 15 s NAME.memory gets a line on the emulator's and the host's memory, and every 5 minutes vmmap's summary.
+With --accel hvf it runs on any Mac with Apple silicon, by default with the official emulator of the SDK. ANDROID_SDK_ROOT: the SDK."""
 import argparse, os, pathlib, re, shutil, signal, subprocess, sys, threading, time
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -66,6 +70,38 @@ def host():
     return f'pressure {get("kern.memorystatus_vm_pressure_level")}, swapouts {swapouts}, CPU limit {thermal[1] + " %" if thermal else "none reported"}'
 
 
+def run(*command):
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ''
+
+
+def memory(pid):
+    """MiB. The footprint holds the guest's RAM under HVF; under Gunyah the driver's pages may not count, so compare the growth, not the size."""
+    vm = dict(re.findall(r'"?([^:"\n]+)"?:\s+(\d+)\.', run('vm_stat')))
+    mib = lambda key: int(vm.get(key, 0)) * os.sysconf('SC_PAGE_SIZE') >> 20
+    top = (run('top', '-l', '1', '-pid', str(pid), '-stats', 'mem,cmprs,th,ports').strip().splitlines() or ['?'])[-1].split()
+    found = re.search(r'phys_footprint: +([\d.]+) (\w+)', run('footprint', '-p', str(pid)))
+    swap = re.search(r'used = (\S+)', run('sysctl', '-n', 'vm.swapusage'))
+    return (f'footprint {" ".join(found.groups()) if found else "?"}, rss {int(run("ps", "-o", "rss=", "-p", str(pid)).strip() or 0) >> 10}, '
+            f'mem/compressed/threads/ports {" ".join(top)}, fds {len(run("lsof", "-nP", "-p", str(pid)).splitlines())} | '
+            f'free {mib("Pages free")}, compressor {mib("Pages occupied by compressor")}, wired {mib("Pages wired down")}, swap {swap[1] if swap else "?"}, '
+            f'pressure {run("sysctl", "-n", "kern.memorystatus_vm_pressure_level").strip()}')
+
+
+def watch(process, path, since):
+    n = 0
+    with open(path, 'w', buffering=1) as out:
+        while process.poll() is None:
+            out.write(f'{since():7.1f} {memory(process.pid)}\n')
+            if n % 20 == 0:
+                out.write(run('vmmap', '-summary', str(process.pid)) + '\n')
+            n += 1
+            time.sleep(15)
+        out.write(f'{since():7.1f} the emulator ended, rc {process.returncode}\n')
+
+
 def trouble(log):
     """From the guest's log, which is read all the time: processes that lmkd killed, crashes and ANRs, each since the boot."""
     events = log.read_text(errors='replace')
@@ -88,7 +124,7 @@ def check(say):
     if 'dev.erhai.check' in adb('shell', 'pm', 'list', 'packages', 'dev.erhai.check'):
         say('the test app is there from before')
     else:
-        say('install: ' + (adb('install', str(ROOT / 'repo/tests/gunyah/target/check.apk'), limit=60) or 'no answer').splitlines()[-1])
+        say('install: ' + (adb('install', str(pathlib.Path(__file__).resolve().parent / 'target/check.apk'), limit=60) or 'no answer').splitlines()[-1])
     results = re.findall(r'INSTRUMENTATION_(?:RESULT|CODE): (.*)', adb('shell', 'am', 'instrument', '-w', 'dev.erhai.check/.Check', limit=90))
     say('instrumentation: ' + '; '.join(results))
     adb('shell', 'am', 'start', '-W', 'dev.erhai.check/.Main')
@@ -99,12 +135,38 @@ def check(say):
     return bool(results) and results[-1] == '-1'
 
 
-def use(minutes, say, alive, log):
+def cpu(pid, secs=10):
+    """Of one core, over so many seconds."""
+    def spent():
+        minutes, seconds = subprocess.run(['ps', '-o', 'time=', '-p', str(pid)], capture_output=True, text=True).stdout.strip().rsplit(':', 1)
+        return sum(int(part) * 60 ** i for i, part in enumerate(reversed(minutes.split(':')))) * 60 + float(seconds)
+    before, from_ = spent(), time.time()
+    time.sleep(secs)
+    return f'{(spent() - before) / (time.time() - from_) * 100:.0f} % of a core'
+
+
+def settle(secs, pid, say):
+    adb('shell', 'input', 'keyevent', 'HOME')
+    time.sleep(secs)
+    say(f'after {secs} s alone: the emulator has {cpu(pid)}, load {adb("shell", "cat", "/proc/loadavg")}')
+    adb('shell', 'am', 'start', '-W', 'dev.erhai.check/.Main')
+    for i in range(3):
+        adb('shell', 'dumpsys', 'gfxinfo', 'dev.erhai.check', 'reset')
+        scroll(16)
+        say('scrolling when settled: ' + frames('dev.erhai.check'))
+    results = re.findall(r'sha256_mib_s=(.*)', adb('shell', 'am', 'instrument', '-w', 'dev.erhai.check/.Check', limit=90))
+    say(f'SHA-256 when settled, MiB/s: {"".join(results)}; {host()}')
+
+
+def use(minutes, pace, say, alive, log, pid):
     until, n, small, starts = time.time() + 60 * minutes, 0, [], []
     found = {app: adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', app).splitlines()[-1:] for app in APPS}
     apps = [(app, name[0]) for app, name in found.items() if name and '/' in name[0]]
     say('apps: ' + ', '.join(app for app, _ in apps))
+    while pace < 0 and time.time() < until and alive():
+        time.sleep(5)
     while time.time() < until and alive():
+        next_ = time.time() + pace
         app, name = apps[n % len(apps)]
         started = re.search(r'TotalTime: (\d+)', adb('shell', 'am', 'start', '-W', '-n', name, limit=30))
         starts.append(int(started[1]) if started else 0)
@@ -116,11 +178,13 @@ def use(minutes, say, alive, log):
             small.append(f'{app} {len(shot)}')
         adb('shell', 'input', 'keyevent', 'HOME')
         n += 1
+        if n % 10 == 0:
+            say(f'memory, {n} apps: {memory(pid)}')
         if n % 30 == 0:
             say(f'use: {n} apps opened; {trouble(log)}; {host()}')
-        time.sleep(1)
-    starts.sort()
-    say(f'use: {n} apps opened, am start -W takes {starts[n // 2]} ms (median), {starts[-1]} at most; screenshots without a picture: {small or "none"}; {trouble(log)}; {host()}')
+        time.sleep(max(1, min(next_, until) - time.time()))
+    starts = sorted(starts) or [0]
+    say(f'use: {n} apps opened, am start -W takes {starts[len(starts) // 2]} ms (median), {starts[-1]} at most; screenshots without a picture: {small or "none"}; {trouble(log)}; {host()}')
 
 
 def main():
@@ -134,9 +198,12 @@ def main():
     p.add_argument('--secs', type=int, default=600)
     p.add_argument('--accel', default='gunyah', choices=['gunyah', 'hvf'])
     p.add_argument('--check', action='store_true')
+    p.add_argument('--settle', type=int, default=0)
     p.add_argument('--use', type=int, default=0)
-    p.add_argument('--emulator', type=pathlib.Path, default=ROOT / 'emulator-gunyah')
+    p.add_argument('--pace', type=int, default=0)
+    p.add_argument('--emulator', type=pathlib.Path)
     o = p.parse_args(argv)
+    o.emulator = o.emulator or (ROOT / 'emulator-gunyah' if o.accel == 'gunyah' else SDK / 'emulator')
     (AVDS / 'home').mkdir(parents=True, exist_ok=True)
     folder = AVDS / f'{AVD}.avd'
     if not folder.exists():
@@ -177,6 +244,7 @@ def main():
 
     reader = threading.Thread(target=read, daemon=True)
     reader.start()
+    threading.Thread(target=watch, args=(emulator, AVDS / f'{o.name}.memory', since), daemon=True).start()
     why = f'{o.secs} s are over'
     while since() < o.secs:
         if emulator.poll() is not None:
@@ -190,16 +258,19 @@ def main():
                 step('adb online')
         elif 'boot completed' not in reached and adb('shell', 'getprop', 'sys.boot_completed') == '1':
             step('boot completed')
-            if o.check or o.use:
+            if o.check or o.settle or o.use:
                 log = AVDS / f'{o.name}.logcat'
                 logcat = subprocess.Popen([SDK / 'platform-tools/adb', '-s', f'emulator-{PORT}', 'logcat', '-b', 'events,main,system,crash'],
                                           stdin=subprocess.DEVNULL, stdout=open(log, 'w'), stderr=subprocess.DEVNULL, env=ENV)   # ends with the emulator
                 good = check(say)
-                cpu = subprocess.run(['ps', '-o', '%cpu=', '-p', str(emulator.pid)], capture_output=True, text=True).stdout.strip()
+                if o.settle:
+                    settle(o.settle, emulator.pid, say)
                 if o.use:
-                    use(o.use, say, lambda: emulator.poll() is None and not critical(), log)
-                say(f'{trouble(log)}; {host()}; the emulator has {cpu} % of a core')
+                    use(o.use, o.pace, say, lambda: emulator.poll() is None and not critical(), log, emulator.pid)
+                say(f'{trouble(log)}; {host()}')
                 why = 'checked'
+                if emulator.poll() is not None or critical():
+                    good, why = False, f'FAIL: the emulator ended too early, rc {emulator.returncode}' if emulator.poll() is not None else 'STOP: memory pressure critical'
                 break
         time.sleep(1)
     if emulator.poll() is None and 'adb online' in reached and not critical():
