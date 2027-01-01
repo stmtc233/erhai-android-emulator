@@ -486,7 +486,7 @@ __asm__(
     ".p2align 2\n"
     "_gunyah_enter:\n"
     "ldr    w8, [x0]\n"
-    "cbnz   w8, _gunyah_enter_out\n"
+    "cbnz   w8, 3f\n"
     WIDEN
     "mov    w0, w1\n"
     "mov    w1, #0\n"          /* TRAP_RUN */
@@ -495,6 +495,7 @@ __asm__(
     "svc    #0x80\n"
     "ret\n"
     "_gunyah_enter_out:\n"
+    "3:\n"
     "mov    w0, #-1\n"
     "ret\n"
 );
