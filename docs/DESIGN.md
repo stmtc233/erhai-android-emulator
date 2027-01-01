@@ -120,6 +120,7 @@
 - **1 GiB 是 MMIO 的硬边界。** 客户机访问 `0x40000000` 以下的地址会正常退出到用户态；访问以上没有映射的地址（含 4 GiB、32 GiB）会在客户机内触发外部中止（ESR `0x96000010`），宿主收不到任何退出。IPA 是 36 位，不是位宽问题。
   - PCI 高窗口（32–64 GiB）因此不能用，后端关闭它，BAR 全部放进 `0x10000000–0x3eff0000`。
   - `goldfish_address_space` 在 Apple arm64 上有 8 GiB 的 BAR，放不进低窗口，宿主内存也无法动态映射，所以 Gunyah 下不创建这个设备。依赖它的客户机功能（goldfish 视频解码、Vulkan 和部分 gralloc 路径）会缺失，缺少它时 Android 能否正常启动待验证。
+  - `virtio-gpu-pci` 有 4 GiB 的宿主内存窗口（BAR 4），同样放不下。平板实测时内核报告 `BAR 4 … no space`，随后停在 `virtio_pci.ko`。源码原因：`virt.c` 允许 BAR 位于地址 0（`pci_allow_0_address`），没有分到地址的 BAR 会映射到 0，盖住其他 BAR。Gunyah 下不创建这个 BAR 和对应的共享内存能力；客户机不能使用 host visible blob。修改后的启动结果待验证。
 - GICD `0x08000000`、GICR `0x080A0000` 与 QEMU 原有地址一致，可以直接使用。用 C 库启动官方内核，1/4/8 vCPU 各 5 次关机和重启，30 次全部通过，含不连续的 doorbell 编号和位于 INTID 33 的 PL011。
 - 镜像的 `virtio_pci.ko` 在 MSI-X 失败后回退到共享 INTx（反汇编结论，实际设备待验证）。
 
