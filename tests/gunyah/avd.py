@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""avd.py NAME [--memory MIB] [--cores N] [--secs N] [--accel gunyah|hvf] [--check] [--settle SECS] [--use MINUTES [--pace SECS]] [-- EMULATOR OPTIONS]: starts an AVD of its own without a window
+"""avd.py NAME [--memory MIB] [--cores N] [--secs N] [--accel gunyah|hvf] [--plain] [--check] [--settle SECS] [--use MINUTES [--pace SECS]] [-- EMULATOR OPTIONS]: starts an AVD of its own without a window
 and notes when it reaches each step of the boot.
 
 Everything is in the project's avd/ folder, beside the repository: the AVD (made here, from the system image in the SDK, which is only read),
@@ -9,8 +9,11 @@ with --use), and the emulator is ended at once when the memory pressure is criti
   --check   after the boot: installs target/check.apk (app/build.sh) if it is not there, runs its instrumentation, scrolls, powers off
   --settle  after that: leaves the guest alone for so long, then measures the emulator's CPU time and scrolls again
   --use     after that: opens system apps in turn, scrolls them and looks at a screenshot of each, for so many minutes
+  --plain   starts it as Android Studio does: no options for graphics, memory or snapshots, and the AVD asks for 2048 MiB, "auto" graphics and
+            quick boot, so that the log shows what the launcher chooses by itself under Gunyah
   --pace    with --use: seconds from one app to the next; 0, the default: at once; -1: opens nothing, the guest is idle
-Every 15 s NAME.memory gets a line on the emulator's and the host's memory, and every 5 minutes vmmap's summary.
+Every 15 s NAME.memory gets a line on the emulator's and the host's memory, and every 5 minutes vmmap's summary. The use ends, and fails, when
+the emulator's footprint passes 5500 MiB.
 With --accel hvf it runs on any Mac with Apple silicon, by default with the official emulator of the SDK. ANDROID_SDK_ROOT: the SDK."""
 import argparse, os, pathlib, re, shutil, signal, subprocess, sys, threading, time
 
@@ -60,6 +63,7 @@ def adb(*args, limit=10):
 
 APPS = ['com.android.settings', 'com.android.chrome', 'com.google.android.deskclock', 'com.google.android.calendar', 'com.google.android.contacts',
         'com.google.android.apps.photos', 'dev.erhai.check']
+LIMIT = 5500   # MiB: the emulator's footprint at which the test ends
 STILL = ['com.android.chrome']   # only looked at: its first page has buttons that accept terms
 
 
@@ -90,11 +94,15 @@ def memory(pid):
             f'pressure {run("sysctl", "-n", "kern.memorystatus_vm_pressure_level").strip()}')
 
 
-def watch(process, path, since):
+def watch(process, path, since, large):
     n = 0
     with open(path, 'w', buffering=1) as out:
         while process.poll() is None:
-            out.write(f'{since():7.1f} {memory(process.pid)}\n')
+            line = memory(process.pid)
+            size = re.search(r'footprint ([\d.]+) (\w+)', line)
+            if size and float(size[1]) * {'GB': 1024, 'MB': 1}.get(size[2], 0) > LIMIT:
+                large.set()
+            out.write(f'{since():7.1f} {line}\n')
             if n % 20 == 0:
                 out.write(run('vmmap', '-summary', str(process.pid)) + '\n')
             n += 1
@@ -201,6 +209,7 @@ def main():
     p.add_argument('--settle', type=int, default=0)
     p.add_argument('--use', type=int, default=0)
     p.add_argument('--pace', type=int, default=0)
+    p.add_argument('--plain', action='store_true')
     p.add_argument('--emulator', type=pathlib.Path)
     o = p.parse_args(argv)
     o.emulator = o.emulator or (ROOT / 'emulator-gunyah' if o.accel == 'gunyah' else SDK / 'emulator')
@@ -212,13 +221,20 @@ def main():
         folder.mkdir()
         (folder / 'config.ini').write_text(CONFIG)
         (AVDS / f'{AVD}.ini').write_text(f'avd.ini.encoding=UTF-8\npath={folder}\ntarget=android-37.0\n')
+    config = [line for line in (folder / 'config.ini').read_text().splitlines() if not re.match(r'(hw\.ramSize|hw\.gpu\.mode|fastboot\.\w+) *=', line)]
+    config += ['hw.ramSize=2048', 'hw.gpu.mode=auto', 'fastboot.forceColdBoot=no', 'fastboot.forceFastBoot=yes'] if o.plain else ['hw.gpu.mode=swiftshader', 'fastboot.forceColdBoot=yes']
+    (folder / 'config.ini').write_text('\n'.join(config) + '\n')
     subprocess.run([SDK / 'platform-tools/adb', 'start-server'], env=ENV, capture_output=True, timeout=30)
     env = {**ENV, **({'ERHAI_ACCEL': 'gunyah'} if o.accel == 'gunyah' else {})}
+    # -RefCountPipe: with it on, gfxstream leaves it to the guest's goldfish gralloc to release a color buffer. Minigbm's gralloc never does, and every
+    # buffer stays (10 MB for a full screen). Without it the buffer goes when the guest releases the virtio-gpu resource.
     command = [o.emulator.resolve() / 'emulator', '-avd', AVD, '-port', str(PORT), '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader',
-               '-feature', 'Minigbm,-Vulkan,-GuestAngle', '-lowram', '-memory', str(o.memory), '-cores', str(o.cores), '-show-kernel', '-verbose', *more]
+               '-feature', 'Minigbm,-Vulkan,-GuestAngle,-RefCountPipe', '-lowram', '-memory', str(o.memory), '-cores', str(o.cores), '-show-kernel', '-verbose', *more]
+    if o.plain:
+        command = [command[0], '-avd', AVD, '-port', str(PORT), '-no-window', '-netdelay', 'none', '-netspeed', 'full', '-show-kernel', '-verbose', *more]
     from_ = time.time()
     since = lambda: time.time() - from_
-    print(f'{o.accel}, {o.memory} MiB, {o.cores} cores', flush=True)
+    print(f'{o.accel}, ' + ('as Android Studio starts it' if o.plain else f'{o.memory} MiB, {o.cores} cores') + (f', options {" ".join(more)}' if more else ''), flush=True)
     emulator = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', start_new_session=True)
     reached, bad, good, logcat = set(), {}, True, None
     say = lambda text: print(f'  {since():6.1f} s  {text}'.replace(str(pathlib.Path.home()), '~'), flush=True)
@@ -242,9 +258,10 @@ def main():
                     if bad[key] == 1 and len(bad) < 40:
                         print(f'  {since():6.1f} s  ! {line.strip()[:220]}'.replace(str(pathlib.Path.home()), '~'), flush=True)
 
+    large = threading.Event()
     reader = threading.Thread(target=read, daemon=True)
     reader.start()
-    threading.Thread(target=watch, args=(emulator, AVDS / f'{o.name}.memory', since), daemon=True).start()
+    threading.Thread(target=watch, args=(emulator, AVDS / f'{o.name}.memory', since, large), daemon=True).start()
     why = f'{o.secs} s are over'
     while since() < o.secs:
         if emulator.poll() is not None:
@@ -266,21 +283,25 @@ def main():
                 if o.settle:
                     settle(o.settle, emulator.pid, say)
                 if o.use:
-                    use(o.use, o.pace, say, lambda: emulator.poll() is None and not critical(), log, emulator.pid)
+                    use(o.use, o.pace, say, lambda: emulator.poll() is None and not critical() and not large.is_set(), log, emulator.pid)
                 say(f'{trouble(log)}; {host()}')
                 why = 'checked'
                 if emulator.poll() is not None or critical():
                     good, why = False, f'FAIL: the emulator ended too early, rc {emulator.returncode}' if emulator.poll() is not None else 'STOP: memory pressure critical'
+                elif large.is_set():
+                    good, why = False, f'FAIL: the footprint passed {LIMIT} MiB'
                 break
         time.sleep(1)
     if emulator.poll() is None and 'adb online' in reached and not critical():
         from_off = time.time()
         adb('shell', 'sync; reboot -p')
         try:
-            say(f'power off: rc {emulator.wait(60)} after {time.time() - from_off:.1f} s')
+            say(f'power off: rc {emulator.wait(40)} after {time.time() - from_off:.1f} s')
         except subprocess.TimeoutExpired:
             good = False
-            say('power off: it still runs after 60 s')
+            why = 'FAIL: the emulator still runs 40 s after the power off'
+            run('sample', str(emulator.pid), '3', '-file', str(AVDS / f'{o.name}.sample'))
+            say(f'{why}; its threads: {o.name}.sample')
     if emulator.poll() is None:
         emulator.send_signal(signal.SIGTERM)
         try:
