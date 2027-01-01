@@ -122,7 +122,8 @@
   - `goldfish_address_space` 在 Apple arm64 上有 8 GiB 的 BAR，放不进低窗口，宿主内存也无法动态映射，所以 Gunyah 下不创建这个设备。依赖它的客户机功能（goldfish 视频解码、Vulkan 和部分 gralloc 路径）会缺失。实测 API 37 没有它也能完整启动。
   - `virtio-gpu-pci` 有 4 GiB 的宿主内存窗口（BAR 4），同样放不下。平板实测时内核报告 `BAR 4 … no space`，随后停在 `virtio_pci.ko`。源码原因：`virt.c` 允许 BAR 位于地址 0（`pci_allow_0_address`），没有分到地址的 BAR 会映射到 0，盖住其他 BAR。Gunyah 下不创建这个 BAR 和对应的共享内存能力；客户机不能使用 host visible blob。修改后的正式包（`55e5402`）能完整启动 API 37。
 - **`Minigbm` 与 `RefCountPipe` 同时开启会泄漏画面。** `RefCountPipe` 默认开启。平板上连续切换应用 1 分钟，原设置结束时占 3661 MB，只关 `RefCountPipe` 为 2575 MB（各测一次，含约 2 GiB 客户机 RAM）；换成官方的 gfxstream 库同样上涨。QEMU 已把资源释放命令全部转给渲染库。
-  - 源码（gfxstream `emu-main-dev` 分支，未核对与 37.3.10 所用提交是否一致）：`VirtioGpuResource::Destroy()` 调用 `closeColorBuffer()`，而它在 `RefCountPipe` 开启时直接返回，只等 goldfish gralloc 的通知；minigbm 不发这个通知。
+  - 源码（gfxstream `501867e6`，按发布时间推定为 37.3.10 所用提交）：`VirtioGpuResource::Destroy()`（`host/virtio_gpu_resource.cpp:307`）调用 `closeColorBuffer()`，而它在 `RefCountPipe` 开启时直接返回（`host/frame_buffer.cpp:2296`），只等 goldfish gralloc 的通知；minigbm 不发这个通知（推断）。
+  - 不是 Gunyah 后端独有：Mac mini 上未修改的官方模拟器加 HVF，用同样的 Minigbm 参数约 3.5 分钟从 4.1 GB 涨到 6.3 GB；默认图形参数下约 10 MB 的缓冲停在 25–30 块（样本少，只看趋势）。
 - GICD `0x08000000`、GICR `0x080A0000` 与 QEMU 原有地址一致，可以直接使用。用 C 库启动官方内核，1/4/8 vCPU 各 5 次关机和重启，30 次全部通过，含不连续的 doorbell 编号和位于 INTID 33 的 PL011。
 - 镜像的 `virtio_pci.ko` 在 MSI-X 失败后回退到共享 INTx（反汇编结论；平板上 API 37 的 4 条 INTx 计数正常，没有中断风暴）。
 
