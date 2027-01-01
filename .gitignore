@@ -1,0 +1,24 @@
+# Build outputs
+objs/
+build/
+out/
+dist/
+*.o
+*.a
+*.dylib
+*.so
+*.dSYM/
+
+# AOSP checkout (if placed locally)
+external/
+aosp/
+
+# Signing / local artifacts
+*.entitlements.local
+*.orig
+*.tar.gz
+*.tar.zst
+*.sha256
+
+# macOS
+.DS_Store

@@ -1,0 +1,109 @@
+# 路线图（Roadmap）
+
+核心原则：**先取证排雷，再做最小硬件门禁；把最具颠覆性的风险（vCPU kick、IRQ、动态 GPA 映射）全部前置到写 QEMU accelerator 之前。**
+
+---
+
+## M0：源码与运行环境取证（不写 accelerator）
+
+- [ ] 平板确认运行完整 `onepluspad-2pro-macos >= 1.2.0`（`ioreg` 可见 `Sm8750Gunyah`）。
+- [ ] 锁定 `37.3.10 / BuildId 16970787` 对应 AOSP manifest 及所有相关 repo git SHA。
+- [ ] 核实目标 `external/qemu` 中真实的 machine、accelerator、RAM 分配、ROM 装载与 CPU 初始化调用链。
+- [ ] 提取真实 Ranchu GPA map、所有隐含地址（PCI ECAM/MMIO、high aperture、32-bit 截断与 DMA mask）以及实际设备与 SPI 数量，填满 [DEVICE-MATRIX.md](DEVICE-MATRIX.md)。
+- [ ] 审计 `QuickbootFileBacked` / `mem-path` 等全部 file-backed RAM 路径，确认仅禁用快照还不够。
+- [ ] 固定一个目标 AVD 与 system image，提取并记录 `kernel-ranchu` 格式/版本、page size（4 KiB / 16 KiB）、built-in vs vendor ramdisk 模块、cmdline、bootconfig、`androidboot.hardware`、`fstab`、ADB 通道（pipe vs vsock）。
+- [ ] **提前审计图形动态 GPA 映射**：追踪 `hv_vm_map`、`address_space_map`、`mapUserBackedRam`、`goldfish_address_space`、`AddressSpaceSharedSlotsHostMemoryAllocator`、`virtio_gpu`、`RESOURCE_MAP_BLOB` 等入口，确定至少一条软件渲染路径是否需要动态 stage-2 映射。
+- [ ] 编译未修改的 Emulator 并核验运行时动态库与 Qt 一致性。
+- [ ] 用最终签名方式（最小 entitlement）实测完成 `IOServiceOpen` → `Create` → `Start` → `Run` → `Stop`。
+
+**门禁**：确认内存模型、IRQ 预算（`<= 32`）和软件渲染 transport 至少各存在一条可实施方案。
+
+---
+
+## M1A：Gunyah 最小硬件验证（复用现有 Rust crate）
+
+> **不重新造 C 版 IOKit 轮子**：直接复用 `onepluspad-2pro-macos/userland/virt/gunyah` 验证硬件与 Guest 契约，QEMU 集成时再移植为 C。
+
+- [ ] 1 vCPU、小容量 RAM，运行位置无关 ARM64 诊断 payload。
+- [ ] 验证 MMIO read/write 与共享 RAM 可执行。
+- [ ] 通过诊断 payload 打印 `CurrentEL`、`SCTLR_EL1`、`MPIDR_EL1`、`CNTFRQ_EL0`、`CNTVCT_EL0`，核实固件入口状态符合 ARM64 Linux boot protocol。
+- [ ] 重复创建、销毁 VM 验证稳定性。
+
+**门禁**：基础 ABI、入口状态与 RAM backing 正确。
+
+---
+
+## M1B：中断与生命周期专项验证（关键 Go/No-Go）
+
+- [ ] **非破坏性 vCPU kick**：在 WFI 阻塞和满载两种状态下定向发信号，确认 `Run` 及时返回、保留状态（不销毁 VM）且可恢复 `Run`；在 2 / 4 / 8 vCPU 下验证 `pause_all` / `resume_all`。
+- [ ] 核实 `EVENT_NONE` 保留 `value` 的边界行为。
+- [ ] Doorbell 专项测试：百万级连续触发、guest mask/unmask、单次 ISR 期间双事件到达、通知与 ACK 并发、多 vCPU IRQ affinity 变化。
+- [ ] 验证 32 个 doorbell 边界行为与 `Stop` 时所有 vCPU 可靠退出。
+- [ ] 验证 Guest `Off` / `Reset` / `Failed` 退出码。
+
+**门禁**：确认能否维持“无需修改宿主内核”。若信号无法可靠实现非破坏性 kick，在此阶段即向 `onepluspad-2pro-macos` 提最小 `Kick(vcpu_idx)` PR，避免后期返工。
+
+---
+
+## M1C：官方 Android `kernel-ranchu` 启动
+
+- [ ] 装载真实目标 AVD 的 `kernel-ranchu`，生成独立但源自同一 `MachineLayout` 的 RM DTB 与 Guest DTB。
+- [ ] 逐核打印并核对 MPIDR、`cpu_index` 与 RM 资源顺序；核实 `psci` conduit（`hvc`）与 architected timer PPI。
+- [ ] PL011 earlycon 输出（优先 polling，不依赖 IRQ）。
+- [ ] 挂载极简 initramfs 进入用户态，执行主动 `poweroff` / `reboot`。
+
+**门禁**：所有配置 CPU online、timer 正常、进入用户态、guest 主动关机成功（不再以“打印 Linux banner”作为终点）。
+
+---
+
+## M2A：QEMU accelerator 集成
+
+- [ ] Board 创建主 RAM 时直接接入 Gunyah backing（`memory_region_init_ram_ptr`），建立 `Start` 前数据完整性断言。
+- [ ] 实现 vCPU 线程、BQL 释放/获取与严格 MMIO 分发及错误策略。
+- [ ] 实现极简 IRQ router（`hw/intc/gunyah-irq.c` 或必要时的最小 QOM 代理），强制校验 doorbell `<= 32`。
+- [ ] 显式拒绝快照、file-backed RAM、RAM resize/balloon/discard、设备热插拔。
+- [ ] 用 QEMU 跑通与 M1C 相同的测试 Linux，并进行 `virtio-blk` 高队列深度读写与 `virtio-net` 持续收发压测。
+
+**门禁**：QEMU 设备模型与 Gunyah vCPU 稳定协作，无死锁、无永久 pending、无无界中断风暴。
+
+---
+
+## M2B：官方 Android AVD（无图形诊断优先）
+
+- [ ] 使用锁定的单个 API 与 system image，保留完整 ramdisk 与 bootconfig。
+- [ ] 验证分区正确挂载、`first_stage_init` 完成、SELinux 处于正常模式。
+- [ ] 验证 ADB online、`adb shell` 稳定、基础 APK 安装与 instrumentation。
+
+*(注：“无图形”为诊断阶段，不预设所有官方镜像可在缺失图形服务时走完完整 boot。)*
+
+---
+
+## M2C：软件渲染（首个产品 MVP）
+
+- [ ] 锁定实际可用的 renderer 与兼容 graphics transport（依据 M0 审计结论），明确全部 GPA backing。
+- [ ] 验证 SurfaceFlinger 正常、`sys.boot_completed=1`、Launcher 亮屏。
+- [ ] 验证 Android Studio Run / Debug、简单 APK 安装运行与多次冷启动/退出（如 10 次无 panic/内存累积）。
+
+*(注：Layout Inspector 等外围 IDE 工具属于后续生态兼容测试，不阻塞 MVP 验收。)*
+
+---
+
+## M3：硬件图形加速调研与实现
+
+根据 M0 与 M2C 实证在以下路线中择优（不提前押注单一方案）：
+
+- [ ] 复用既有无动态映射的 transport；或
+- [ ] 按实测峰值在共享 RAM 尾部配置可变大小的固定 carveout；或
+- [ ] staging / 显式 copy / host allocator 适配；或
+- [ ] 评估是否需要扩展 `Sm8750Gunyah` 内存映射能力。
+- [ ] 验证宿主机图形 API（含 TurnipMetal 作为候选实现）的 extension、fence 与渲染正确性。
+
+---
+
+## M4：社区分发与生态联动
+
+- [ ] 先以**独立完整运行目录**（含匹配的 `emulator`、`qemu/`、`lib64/`、`lib/`）提供可复现 GitHub Actions ARM64 构建产物与 SHA256。
+- [ ] 在完成 `otool -L/-l`、`nm -u`、Qt 版本/插件与运行时动态库核验后，再评估原位替换与 `.orig` 一键回滚脚本。
+- [ ] 接入启动器自动探测（基于真实 `IOServiceOpen` 能力探测，显式开关 `ERHAI_ACCEL=gunyah` 保留优先）。
+- [ ] 扩展 API 34–37 AVD 与 8 GB / 12 GB / 16 GB 机型兼容矩阵。
+- [ ] 向 `onepluspad-2pro-macos` 社区同步成果与驱动改进建议。

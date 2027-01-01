@@ -1,0 +1,212 @@
+# 设计文档（Design）
+
+> 本文严格区分**已从源码核实的底层约束**与**待在 M0/M1 验证的假设**。在四项核心前提（非破坏性 vCPU kick、32 个 edge-only doorbell 可行性、单一固定 GPA 启动官方 AVD、无动态 stage-2 映射的软件渲染路径）全部证实之前，不提前承诺“零内核改动”或最终代码行数。
+
+## 1. 问题定义与硬约束
+
+目标：在 `onepluspad-2pro-macos >= 1.2.0`（SM8750，macOS 27.3.1，EL1 XNU）上，为 **Android Studio 官方模拟器（AVD / `qemu-system-aarch64`）** 提供原生 ARM64 硬件加速。
+
+### 1.1 底层驱动 `Sm8750Gunyah` 精确 ABI（已源码核实）
+
+来源：`onepluspad-2pro-macos` 的 `drivers/soc/virt/{Sm8750GunyahClient.h,Sm8750Gunyah.cpp,GunyahMachine.h,GunyahMachine.cpp,GunyahRm.h,GunyahAbi.h}` 与 `userland/virt/gunyah/src/{lib.rs,tree.rs}`。
+
+- **IOKit 服务名**：`"Sm8750Gunyah"`（一个连接 = 一台 VM；连接关闭或进程退出时驱动尝试停机与回收，若 RM reclaim 失败则物理页会被保留并记录内核日志）。
+- **权限检查**：`IOUserClient::copyClientEntitlement(task, "com.apple.security.hypervisor") == kOSBooleanTrue`。具备无 root 部署条件；但**官方二进制的签名不会自动继承给重编译/重签名产物**，须在 M0 实测验证最小 entitlement 集合在 SIP 开启下可正常完成 `IOServiceOpen`–`Stop`。
+- **External Methods（3 个，头文件注释中空调用开销约 1.5 µs，非完整操作延迟）**：
+
+| Selector | 参数 | 精确行为 |
+| --- | --- | --- |
+| `kSm8750GunyahCreate` (0) | in: `bytes`, `host_va` | **仅完成**：按 `SM8750_GUNYAH_CHUNK` (2 MiB) 倍数分配物理页，并用 `VM_FLAGS_FIXED \| VM_FLAGS_OVERWRITE` **破坏性覆盖**调用方在 `host_va` 的现有映射。**此时尚未执行 `kMemShare`**。 |
+| `kSm8750GunyahStart` (1) | in: `dtb_offset`, `dtb_bytes`; structure in: `image_buf`; out: `vcpus` | 拷贝 boot parcel（上限 `kMostImage = 64 MiB`），执行 `ram.flush()` / `image.flush()` / `ic ialluis`，然后 **`MEM_LEND(image)`、`MEM_SHARE(ram)`**、`VM_CONFIG_IMAGE`、`VM_INIT`、获取 vCPU/doorbell 资源、`VM_START`。返回 `vcpuCount`；首个 vCPU 从 `image` 第 0 字节执行。**此调用是整个内存布局的不可逆提交点**。 |
+| `kSm8750GunyahStop` (2) | 无 | 将 `stopping = true`、`down = true`，唤醒全部 vCPU 返回 `kSm8750GunyahEventExit`，等待退出并调用 `takeDown()`。**这是一次性销毁，不是暂停（pause）**。 |
+
+- **External Traps（2 个，头文件注释中空调用开销约 0.3 µs，非完整 MMIO 延迟）**：
+
+| Index | 参数 | 精确行为 |
+| --- | --- | --- |
+| `kSm8750GunyahRun` (0) | `vcpu_idx`, `Sm8750GunyahEvent *` | 运行 vCPU 直至 `None` / `Read` / `Write` / `Exit`。内部无 deadline 等待使用 `THREAD_ABORTSAFE`（是否能可靠实现非破坏性 kick 必须在 M1B 实测）。 |
+| `kSm8750GunyahRing` (1) | `label`, `0` | 按 RM DTB 中 doorbell 的 `label` 调用 `kBellSend` 触发边沿 SPI virq。找不到 label 时返回 `kIOReturnNotFound`。 |
+
+- **硬上限与内存/地址约束**：
+  - `kVcpus = 8`，`kBells = 32`（**注意**：`GunyahMachine.cpp::resources()` 在超过 32 个 `kBellTx` 时会**静默忽略**多余资源而不会在 `Start` 报错，因此用户态必须在启动前做硬性阻断校验）。
+  - `SM8750_GUNYAH_RAM_LABEL = 0x52414d`（`"RAM"`）。
+  - Boot parcel：`image` 向上对齐至 2 MiB + RM DTB 独占 2 MiB 槽位（供 RM 原地追加属性）。
+  - 地址空间：MMIO 与 GICv3 位于 `< 1 GiB`；`0x40000000`（1 GiB）首页由 RM 保留；boot `image` 建议放 `0x40200000`；guest RAM 位于 `1..64 GiB`，放在 `0x80000000`（2 GiB 起，与 `libkrun` 补丁 `0003` 一致）。
+  - 物理内存分配：`Memory::allocate()` 走 `mach_vm_wire_level_monitor` 与连续物理块分配（优先 2 MiB，退化至 64 KiB），不是普通按需匿名页；内存碎片和 8 GB 宿主压力必须在设计中纳入考量。
+  - Doorbell 属性：`EDGE_RISING`（1）、`source-can-clear`、`peer-default`（现有驱动只暴露 `kBellSend`，不代表用户态拥有 level 语义或 clear API）。
+  - **连接关闭不自动解除宿主 VA 映射**：`host_va` 在连接关闭后仍保持映射，必须显式按生命周期回收。
+
+### 1.2 目标代码基线（已核实）
+
+本机 SDK：`~/Library/Android/sdk/emulator/source.properties`：
+- `Pkg.Revision=37.3.10`
+- `Pkg.BuildId=16970787`（**锁定精确 BuildId**，而非泛指 `emu-37-x-release`）
+
+本机 `qemu-system-aarch64` 二进制：
+- 基于 **QEMU 2.12** 分支（含 `virt-2.12-machine`、`hw/arm/ranchu.c`），并非上游 QEMU 9.x。
+- 导入 23 个 `hv_*` 符号，**0 个 `hv_gic_*` 符号**（HVF 下在用户态模拟 GIC）。
+- 本机 `lib/advancedFeatures.ini` 包含多项与内存/图形/启动强相关的特性（如 `FastSnapshotV1`、`QuickbootFileBacked`、`DynamicPartition`、`VirtioVsockPipe`、`VirtioGpuNext`、`GLDMA`、`GLDMA2`、`HostComposition`、`HasSharedSlotsHostMemoryAllocator`、`Minigbm`、`GuestAngle` 等），具体协商结果需在 M0 对齐目标源码与 AVD 镜像核实。
+
+## 2. 方案选型对比
+
+| 方案 | 官方 AVD 兼容潜力 | 工程复杂度 | 结论 |
+| --- | --- | --- | --- |
+| 纯 `Hypervisor.framework` 垫片 | 很低 | 极高 | 放弃（EL2 固件不支持所需的寄存器读写与 GIC 截获） |
+| 强行在现有 HVF backend 内塞 Gunyah | 低 | 高 | 放弃（架构假设完全相反） |
+| 上游 QEMU 9.x + 重新移植 Ranchu | 中低 | 极高 | 放弃 |
+| `libkrun` + 重建 Android 设备模型 | 中低 | 极高 | 不作为主线 |
+| `krunkit` + Docker + Redroid | 不满足官方 AVD 目标 | 低 | 保留为即用补充方案 |
+| **Android Emulator fork 薄补丁 + 独立 Gunyah backend** | **高** | **中高** | **主线推荐**（必要时允许最小驱动扩展作为退路） |
+
+## 3. 核心架构与关键不变量
+
+```text
+Android Emulator launcher (显式 ERHAI_ACCEL=gunyah 优先)
+        │
+        ▼
+Android QEMU fork (锁定 37.3.10 / BuildId 16970787)
+   ┌────┴──────────────────┐
+   │                       │
+Ranchu board        Gunyah accelerator
+   ├── MachineLayout    ├── vCPU threads & BQL
+   ├── Guest DTB        ├── Run / MMIO dispatch
+   ├── Devices          ├── Kick / pause / resume
+   └── IRQ routes       └── shutdown
+        │
+        ▼
+   Gunyah VM layer (IOKit ABI / RAM backing / RM DTB / trampoline / doorbell router)
+        │
+        ▼
+   Sm8750Gunyah driver
+```
+
+### 3.1 VM 生命周期状态机
+
+```text
+UNINITIALIZED
+  ──Create(ram_size, reserved_va)──► RAM_BACKED
+  ──(QEMU 装载 kernel/ramdisk/Guest DTB/ROM 完成并断言校验)──►
+  ──Start(parcel_dtb_offset, parcel_dtb_slot, parcel_buf)──► RUNNING
+  ──Stop() / ExitOff / ExitReset / ExitFailed──► DOWN (一次性，不可原地重启)
+```
+
+- `Stop` 后连接置 `down = true`，不可复用同一连接执行 QEMU `system_reset`；遇到 `ExitReset` 时 MVP 直接退出并交由 launcher 冷重启。
+
+### 3.2 RAM 所有权与启动时序不变量
+
+1. **禁止在 `AccelClass::init_machine` 中假设主 RAM 已存在**，也禁止先建普通 RAM 再靠 `MemoryListener` 偷偷 `VM_FLAGS_OVERWRITE` 覆盖。
+2. **Board 创建主 RAM 时直接接入 Gunyah backing**：
+   - 预留固定大小匿名 `host_va`（明确记录由谁预留、谁 unmap、QEMU 是否自动释放该指针）；
+   - 调用 `kSm8750GunyahCreate(ram_size, host_va)`；
+   - 以 `memory_region_init_ram_ptr(...)` 注册主 RAM `MemoryRegion` 并挂到 `sysmem` 位于 `0x80000000`。
+3. **严格偏序**：
+   ```text
+   Create < 所有 Guest RAM 写入 < 最终 ROM / DTB / bootconfig 装载 < Start < 第一次 vCPU Run
+   ```
+   不能假定 `arm_load_kernel()` 返回就意味着全部数据已落入 RAM（可能经过 `rom_add_blob*`、`rom_reset`、`machine_init_done` 等路径）。
+4. **`Start` 前硬性断言**：校验 `kernel` GPA 处 ARM64 Image magic、Guest DTB magic (`0xd00dfeed`)、initrd 边界、跳板目标与 `kernel_entry` 一致、所有启动范围无重叠，并打印各段 GPA/长度/校验值。
+5. **关闭与回收顺序**：阻止新设备请求 → `Stop` 唤醒并等待全部 vCPU 线程及设备异步访问结束 → 关闭 IOKit 连接 → 释放 QEMU `RAMBlock` → 解除 `host_va` 映射。
+
+### 3.3 QEMU vCPU 线程、BQL 与 MMIO 状态机
+
+- **`EVENT_NONE` 不可无脑在底层吞掉**：驱动在 `EVENT_NONE` 时保留原 `resume`（`e.value = resume`），QEMU 每次收到 `None` 都需检查退出请求和 CPU work queue，同时保存未消费的 MMIO read 返回值。
+
+| 上一次事件 | 下一次 `Run` 传入 `value` |
+| --- | --- |
+| 初始 | `0` |
+| `Read` | MMIO read 结果（未使用高位清零） |
+| `Write` | `0` |
+| `None` | 驱动返回的原始 `value` |
+| `Exit` | 不再调用 `Run` |
+
+- **锁与同步顺序**：绝不持有 BQL 进入阻塞 `Run`：
+  `检查 CPU work / stop` → `释放 BQL` → `IOConnectTrap2(Run)` → `返回用户态` → `按需获取 BQL / 设备同步锁` → `执行 MMIO（校验 width、地址溢出、小端序、MemTxResult）` → `保存 response` → `处理暂停/退出/pending work`。
+- **MMIO 事务失败**：Gunyah ABI 无任意同步异常注入接口，须显式定义未映射/失败访问策略（记录错误并决定终止 VM 或按平台约定返回）。
+- **EL2 是 vCPU 电源状态唯一事实来源**：所有配置的 vCPU 均应启动对应线程进入 `Run`，避免沿用 TCG `halted` 判断导致 secondary CPU 无法响应 PSCI `CPU_ON`。
+
+### 3.4 vCPU Kick / Pause / Resume（关键风险）
+
+QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `run_on_cpu()`。但现有 `Sm8750Gunyah` 没有独立的非破坏性 `Kick(vcpu_idx)` 接口：
+- **死锁风险**：主线程持 BQL 调 `pause_all_vcpus()` 等 vCPU 返回，vCPU 阻塞在 WFI 的 `Run` 中，guest 等设备中断，设备线程等 BQL。
+- **验证路径（M1B）**：实测定向 POSIX 信号能否可靠打断处于 WFI 和满载态的 `THREAD_ABORTSAFE` 等待、返回后是否保留状态且不销毁 VM。
+- **退路**：如果信号方案不可靠，宁可向 `onepluspad-2pro-macos` 提一个极小的 `Kick(vcpu_idx)` 驱动 PR，也不在用户态堆脆弱的绕路。
+
+### 3.5 IRQ 路由与 Level-to-Edge 问题
+
+- **不预设伪造完整 `arm_gicv3_gunyah.c`**：若 Ranchu QOM 允许，优先实现极简 GPIO sink 路由器（`hw/intc/gunyah-irq.c`）；仅在 Ranchu 强依赖 GIC DeviceState 类型/属性时再包一层最小 QOM 代理。
+- **统一编号命名**（严防 double-offset）：明确区分 `spi_index`（DT 里的 SPI 序号，如 `16`）、`gic_intid`（`32 + spi_index = 48`）、`bell_label`（与 `gic_intid` 一致，`48`）。支持稀疏集合，不强制连续 `Range<u32>`。
+- **硬性上限校验**：只为**实际挂有设备**的静态 transport 分配 doorbell（警惕 Ranchu 预建空 `virtio-mmio` 槽位）；在 `Start` 前强校验总数 `<= 32`，超限直接失败退出。
+- **放弃“通用 `prev_level` 转换器”幻想**：EL2 隐藏了 GIC IAR/EOIR/active/mask 状态，单纯 `0->1` 上升沿在多事件并发时必然丢中断，盲目在读寄存器后补发则会引发中断风暴。必须**按设备审计协议**（详见 [DEVICE-MATRIX.md](DEVICE-MATRIX.md)）：
+  - PL011：M1 阶段优先 polling earlycon，不依赖 IRQ；
+  - `virtio-mmio`：核实 guest 驱动在一次通知中是否 drain 全部 used ring 并正确处理 ACK/re-enable 竞态；
+  - 其他 level 设备（goldfish 等）：在设备模型层结合 pending/ACK 协议显式处理，或禁用非必要中断；
+  - MVP 禁用设备热插拔，尽量避免共享 PCI legacy INTx，暂不启用 MSI/MSI-X/ITS。
+
+### 3.6 Guest Boot ABI、双 DTB 与 GPA 布局校验
+
+- **两份 DTB 独立但源自同一份 `MachineLayout`**：
+  - **RM DTB**：`/memory` 描述 **boot parcel**（非 Linux 内存！），含 `shm-ram`、`gunyah-vm-config`、doorbell 等 RM 节点；
+  - **Guest DTB**：`/memory@80000000` 描述 Linux 可用 RAM，含实际模拟设备与符合固件的 `psci`（如 `compatible = "arm,psci-1.0", "arm,psci-0.2"; method = "hvc";`——须在 M1A/M1C 核实）。
+- **MPIDR 与 CPU 映射**：不能未经验证就假设 `QEMU cpu_index == RM resource index == MPIDR Aff0`，M1A/M1C 须逐核打印并核对。
+- **位置无关 ARM64 跳板（`< 1 页` 即可，不执着于 32 字节）**：负责设置 `x0 = guest_dtb_gpa`、`x1..x3 = 0` 并跳转至 `kernel_entry_gpa`（常规实现约 40 字节）。M1A 先用诊断 payload 打印 `CurrentEL`、`SCTLR_EL1`、`MPIDR_EL1`、`CNTFRQ_EL0`、`CNTVCT_EL0`，核实入口状态符合 ARM64 Linux boot protocol。
+- **集中式 GPA Layout Validator**：显式审计 `loader_start`、kernel/initrd/DTB、PCI ECAM/MMIO window、high MMIO aperture、`goldfish_address_space`、32-bit GPA 截断与 DMA mask（注意 `2 GiB base + 2 GiB RAM = 4 GiB`，任何尾部扩展都会跨过 4 GiB 边界！）。
+
+### 3.7 不支持的 QEMU 操作（MVP 显式拒绝，不静默降级）
+
+启动前若检测到以下配置，直接拒绝启动并给出清晰原因：
+- Quick Boot / VM Snapshot 保存恢复；
+- `QuickbootFileBacked`、`mem-path` 或任何 file-backed RAM；
+- RAM resize / balloon / discard；
+- 设备热插拔；
+- 超过 8 vCPU 或超过 32 个已分配 doorbell。
+
+*(注：仅在命令行加 `-no-snapshot` 不能证明已关闭所有 file-backed RAM 路径，必须在 M0 审计 Android Emulator 的 feature negotiation 与 RAM 分配代码。)*
+
+## 4. 图形子系统：拆分 Renderer 与 Transport
+
+**纠正旧假设**：`-gpu swiftshader_indirect`（且该模式在 `37.3.10` 中需先核实可用性）只决定“谁在宿主做渲染”，**不代表“零共享显存映射复杂度”**。命令提交、缓冲区共享和 fence 仍可能经过 `virtio-gpu` / `goldfish-pipe` / `ASG` + `gfxstream`。
+
+### 4.1 Renderer × Transport 矩阵（M0 审计填充）
+
+| Renderer | Transport | 是否要求动态 GPA 映射 | 状态 |
+| --- | --- | --- | --- |
+| SwiftShader | pipe | 待核实 | M0 审计 |
+| SwiftShader | ASG | 待核实 | M0 审计 |
+| SwiftShader | virtio-gpu | 待核实 | M0 审计 |
+| Host GLES | pipe / ASG | 待核实 | M0 审计 |
+| Host Vulkan | host-visible blob | 高风险 | M0 审计 |
+| Guest 软件渲染 | framebuffer / virtio | 待核实 | M0 审计 |
+
+### 4.2 动态 GPA 映射审计（提前至 M0）
+
+在锁定源码后立即审计 `hv_vm_map/unmap/protect`、`address_space_map/unmap`、`mapUserBackedRam/unmapUserBackedRam`、`goldfish_address_space`、`AddressSpaceDevice`、`AddressSpaceSharedSlotsHostMemoryAllocator`、`virtio_gpu`、`RESOURCE_MAP_BLOB` 等入口，区分三类需求：
+1. 已有共享 RAM 内的 GPA → HVA 翻译（当前 ABI 可支持）；
+2. 已有共享 RAM 内划固定 buffer（原理上可支持，仍需核实 guest 发现/cacheability/lifecycle）；
+3. **把任意新 host allocation 动态映射进 Guest GPA**（当前 ABI **不支持**）。
+
+### 4.3 硬件图形加速（M3）策略
+
+不提前押注单一方案（也不写死 512 MiB carveout 或预设 TurnipMetal 必然可用）。根据 M0/M2C 实证在以下选项中择优：
+1. 直接复用既有无动态映射 transport；
+2. 测量峰值后在共享 RAM 尾部配置可变大小的固定 carveout（前提是 guest 驱动与 host allocator 均支持外部 backing）；
+3. staging / 显式 copy；
+4. 适配 host graphics allocator；
+5. 必要时扩展 `Sm8750Gunyah` 的内存映射能力。
+
+## 5. 明确的非目标（Non-Goals）
+
+- 不实现 `Hypervisor.framework` 或 `Virtualization.framework` 兼容垫片。
+- 不支持 Quick Boot 快照保存/恢复。
+- 不支持 GDB stub / 单步调试 guest 内核。
+- 不支持嵌套虚拟化。
+- 不支持 x86_64 或非 macOS 宿主。
+- 首阶段不承诺全量 Android Studio 插件（如 Layout Inspector）兼容，先聚焦冷启动 → ADB → 安装/运行/调试简单 APK。
+
+## 6. 运行时 ABI 与社区分发架构
+
+- **薄补丁仓库**：仅保存 `patches/`、`scripts/`、文档与测试；AOSP `external/qemu` 按锁定的 `Pkg.Revision` + `Pkg.BuildId`（`37.3.10 / 16970787`）拉取。
+- **两阶段分发**：
+  1. **开发与早期测试期**：发布**独立完整运行目录**（例如 `~/Library/Android/erhai-emulator/37.3.10-16970787/`，内含匹配的 `emulator`、`qemu/`、`lib64/`、`lib/`），不修改用户现有官方 SDK；
+  2. **成熟期**：仅在完成 `otool -L/-l`、`nm -u`、SHA256、Qt framework/plugin 版本与运行时加载核验后，才考虑提供原位替换脚本（严格核验 `source.properties` + 关键动态库哈希、备份 `*.orig`、`--uninstall` 回滚）。
+- **显式选择优先**：开发期用 `ERHAI_ACCEL=gunyah` 等显式开关；后续再完善基于真实 `IOServiceOpen` 探测的 `-accel auto` 与 `emulator-check accel`。
+- **最小权限签名**：不盲目照搬官方二进制的全部 entitlement，仅保留实测必需项，并在 CI/文档中固化 `codesign --verify --strict` 检查。
