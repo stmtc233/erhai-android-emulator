@@ -41,7 +41,8 @@ one() {
 }
 export -f get one
 
-sed -nE 's/.*<project path="([^"]+)" name="([^"]+)".* revision="([0-9a-f]{40})".*/\1 \2 \3/p' "$here/emulator-37.3.10-16970787.xml" |
+python3 -c 'import sys, xml.etree.ElementTree as e
+for p in e.parse(sys.argv[1]).iter("project"): print(p.get("path"), p.get("name"), p.get("revision"))' "$here/emulator-37.3.10-16970787.xml" |
   xargs -P 6 -L 1 bash -c 'set -euo pipefail; one "$@"' _
 
 ln -sf build/bazel/toplevel.bazelrc .bazelrc
