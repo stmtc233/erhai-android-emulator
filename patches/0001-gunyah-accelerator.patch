@@ -11,7 +11,7 @@ index 93162d4..42c4df5 100644
  #define CONFIG_KVM 1
  #endif
 diff --git a/android-qemu2-glue/main.cpp b/android-qemu2-glue/main.cpp
-index c515874..b233476 100644
+index c515874..ce46107 100644
 --- a/android-qemu2-glue/main.cpp
 +++ b/android-qemu2-glue/main.cpp
 @@ -139,6 +139,7 @@ extern "C" {
@@ -40,7 +40,7 @@ index c515874..b233476 100644
  static bool isCrostini() {
      struct stat buf;
      return is_linux && stat("/dev/.cros_milestone", &buf) == 0;
-@@ -1687,6 +1699,31 @@ extern "C" int main(int argc, char** argv) {
+@@ -1687,6 +1699,29 @@ extern "C" int main(int argc, char** argv) {
      getConsoleAgents()->settings->inject_android_cmdLine(
              android::base::createEscapedLaunchString(argc, argv).c_str());
  
@@ -60,19 +60,17 @@ index c515874..b233476 100644
 +
 +        // The RAM is allocated at once and in full, so take the AVD's size
 +        // (-lowram) and not at least 4 GiB.
-+        static char kGpu[] = "-gpu", kSwiftshader[] = "swiftshader",
-+                    kLowram[] = "-lowram";
++        static char kLowram[] = "-lowram";
 +        gunyahArgv.assign(argv, argv + argc + 1);
-+        gunyahArgv.insert(gunyahArgv.begin() + 1,
-+                          {kGpu, kSwiftshader, kLowram});
-+        argc += 3;
++        gunyahArgv.insert(gunyahArgv.begin() + 1, kLowram);
++        argc += 1;
 +        argv = gunyahArgv.data();
 +    }
 +
      AndroidOptions* opts = &sOpts[0];
      AndroidHwConfig* hw = getConsoleAgents()->settings->hw();
      if (!emulator_parseCommonCommandLineOptions(&argc, &argv,
-@@ -2011,6 +2048,12 @@ extern "C" int main(int argc, char** argv) {
+@@ -2011,6 +2046,12 @@ extern "C" int main(int argc, char** argv) {
              opts->no_snapshot_load = true;
              opts->no_snapshot_save = true;
              badSnapshots = true;
@@ -85,7 +83,7 @@ index c515874..b233476 100644
          } else if (opts->snapshot) {
              // Never save snapshot on exit if we are booting with a snapshot;
              // it will overwrite quickboot state
-@@ -2699,9 +2742,13 @@ extern "C" int main(int argc, char** argv) {
+@@ -2699,9 +2740,13 @@ extern "C" int main(int argc, char** argv) {
      args.add2("-machine", "type=virt");
      char* accel_status = NULL;
      CpuAccelMode accel_mode = ACCEL_AUTO;
@@ -102,6 +100,21 @@ index c515874..b233476 100644
  #ifdef __APPLE__
          if (avd && avdInfo_getApiLevel(avd) >= 21 &&
              !strcmp(avdInfo_getTargetAbi(avd), "arm64-v8a")) {
+@@ -3304,8 +3349,12 @@ extern "C" int main(int argc, char** argv) {
+             adbInterface->setCustomAdbPath(opts->adb_path);
+         }
+ 
+-        // We have a UI, so we can ask for consent for existing crashreports
+-        upload_crashes();
++        // We have a UI, so we can ask for consent for existing crashreports.
++        // Google can't use those of a modified emulator, so with Gunyah they
++        // stay on this machine unless the user asks otherwise.
++        if (!useGunyah() || opts->crash_report_mode) {
++            upload_crashes();
++        }
+ 
+         if (opts->ui_only) {
+             // UI only. emulator_initUserInterface() is done, so we're done.
 diff --git a/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp b/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp
 index 81a2275..240a9b2 100644
 --- a/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp
@@ -119,6 +132,29 @@ index 81a2275..240a9b2 100644
 +
      return emuglConfig_init(config, gpuChoice.c_str(), noWindow, apiLevel);
  }
+diff --git a/android/android-ui/modules/aemu-gl-init/src/android/opengl/emugl_config.cpp b/android/android-ui/modules/aemu-gl-init/src/android/opengl/emugl_config.cpp
+index c7a3e26..3010dae 100644
+--- a/android/android-ui/modules/aemu-gl-init/src/android/opengl/emugl_config.cpp
++++ b/android/android-ui/modules/aemu-gl-init/src/android/opengl/emugl_config.cpp
+@@ -1363,6 +1363,18 @@ void emuglConfig_setupEnv(const EmuglConfig* config) {
+         system->envSet("ANGLE_DEFAULT_PLATFORM", "swiftshader");
+     } else if (use_angle) {
+         system->envSet("ANGLE_DEFAULT_PLATFORM", "vulkan");
++#ifdef __APPLE__
++        // ANGLE finds the host driver through the Vulkan loader. gfxstream
++        // tells the loader where it is, but only with the Vulkan feature.
++        if (!fc::isEnabled(fc::Vulkan) &&
++            system->envGet("ANDROID_EMU_VK_ICD") == "kosmickrisp" &&
++            system->envGet("VK_ICD_FILENAMES").empty()) {
++            system->envSet("VK_ICD_FILENAMES",
++                           android::base::PathUtils::join(
++                                   system->getLauncherDirectory(), "lib64",
++                                   "vulkan", "libkosmickrisp_icd.json"));
++        }
++#endif
+     }
+ 
+     if (!strcmp(config->gles_backend, "swiftshader") ||
 diff --git a/cmake-main.darwin-aarch64.inc b/cmake-main.darwin-aarch64.inc
 index bab2c0e..8b6d94c 100644
 --- a/cmake-main.darwin-aarch64.inc
