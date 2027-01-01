@@ -1,0 +1,7 @@
+#!/bin/bash
+# erhai-emulator [the official emulator's options]: the emulator on Gunyah. install.sh fills in the two paths.
+sdk=
+dir=
+export ERHAI_ACCEL=gunyah ANDROID_HOME="${ANDROID_HOME:-$sdk}"
+export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+exec "$dir/emulator" "$@"

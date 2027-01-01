@@ -130,6 +130,8 @@
 
 ## M4：社区分发与生态联动
 
+> 首个预览版用 `3f9d580` 已测过的文件打包，没有为它重新编译。与原计划不同：只分发本项目编译的文件，由 [`install.sh`](../release/install.sh) 叠加到用户自己的官方模拟器副本上，而不是分发完整目录。这样包只有约 23 MB，也不用再分发 Google 的其余文件。对应源码作为单独的附件一起发布，清单见 [`SOURCES.md`](../release/SOURCES.md)。
+
 - [ ] 先以**独立完整运行目录**（含匹配的 `emulator`、`qemu/`、`lib64/`、`lib/`）提供可复现 GitHub Actions ARM64 构建产物与 SHA256。
 - [ ] 在完成 `otool -L/-l`、`nm -u`、Qt 版本/插件与运行时动态库核验后，再评估原位替换与 `.orig` 一键回滚脚本。
 - [ ] 接入启动器自动探测（基于真实 `IOServiceOpen` 能力探测，显式开关 `ERHAI_ACCEL=gunyah` 保留优先）。
