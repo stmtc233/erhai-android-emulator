@@ -84,11 +84,19 @@
 
 **对实现的约束：**
 
-- PSCI 实测使用 `smc` 可启动次级 vCPU；`hvc` 尚未测试，3.6 节里的写法是待验证假设。
+- PSCI 为 1.1，`smc` 与 `hvc` 均可用。
 - guest 用带地址回写的指令访问 GIC 时，vCPU 以状态 7 失败（由改掉指令后不再出现推断）。真实内核是否会触发，M1C 检查。
 - kick 延迟常见约 200 µs，与驱动阻塞前最多忙等 200 µs 的源码吻合。
 
-**尚未覆盖**：`None` 返回时仍有未取走的 MMIO 读结果；doorbell 压测；`Reset` 退出码；系统睡眠唤醒；真实 QEMU 线程模型。
+**Doorbell 与退出码（M1B）：**
+
+- 单个 doorbell 连续触发 100 万次，允许合并，最后一次从未丢失；mask/unmask、ISR 期间再触发、与 ACK 并发、改变 affinity 时均未丢失。
+- 32 个 doorbell 可同时使用。第 33 个被驱动静默忽略，`Start` 仍成功，ring 时才返回 `0xe00002f0`，所以启动前的预检是必需的。
+- 共享 level 线必须按 [DEVICE-MATRIX](DEVICE-MATRIX.md) 的规则补发，否则会卡住。
+- `SYSTEM_OFF` 返回 `Off`，`SYSTEM_RESET` / `RESET2` 返回 `Reset`。
+- 带回写的 MMIO 读会让该 vCPU 的 `Run` 返回 `0xe00002c7`，其他 vCPU 继续睡眠，用户态必须主动调用 `Stop`。
+
+**尚未覆盖**：`None` 返回时仍有未取走的 MMIO 读结果（约 6250 万次应答中未出现，源码显示会保留该值）；系统睡眠唤醒；真实 QEMU 线程模型。
 
 ## 2. 方案选型对比
 
