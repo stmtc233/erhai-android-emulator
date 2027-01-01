@@ -68,6 +68,7 @@ def main():
     p.add_argument('--pace', type=float, default=15)
     p.add_argument('--first', type=int, default=1, help='the first round, to go on after a stop')
     p.add_argument('--row', type=int, default=0, help='refusals in a row before it')
+    p.add_argument('--name', default='daily', help="of the runs' logs")
     p.add_argument('--at', help='HH:MM of the first round')
     p.add_argument('--before', type=int, default=0, help='machines since the start of the tablet')
     o = p.parse_args()
@@ -84,8 +85,8 @@ def main():
         if pressure() != '1':
             say(f'STOP: memory pressure {pressure()}')
             break
-        before, up, top = host(), uptime(), largest()
-        out = run('./run.sh', 'm2b-avd.log', './avd.py', f'daily{n}', '--plain', '--cold', '--check', '--use', f'{o.use:g}', '--pace', f'{o.pace:g}', '--secs', '200',
+        before, up, top, studio = host(), uptime(), largest(), subprocess.run(['pgrep', '-x', 'studio'], capture_output=True).returncode == 0
+        out = run('./run.sh', 'm2b-avd.log', './avd.py', f'{o.name}{n}', '--plain', '--cold', '--check', '--use', f'{o.use:g}', '--pace', f'{o.pace:g}', '--secs', '200',
                   '--emulator', o.emulator, limit=60 * o.use + 400)
         runs = re.search(r'2048 MiB in (\d+) runs', out)
         again = sum(int(k or 1) for k in re.findall(r'^ +(\d+) x qemu[^\n]*trying again', out, re.M)) or out.count('trying again')
@@ -96,7 +97,7 @@ def main():
         end = re.search(r'  end: (.*)', out)
         row = 0 if runs else row + 1
         after = host()
-        say(f'{time.strftime("%H:%M:%S", time.localtime(began))} round {n}: uptime {up // 60} min, machine {machines}: '
+        say(f'{time.strftime("%H:%M:%S", time.localtime(began))} round {n}: uptime {up // 60} min, Android Studio {"open" if studio else "closed"}, machine {machines}: '
             + (f'2048 MiB in {runs[1]} runs' if runs else f'NO MEMORY, got {", ".join(refused) or "?"}') + f', asked again {again} times; '
             + (f'{apps[1]} apps, {apps[2]}; ' if apps else '') + (f'power off {off[1]}; ' if off else '') + f'end: {end[1] if end else "?"}')
         say(f'  before {before}\n  after  {after}, pressure {pressure()}\n  largest before: {top}\n  largest after: {largest()}')
