@@ -1,0 +1,24 @@
+=== 2027-01-02 00:43:46 every 30 min, use 10 min, an app every 15 s; 7 machines since the start of the tablet; MiB
+00:43:46 round 1: uptime 7 min, machine 8: 2048 MiB in 23840 runs, asked again 0 times; 40 apps, crashes 0, native crashes 0, ANRs 0; power off rc 0 after 8.6 s; end: checked
+  before {'free': 1993, 'wired': 2581, 'compressor': 951, 'file': 4198, 'anonymous': 5892}
+  after  {'free': 3871, 'wired': 2588, 'compressor': 1383, 'file': 3250, 'anonymous': 4525}, pressure 1
+  wired by owner, since the first round: iokit.IOSurface 531 to 493, org.erhai.driver.Sm8750Gpu 607 to 639, VM_KERN_COUNT_WIRED 3340 to 3333, VM_KERN_COUNT_WIRED_MANAGED 2374 to 2367, VM_KERN_MEMORY_PTE 299 to 300, VM_KERN_MEMORY_IOKIT 24 to 24, VM_KERN_MEMORY_OSFMK 3 to 3, VM_KERN_MEMORY_STACK 5 to 5
+01:13:46 round 2: uptime 37 min, machine 8: NO MEMORY, got 1714, 1690, 1718, 1719, 1714, 1690, 1718, 1719, asked again 4 times; end: the emulator ended, rc 1
+  before {'free': 213, 'wired': 2773, 'compressor': 1848, 'file': 3303, 'anonymous': 7481}
+  after  {'free': 2490, 'wired': 2735, 'compressor': 1982, 'file': 1929, 'anonymous': 6478}, pressure 1
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED 3340 to 3494, VM_KERN_COUNT_WIRED_MANAGED 2374 to 2528, iokit.IOSurface 531 to 581, org.erhai.driver.Sm8750Gpu 607 to 558, VM_KERN_MEMORY_PTE 299 to 322, VM_KERN_MEMORY_SECURITY 113 to 122, VM_KERN_MEMORY_OSFMK 3 to 4, VM_KERN_MEMORY_KALLOC_DATA 7 to 7
+=== 2027-01-02 01:16:40 every 30 min, use 10 min, an app every 15 s; 8 machines since the start of the tablet; MiB
+01:24:00 round 3: uptime 47 min, machine 8: NO MEMORY, got 632, 576, 632, 579, asked again 3 times; end: the emulator ended, rc 1
+  before {'free': 128, 'wired': 2991, 'compressor': 1944, 'file': 3411, 'anonymous': 7141, 'free_count': 128}
+  after  {'free': 1072, 'wired': 2999, 'compressor': 1921, 'file': 2492, 'anonymous': 7130, 'free_count': 1070}, pressure 1
+  largest before: studio           1775M, java             948M, WindowServer     668M, Claude Helper (R 559M, mediaanalysisd   296M
+  largest after: studio           1730M, java             918M, WindowServer     655M, Claude Helper (R 527M, mediaanalysisd   360M
+  wired by owner, since the first round: VM_KERN_COUNT_WIRED_MANAGED 2374 to 2792, VM_KERN_COUNT_WIRED 3340 to 3758, org.erhai.driver.Sm8750Gpu 607 to 786, iokit.IOSurface 531 to 597, VM_KERN_MEMORY_PTE 299 to 326, VM_KERN_MEMORY_SECURITY 113 to 128, VM_KERN_MEMORY_OSFMK 3 to 4, org.erhai.driver.Sm8750Video 10 to 11
+=== 2027-01-02 01:24:56 control 1; sizes in MiB
+2027-01-02 01:24:56 mib=2048 control prepare=0 rc=1 | ok=0 create_s=6.78 close_s=0.02 pressure_during=1 free_first=1136 free_least=493 free_last=495 samples=263 | before free=1138 file=2493 anon=7096 wired=3003 comp=1921 swapouts=0 level=1 | after free=1096 file=2496 anon=7133 wired=3009 comp=1920 swapouts=0 level=1 | kernel: memory: 3 after 611 of 2048 MiB
+2027-01-02 01:25:11 mib=2048 control prepare=2300 rc=1 | prepared=2300 free_while_held=16 prepare_s=2.89 ok=0 create_s=2.89 close_s=0.01 pressure_during=1 free_first=2367 free_least=2151 free_last=2192 samples=128 | before free=698 file=2632 anon=7272 wired=3223 comp=1910 swapouts=0 level=1 | after free=2395 file=2333 anon=4991 wired=3184 comp=2721 swapouts=0 level=1 | kernel: memory: 3 after 214 of 2048 MiB
+2027-01-02 01:25:25 mib=2048 control prepare=0 rc=1 | ok=0 create_s=2.87 close_s=0.01 pressure_during=1 free_first=2326 free_least=2071 free_last=2118 samples=127 | before free=2332 file=2341 anon=5018 wired=3221 comp=2713 swapouts=0 level=1 | after free=2333 file=2342 anon=5057 wired=3179 comp=2713 swapouts=0 level=1 | kernel: memory: 3 after 256 of 2048 MiB
+=== end
+NOTE: round 2 asked again 3 times, not 4: the first version counted the first message twice, and listed the amounts twice. Android Studio and a java process were open from about 00:57 on, so in rounds 2 and 3, not when round 1 began.
+NOTE: rounds 3 and later start through the preview's launcher (preview 0.1.0-preview.1, no options but the AVD, the port and -no-window; quick boot allowed).
+NOTE: dmesg needs root, so the kernel's line about the search for contiguous pages isn't here.
