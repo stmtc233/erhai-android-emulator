@@ -2,7 +2,7 @@
 
 在 [onepluspad-2pro-macos](https://github.com/yzddmr6/onepluspad-2pro-macos)（`>= 1.2.0`，SM8750 / 骁龙 8 至尊版）上，通过高通 **Gunyah** 虚拟化层（`Sm8750Gunyah` IOKit 驱动）为 **Android Studio 官方模拟器（Android Emulator / `qemu-system-aarch64`）** 提供原生 ARM64 硬件加速。
 
-> **状态**：可行性已验证，官方 API 37 AVD 已能在平板上通过 Gunyah 启动（2 GiB、软件渲染、无窗口），带窗口的版本尚未验证（见 [src/README.md](src/README.md)，未发布可用二进制）。当前若需立刻调试 Android App，可先用 `onepluspad-2pro-macos v1.2.0` 自带的 `krunkit` + Docker + Redroid（ARM64）。本仓库专注解决 **Android Studio 原生 AVD**。
+> **状态**：可行性已验证，官方 API 37 AVD 已能在平板上通过 Gunyah 运行，由 Adreno 830 渲染（GLES 3.1），带窗口和无窗口均已验证，30 分钟连续使用没有崩溃（见 [src/README.md](src/README.md)，未发布可用二进制）。当前若需立刻调试 Android App，可先用 `onepluspad-2pro-macos v1.2.0` 自带的 `krunkit` + Docker + Redroid（ARM64）。本仓库专注解决 **Android Studio 原生 AVD**。
 
 ## 为什么不做 `Hypervisor.framework` 兼容垫片？
 
@@ -18,11 +18,11 @@
 | 单一共享 RAM 固定布局（启动时 `MEM_SHARE`） | 已源码核实 |
 | 重签名二进制在 SIP 开启下无 root 调用驱动 | 已实机验证 |
 | 不销毁 VM 的非破坏性 vCPU kick / pause | 已实机验证，无需改驱动（需特殊入口，见 DESIGN 1.4） |
-| 目标 `virt` 主板设备拓扑与 32 个 edge-only doorbell 兼容 | 诊断 payload 已验证（需 20 个，PCI 共享 INTx）；真实驱动待 M2A |
-| 至少一条软件渲染路径避开动态 stage-2 映射 | 已在 HVF 上实测（`virtio-gpu-pipe` + minigbm，关闭 Vulkan）；Gunyah 上待 M2C |
+| 目标 `virt` 主板设备拓扑与 32 个 edge-only doorbell 兼容 | 已实机验证（需 20 个，PCI 共享 INTx） |
+| 渲染路径避开动态 stage-2 映射 | 已实机验证（`virtio-gpu-pipe` + minigbm，关闭 Vulkan），软件渲染和显卡渲染均可用 |
 | ARM64 Android GKI `kernel-ranchu` 启动与关机 | 已实机验证（最多 8 vCPU、2 GiB） |
-| 日常使用状态下稳定分配 guest RAM | 重启后 69 分钟内 29 次 1–4 GiB 分配全部成功（轻负载）；重启前曾连续 104 次失败，重度使用待验证 |
-| Android Studio 完整集成 | 待验证 |
+| 日常使用状态下稳定分配 guest RAM | 多数时候成功；偶发失败重试可恢复，长时间大量创建 VM 后会持续失败，需重启（上游 [#1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)） |
+| Android Studio 完整集成 | ADB、APK 安装和 jdb 断点调试已验证；Studio 界面待验证 |
 
 ## 核心架构（目标：无需修改宿主内核、无需 root）
 

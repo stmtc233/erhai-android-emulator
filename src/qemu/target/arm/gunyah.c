@@ -143,7 +143,7 @@ void gunyah_allocate_ram(MemoryRegion *mr, const char *name, uint64_t size)
     Error *blocker = NULL, *local_err = NULL;
     uint8_t *reserved;
     void *ram;
-    int err;
+    int err, tries;
 
     if (mem_path || nb_numa_nodes) {
         error_report("gunyah: RAM can't be backed by a file or split into NUMA nodes");
@@ -167,6 +167,12 @@ void gunyah_allocate_ram(MemoryRegion *mr, const char *name, uint64_t size)
     }
     /* The driver allocates the pages and maps them over the reservation. */
     err = gunyah_vm_create_ram(vm, ram, size);
+    /* Memory that another program just gave back may be enough a moment later. Waits 1, 2 and 4 seconds. */
+    for (tries = 0; err == -ENOMEM && tries < 3; tries++) {
+        warn_report("gunyah: no contiguous memory for the RAM yet, trying again");
+        g_usleep((gulong)G_USEC_PER_SEC << tries);
+        err = gunyah_vm_create_ram(vm, ram, size);
+    }
     if (err) {
         error_report("gunyah: can't allocate %" PRIu64 " MiB of RAM: %s (driver 0x%x). The driver needs large contiguous blocks; "
                      "a restart of the tablet or less RAM for the AVD helps",

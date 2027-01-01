@@ -91,7 +91,8 @@
 > - SELinux 为 Enforcing。`adb shell` 60/60 成功，64 MiB 推送后哈希一致，APK 安装和 instrumentation 通过（临时副本）；重启后应用和数据仍在。
 > - 2 GiB 偏紧：启动后约 15 秒内 `lmkd` 杀 9–14 个后台进程。
 > - 滑动列表的帧时间中位数：刚启动完 46–77 ms，空闲 3 分钟后 27–38 ms。空闲时模拟器约占一个核心的 10%。
-> - **30 分钟轻度使用未通过**：打开 330 次应用都正常，但约第 21 分钟模拟器进程消失，没有报错和崩溃报告。怀疑与内存有关，原因未查明。
+> - 30 分钟轻度使用：第一次约 21 分钟后模拟器进程消失，原因是 `Minigbm` 与 `RefCountPipe` 同开时泄漏画面（见 DESIGN 1.4）。关闭 `RefCountPipe` 后通过，打开应用 447 次，内存最高 3.15 GB。
+> - 早期 18 次关机中有 2 次卡住不退出，之后没有再出现，原因未查明。
 
 - [x] 使用锁定的单个 API 与 system image，保留完整 ramdisk 与 bootconfig。
 - [x] 验证分区正确挂载、`first_stage_init` 完成、SELinux 处于正常模式。
@@ -103,9 +104,12 @@
 
 ## M2C：软件渲染（首个产品 MVP）
 
-- [ ] 锁定实际可用的 renderer 与兼容 graphics transport（依据 M0 审计结论），明确全部 GPA backing。
+> 平板实测（`c3dc1bd`）：软件渲染冷启动加关机 5/5 成功，开机 48–61 秒，关机 8–10 秒，没有残留进程和 panic。jdb 附加、断点、变量、单步和断开全部通过。Android Studio 的界面还没有操作过，所以最后一项保留。
+
+- [x] 锁定实际可用的 renderer 与兼容 graphics transport（依据 M0 审计结论），明确全部 GPA backing。
 - [x] 验证 SurfaceFlinger 正常、`sys.boot_completed=1`、Launcher 亮屏。
-- [ ] 验证 Android Studio Run / Debug、简单 APK 安装运行与多次冷启动/退出（如 10 次无 panic/内存累积）。
+- [x] 验证简单 APK 安装运行与多次冷启动/退出（软件渲染和显卡各 5 次，另有一次开机前就因分配不到内存失败，重试成功）。
+- [ ] 在 Android Studio 界面里验证 Run / Debug。
 
 *(注：Layout Inspector 等外围 IDE 工具属于后续生态兼容测试，不阻塞 MVP 验收。)*
 
@@ -113,13 +117,14 @@
 
 ## M3：硬件图形加速调研与实现
 
-根据 M0 与 M2C 实证在以下路线中择优（不提前押注单一方案）：
+> 已实现：复用 M2C 的 transport，由 ANGLE + KosmicKrisp 用 Adreno 830 渲染，GLES 3.1，不改驱动。启用 Gunyah 时不加参数就走这条路径。数据见 DESIGN 4.3。
 
-- [ ] 复用既有无动态映射的 transport；或
-- [ ] 按实测峰值在共享 RAM 尾部配置可变大小的固定 carveout；或
-- [ ] staging / 显式 copy / host allocator 适配；或
-- [ ] 评估是否需要扩展 `Sm8750Gunyah` 内存映射能力。
-- [ ] 验证宿主机图形 API（含 TurnipMetal 作为候选实现）的 extension、fence 与渲染正确性。
+- [x] 复用既有无动态映射的 transport。固定 carveout、host allocator 适配和扩展驱动内存映射因此都不需要。
+- [x] 验证宿主机图形 API 的 fence 与渲染正确性（ETC2 正确；客户机没有 ASTC 扩展）。
+- [x] 带窗口运行、旋转、视频、相机预览和正常退出。
+- [x] 30 分钟连续使用，没有崩溃和 ANR。
+
+**遗留**：更长时间的内存增长、2 GiB 分配的偶发失败（上游 issue #1339）、点窗口关闭按钮退出。
 
 ---
 

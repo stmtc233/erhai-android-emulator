@@ -114,6 +114,8 @@
   - 4 GiB 分配时空闲内存最低只剩 123 MiB，MVP 以 2 GiB 为目标。
   - 开机约 4 小时 20 分、创建过约 180 台 VM 后再次失败：1 GiB 起每次失败，512 MiB 成功，空闲约 2.8 GiB，重启恢复。
   - 源码：64 KiB 下限是为了少占 RM 的固定堆（`GunyahMachine.cpp` 的 `Memory::allocate()`）；失败码 3 是 `KERN_NO_SPACE`，不是固定内存上限。XNU 的 `cpm_allocate()` 本可搬动普通页面，为什么仍凑不出 64 KiB 尚未查明。上游 1.3.0 没有改这部分驱动。
+  - 重启后第 78 分钟又失败一次（停在 2020 / 2048 MiB，空闲 3.1 GB），紧接着重试就成功，后面 7 次也都成功。所以失败有偶发和持续两种：偶发的重试有用，持续的只能重启。后端在失败后等 1、2、4 秒各重试一次（尚未遇到真实失败来验证）。这次实时抓取的内核日志里没有 `vm_page_find_contiguous(...)`。
+  - 已提交上游 [issue #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
   - 当前结论：不阻塞 M2A 开发，重启可以恢复。若日常使用后很快再次失败，产品化前需要改驱动，候选方向是开机早期预留内存。
 - launcher 按 API 级别强制最低 RAM（`main-common.c:1260` 起）：**API 37 为 4096 MB**，API 34–36 为 2560 MB，API 29–33 为 2048 MB。`-lowram` 可以取消下限。MVP 需要据此选择镜像或参数。
 
@@ -126,6 +128,7 @@
 - **`Minigbm` 与 `RefCountPipe` 同时开启会泄漏画面。** `RefCountPipe` 默认开启。平板上连续切换应用 1 分钟，原设置结束时占 3661 MB，只关 `RefCountPipe` 为 2575 MB（各测一次，含约 2 GiB 客户机 RAM）；换成官方的 gfxstream 库同样上涨。QEMU 已把资源释放命令全部转给渲染库。
   - 源码（gfxstream `501867e6`，按发布时间推定为 37.3.10 所用提交）：`VirtioGpuResource::Destroy()`（`host/virtio_gpu_resource.cpp:307`）调用 `closeColorBuffer()`，而它在 `RefCountPipe` 开启时直接返回（`host/frame_buffer.cpp:2296`），只等 goldfish gralloc 的通知；minigbm 不发这个通知（推断）。
   - 不是 Gunyah 后端独有：Mac mini 上未修改的官方模拟器加 HVF，用同样的 Minigbm 参数约 3.5 分钟从 4.1 GB 涨到 6.3 GB；只加 `-RefCountPipe` 后，打开 50 次应用内存在 5.2–5.4 GB 之间波动，约 10 MB 的缓冲停在 51–59 块。默认图形参数下停在 25–30 块（每种参数样本很少，只看趋势）。
+- **GLES 3.1 硬件渲染只能走 ANGLE + KosmicKrisp。** 见 4.3。
 - GICD `0x08000000`、GICR `0x080A0000` 与 QEMU 原有地址一致，可以直接使用。用 C 库启动官方内核，1/4/8 vCPU 各 5 次关机和重启，30 次全部通过，含不连续的 doorbell 编号和位于 INTID 33 的 PL011。
 - 镜像的 `virtio_pci.ko` 在 MSI-X 失败后回退到共享 INTx（反汇编结论；平板上 API 37 的 4 条 INTx 计数正常，没有中断风暴）。
 
@@ -305,6 +308,21 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 3. staging / 显式 copy；
 4. 适配 host graphics allocator；
 5. 必要时扩展 `Sm8750Gunyah` 的内存映射能力。
+
+**结论：选 1，不需要固定 carveout，也不需要改驱动。** 软件渲染所用的 transport（`virtio-gpu-pipe` + minigbm，不声明 blob 与 host-visible）原样接到宿主 GPU，客户机缓冲仍靠拷贝传输。平板实测（`c3dc1bd`，API 37、2 GiB、4 vCPU；[`m2b-avd.log`](evidence/m2b-avd.log)、[`m2b-memory.log`](evidence/m2b-memory.log)）：
+
+| 渲染方式 | 客户机 GLES | 滑动每帧中位数 | 结果 |
+| --- | --- | --- | --- |
+| `auto`：ANGLE + KosmicKrisp（Adreno 830） | 3.1 | 16–26 ms | **采用** |
+| `host`：系统 OpenGL | 3.0 | 5–16 ms | WebView 145 申请 3.1 失败后崩溃，官方模拟器也一样 |
+| `swiftshader`：软件渲染 | 3.1 | 32–53 ms（刚启动完更慢） | 可用，占 5–6 个核心 |
+
+- 30 分钟打开应用 657 次，没有崩溃和 ANR；内存由 2.6 GB 升到 3.26 GB，最高 3.3 GB。结束时仍在缓慢增长，更长时间是否封顶未知。
+- 26 张图形测试图与软件渲染相比，21 张完全一致，其余每个通道最多差 2。三种 fence 约 19 万帧全部正确，H.264 视频 300 帧全部正确。
+- 官方 `auto` 在无窗口时改用软件渲染。Gunyah 下不区分窗口，无窗口测试和日常使用走同一条路径。
+- 关闭 Vulkan 功能后，gfxstream 不再告诉 Vulkan loader 驱动在哪里，ANGLE 因此启动失败；后端补设 `VK_ICD_FILENAMES`。
+- 不能用 `-gpu host` 加环境变量强开 ANGLE：截图全黑，且显存随滚动上涨直到分配失败。正式的 `auto` 没有这两个问题。
+- 代价不变：客户机没有 Vulkan，也没有 ASTC 扩展。
 
 ## 5. 明确的非目标（Non-Goals）
 
