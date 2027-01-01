@@ -35,5 +35,6 @@ done
 
 git -C "$here" archive --prefix=erhai-android-emulator/ -o "$dir/erhai-android-emulator.tar.gz" "$commit"
 sed "s/VERSION/$version/" "$here/release/SOURCES.md" > "$dir/README.md"
-COPYFILE_DISABLE=1 tar -C "$out" -cf "$out/$name.tar" "$name"
+if tar --version | grep -q GNU; then owner="--numeric-owner --owner=0 --group=0"; else owner="--uid 0 --gid 0 --uname root --gname wheel --no-xattrs"; fi
+COPYFILE_DISABLE=1 tar $owner -C "$out" -cf "$out/$name.tar" "$name"
 ls -l "$out/$name.tar"
