@@ -51,7 +51,7 @@ arm64 下并非所有设备都走 `virtio-mmio`。目标 AVD 的参数行里有 
 | `virtio-vsock-pci` | `VirtioVsockPipe` | 1 |
 | `virtio-snd-pci` | `VirtioSndCard` | 1 |
 | `virtio-gpu-pci` | transport 为 `virtio-gpu*` 或 `VirtioGpuNativeSync` | 0（当前配置未启用） |
-| `goldfish_address_space` | 无条件，PCI 插槽 11 | 1，使用 INTx，无 MSI |
+| `goldfish_address_space` | 无条件，PCI 插槽 11；Gunyah 下不创建 | 1，使用 INTx，无 MSI |
 
 每个 virtio-pci 设备启用 MSI-X 时至少要 2 个向量，或由 guest 驱动退回 INTx。内核的 `ARM_GIC_V2M`、`ARM_GIC_V3`、`PCI_MSI` 均已启用。
 

@@ -18,5 +18,6 @@ scripts/apply.sh <external/qemu 目录>      # 提交不符时拒绝执行
 
 - 客户机重启会退出模拟器，需要重新启动；不支持快照。
 - 最多 8 个 vCPU、32 个 doorbell，RAM 必须是 2 MiB 的倍数，不支持文件后备。
+- 不创建 `goldfish_address_space` 设备，也没有 PCI 高地址窗口（原因见 [DESIGN 1.4](../docs/DESIGN.md)）。
 - 没有 MSI，所有 virtio-pci 设备共享 4 条 INTx。
 - 运行期间不能把宿主内存映射给客户机。设备要求映射时直接报错退出，所以图形要用 `-gpu swiftshader -feature Minigbm,-Vulkan,-GuestAngle`。

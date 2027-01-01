@@ -196,7 +196,7 @@ index aef6440..23bba22 100644
      } else if (hvf_enabled()) {
          qemu_hvf_start_vcpu(cpu);
 diff --git a/hw/arm/virt.c b/hw/arm/virt.c
-index 274896c..9c3c0dc 100644
+index 274896c..119d594 100644
 --- a/hw/arm/virt.c
 +++ b/hw/arm/virt.c
 @@ -43,6 +43,7 @@
@@ -308,7 +308,7 @@ index 274896c..9c3c0dc 100644
              int i;
  
              uint32_t map[] = {
-@@ -1272,12 +1299,68 @@ static void virt_build_smbios(VirtMachineState *vms)
+@@ -1272,12 +1299,72 @@ static void virt_build_smbios(VirtMachineState *vms)
      }
  }
  
@@ -330,6 +330,10 @@ index 274896c..9c3c0dc 100644
 +    vms->memmap = map;
 +    vms->gic_version = 3;
 +    vms->its = false;
++    /* Above 1 GiB only RAM: the hypervisor answers any other access with an
++     * external abort in the guest, and QEMU never sees it.
++     */
++    vms->highmem = false;
 +}
 +
 +/* Of the virtio-mmio transports only the used ones get a doorbell. */
@@ -377,7 +381,7 @@ index 274896c..9c3c0dc 100644
      virt_acpi_setup(vms);
      virt_build_smbios(vms);
  }
-@@ -1318,6 +1401,12 @@ static void machvirt_init(MachineState *machine)
+@@ -1318,6 +1405,12 @@ static void machvirt_init(MachineState *machine)
      MemoryRegion *ram = g_new(MemoryRegion, 1);
      bool firmware_loaded = bios_name || drive_get(IF_PFLASH, 0, 0);
  
@@ -390,7 +394,7 @@ index 274896c..9c3c0dc 100644
      /* We can probe only here because during property set
       * KVM is not available yet
       */
-@@ -1472,15 +1561,24 @@ static void machvirt_init(MachineState *machine)
+@@ -1472,15 +1565,24 @@ static void machvirt_init(MachineState *machine)
      fdt_add_timer_nodes(vms);
      fdt_add_cpu_nodes(vms);
  
@@ -418,6 +422,18 @@ index 274896c..9c3c0dc 100644
  
      const char *virtio_console_env =
          getenv("ANDROID_EMULATOR_USE_VIRTIO_CONSOLE");
+@@ -1508,7 +1610,10 @@ static void machvirt_init(MachineState *machine)
+             pci_create_simple(pci_bus, -1, "pci-ohci");
+     }
+ 
+-    {
++    /* Under Gunyah there is no room below 1 GiB for its 8 GiB BAR, nor a way
++     * to map host memory into it.
++     */
++    if (!gunyah_enabled()) {
+         PCIBus *pci_bus = (PCIBus*)object_resolve_path_type("", TYPE_PCI_BUS, NULL);
+         if (!pci_bus)
+             error_report("No PCI bus available to add goldfish_address_space device to.");
 diff --git a/target/arm/cpu.c b/target/arm/cpu.c
 index 9c94bd1..d4c7d12 100644
 --- a/target/arm/cpu.c
