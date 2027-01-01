@@ -20,3 +20,6 @@
 2027-01-01 22:43:28 mib=2048 pair=1 prepare=0 rc=1 | ok=0 create_s=8.90 close_s=0.01 pressure_during=1 free_first=2733 free_least=1513 free_last=1515 samples=391 | before free=2734 file=3733 anon=5437 wired=2727 comp=1243 swapouts=0 level=1 | after free=2846 file=3724 anon=5416 wired=2638 comp=1243 swapouts=0 level=1 | kernel: nothing yet
 2027-01-01 22:44:05 mib=2048 pair=1 prepare=2048 rc=1 | prepared=2048 free_while_held=654 prepare_s=1.09 ok=0 create_s=7.31 close_s=0.01 pressure_during=1 free_first=2732 free_least=1505 free_last=1505 samples=327 | before free=2710 file=3735 anon=5533 wired=2660 comp=1243 swapouts=0 level=1 | after free=2624 file=3706 anon=5546 wired=2750 comp=1243 swapouts=0 level=1 | kernel: memory: 3 after 1199 of 2048 MiB
 === end
+=== 2027-01-01 22:47:33 only 1; sizes in MiB
+2027-01-01 22:47:33 mib=2048 uptime_s=55 rc=0 | ok=1 create_s=8.06 close_s=0.06 pressure_during=1 free_first=336 free_least=103 free_last=105 samples=353 | before free=344 file=4266 anon=8555 wired=2470 comp=250 swapouts=0 level=1 | after free=2140 file=3475 anon=7004 wired=2420 comp=602 swapouts=0 level=1 | kernel: 2048 MiB in 11239 runs
+=== end
