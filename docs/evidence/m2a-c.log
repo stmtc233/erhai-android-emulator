@@ -1,0 +1,761 @@
+=== 2027-01-01 18:47:51  program=boot
+$ boot 512 MiB, 1 vCPUs, poweroff
+[    0.000000][    T0] Booting Linux on physical CPU 0x0000000000 [0x000f0480]
+[    0.000000][    T0] Linux version 6.12.81-android16-6-g4f69fc7b210c-ab16167562-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Tue Aug 25 07:36:40 UTC 2026
+[    0.000000][    T0] KASLR enabled
+[    0.000000][    T0] Machine model: gunyah-vm.c
+[    0.000000][    T0] KVM is not available. Ignoring kvm-arm.mode
+[    0.000000][    T0] earlycon: pl11 at MMIO 0x0000000009000000 (options '')
+[    0.000000][    T0] printk: legacy bootconsole [pl11] enabled
+[    0.000000][    T0] efi: UEFI not found.
+[    0.000000][    T0] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000][    T0] Zone ranges:
+[    0.000000][    T0]   DMA32    [mem 0x0000000080000000-0x000000009fffffff]
+[    0.000000][    T0]   Normal   empty
+[    0.000000][    T0] Movable zone start for each node
+[    0.000000][    T0] Early memory node ranges
+[    0.000000][    T0]   node   0: [mem 0x0000000080000000-0x000000009fffffff]
+[    0.000000][    T0] Initmem setup node 0 [mem 0x0000000080000000-0x000000009fffffff]
+[    0.000000][    T0] cma: Reserved 16 MiB at 0x000000009e600000 on node -1
+[    0.000000][    T0] psci: probing for conduit method from DT.
+[    0.000000][    T0] psci: PSCIv1.1 detected in firmware.
+[    0.000000][    T0] psci: Using standard PSCI v0.2 function IDs
+[    0.000000][    T0] psci: MIGRATE_INFO_TYPE not supported.
+[    0.000000][    T0] psci: SMC Calling Convention v1.3
+[    0.000000][    T0] 'bootconfig' found on command line, but no bootconfig found
+[    0.000000][    T0] percpu: Embedded 81 pages/cpu s169496 r131072 d31208 u331776
+[    0.000000][    T0] Detected PIPT I-cache on CPU0
+[    0.000000][    T0] CPU features: detected: Address authentication (architected QARMA5 algorithm)
+[    0.000000][    T0] CPU features: detected: GIC system register CPU interface
+[    0.000000][    T0] CPU features: detected: HCRX_EL2 register
+[    0.000000][    T0] CPU features: detected: Spectre-v4
+[    0.000000][    T0] CPU features: detected: Spectre-BHB
+[    0.000000][    T0] alternatives: applying boot alternatives
+[    0.000000][    T0] Kernel command line: console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig earlycon console=ttyAMA0 panic=-1 end=poweroff
+[    0.000000][    T0] cgroup: Disabling pressure control group feature
+[    0.000000][    T0] Unknown kernel command line parameters "end=poweroff", will be passed to user space.
+[    0.000000][    T0] random: crng init done
+[    0.000000][    T0] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000][    T0] Dentry cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000][    T0] Inode-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.000000][    T0] Built 1 zonelists, mobility grouping on.  Total pages: 131072
+[    0.000000][    T0] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000][    T0] stackdepot: disabled
+[    0.000000][    T0] software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+[    0.000000][    T0] software IO TLB: area num 1.
+[    0.000000][    T0] software IO TLB: mapped [mem 0x000000009e4c0000-0x000000009e540000] (0MB)
+[    0.000000][    T0] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000][    T0] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000][    T0] rcu: 	RCU event tracing is enabled.
+[    0.000000][    T0] rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=1.
+[    0.000000][    T0] rcu: 	RCU priority boosting: priority 1 delay 500 ms.
+[    0.000000][    T0] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000][    T0] 	Tracing variant of Tasks RCU enabled.
+[    0.000000][    T0] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000][    T0] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000][    T0] RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000][    T0] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000][    T0] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000][    T0] GICv3: 988 SPIs implemented
+[    0.000000][    T0] GICv3: 1024 Extended SPIs implemented
+[    0.000000][    T0] Root IRQ handler: gic_handle_irq
+[    0.000000][    T0] GICv3: GICv3 features: 16 PPIs, DirectLPI
+[    0.000000][    T0] GICv3: GICD_CTRL.DS=1, SCR_EL3.FIQ=0
+[    0.000000][    T0] GICv3: CPU0: found redistributor 0 region 0:0x00000000080a0000
+[    0.000000][    T0] rcu: 	Offload RCU callbacks from CPUs: 0.
+[    0.000000][    T0] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000][    T0] arch_timer: cp15 timer(s) running at 19.20MHz (virt).
+[    0.000000][    T0] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x46d987e47, max_idle_ns: 440795202767 ns
+[    0.000000][    T0] sched_clock: 56 bits at 19MHz, resolution 52ns, wraps every 4398046511078ns
+[    0.000557][    T0] arm-pv: using stolen time PV
+[    0.000898][    T0] kfence: initialized - using 524288 bytes for 63 objects at 0x(____ptrval____)-0x(____ptrval____)
+[    0.001569][    T0] Calibrating delay loop (skipped), value calculated using timer frequency.. 38.40 BogoMIPS (lpj=76800)
+[    0.002260][    T0] pid_max: default: 32768 minimum: 301
+[    0.002659][    T0] LSM: initializing lsm=capability,landlock,safesetid,selinux,bpf
+[    0.003304][    T0] landlock: Up and running.
+[    0.003580][    T0] SELinux:  Initializing.
+[    0.004058][    T0] LSM support for eBPF active
+[    0.004354][    T0] Mount-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.004868][    T0] Mountpoint-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.005526][    T1] cacheinfo: Unable to detect cache hierarchy for CPU 0
+[    0.006061][    T1] rcu: Hierarchical SRCU implementation.
+[    0.006406][    T1] rcu: 	Max phase no-delay instances is 1000.
+[    0.006940][    T1] dyndbg: Ignore empty _ddebug table in a CONFIG_DYNAMIC_DEBUG_CORE build
+[    0.007549][    T1] EFI services will not be available.
+[    0.007898][    T1] smp: Bringing up secondary CPUs ...
+[    0.008227][    T1] smp: Brought up 1 node, 1 CPU
+[    0.008525][    T1] SMP: Total of 1 processors activated.
+[    0.008864][    T1] CPU: All CPU(s) started at EL1
+[    0.009197][    T1] CPU features: detected: Branch Target Identification
+[    0.009618][    T1] CPU features: detected: Instruction cache invalidation not required for I/D coherence
+[    0.010219][    T1] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.010805][    T1] CPU features: detected: Common not Private translations
+[    0.011474][    T1] CPU features: detected: CRC32 instructions
+[    0.011931][    T1] CPU features: detected: Data cache clean to Point of Deep Persistence
+[    0.012458][    T1] CPU features: detected: Data cache clean to Point of Persistence
+[    0.012950][    T1] CPU features: detected: Data independent timing control (DIT)
+[    0.013431][    T1] CPU features: detected: E0PD
+[    0.013725][    T1] CPU features: detected: Enhanced Counter Virtualization
+[    0.014284][    T1] CPU features: detected: Enhanced Privileged Access Never
+[    0.014770][    T1] CPU features: detected: Enhanced Virtualization Traps
+[    0.015197][    T1] CPU features: detected: Generic authentication (architected QARMA5 algorithm)
+[    0.015754][    T1] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.016223][    T1] CPU features: detected: LSE atomic instructions
+[    0.016615][    T1] CPU features: detected: Privileged Access Never
+[    0.017010][    T1] CPU features: detected: Random Number Generator
+[    0.017412][    T1] CPU features: detected: Speculation barrier (SB)
+[    0.017822][    T1] CPU features: detected: TLB range maintenance instructions
+[    0.018288][    T1] CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+[    0.018796][    T1] alternatives: applying system-wide alternatives
+[    0.021149][    T1] CPU features: detected: Hardware dirty bit management on CPU0
+[    0.021925][    T1] Memory: 451200K/524288K available (19520K kernel code, 2406K rwdata, 14672K rodata, 4736K init, 658K bss, 54268K reserved, 16384K cma-reserved)
+[    0.023058][    T1] setend instruction emulation is not supported on this system
+[    0.023556][    T1] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.024229][    T1] futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    0.024764][    T1] 22208 pages in range for non-PLT usage
+[    0.024764][    T1] 513728 pages in range for PLT usage
+[    0.025136][    T1] pinctrl core: initialized pinctrl subsystem
+[    0.025988][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+[    0.026697][    T1] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.027249][    T1] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    0.027984][    T1] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.028707][    T1] audit: initializing netlink subsys (disabled)
+[    0.029117][   T28] audit: type=2000 audit(0.024:1): state=initialized audit_enabled=0 res=1
+[    0.036389][    T1] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.036390][    T1] thermal_sys: Registered thermal governor 'step_wise'
+[    0.036825][    T1] thermal_sys: Registered thermal governor 'user_space'
+[    0.037256][    T1] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.037704][    T1] cpuidle: using governor menu
+[    0.038495][    T1] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.038979][    T1] ASID allocator initialised with 65536 entries
+[    0.039394][    T1] Serial: AMBA PL011 UART driver
+[    0.039824][    T1] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.040444][    T1] printk: legacy console [ttyAMA0] enabled
+[    0.040444][    T1] printk: legacy console [ttyAMA0] enabled
+[    0.041059][    T1] printk: legacy bootconsole [pl11] disabled
+[    0.041059][    T1] printk: legacy bootconsole [pl11] disabled
+[    0.046005][    T1] iommu: Default domain type: Translated
+[    0.046279][    T1] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.049773][    T1] SCSI subsystem initialized
+[    0.049991][    T1] usbcore: registered new interface driver usbfs
+[    0.050268][    T1] usbcore: registered new interface driver hub
+[    0.050538][    T1] usbcore: registered new device driver usb
+[    0.050809][    T1] mc: Linux media interface: v0.10
+[    0.051036][    T1] videodev: Linux video capture interface: v2.00
+[    0.051311][    T1] EDAC MC: Ver: 3.0.0
+[    0.053722][    T1] scmi_core: SCMI protocol bus registered
+[    0.053994][    T1] Advanced Linux Sound Architecture Driver Initialized.
+[    0.054391][    T1] clocksource: Switched to clocksource arch_sys_counter
+[    0.058095][    T1] VFS: Disk quotas dquot_6.6.0
+[    0.058307][    T1] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.058783][    T1] NET: Registered PF_INET protocol family
+[    0.059043][    T1] IP idents hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.059479][    T1] tcp_listen_portaddr_hash hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    0.059882][    T1] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.060255][    T1] TCP established hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.060638][    T1] TCP bind hash table entries: 4096 (order: 5, 131072 bytes, linear)
+[    0.061074][    T1] TCP: Hash tables configured (established 4096 bind 4096)
+[    0.061391][    T1] UDP hash table entries: 256 (order: 1, 8192 bytes, linear)
+[    0.061715][    T1] UDP-Lite hash table entries: 256 (order: 1, 8192 bytes, linear)
+[    0.062064][    T1] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.062349][    T1] NET: Registered PF_XDP protocol family
+[    0.062642][    T1] PCI: CLS 0 bytes, default 64
+[    0.062878][   T13] Trying to unpack rootfs image as initramfs...
+[    0.063262][   T13] Freeing initrd memory: 504K
+[    0.063484][    T1] kvm [1]: HYP mode not available
+[    0.071645][    T1] Initialise system trusted keyrings
+[    0.071887][    T1] workingset: timestamp_bits=46 max_order=17 bucket_order=0
+[    0.072274][    T1] fuse: init (API version 7.41)
+[    0.080314][    T1] Key type asymmetric registered
+[    0.080534][    T1] Asymmetric key parser 'x509' registered
+[    0.080824][    T1] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 241)
+[    0.081278][    T1] io scheduler mq-deadline registered
+[    0.081511][    T1] io scheduler kyber registered
+[    0.081724][    T1] io scheduler bfq registered
+[    0.082078][    T1] printk: legacy console [ttynull0] enabled
+[    0.082820][    T1] brd: module loaded
+[    0.083666][    T1] loop: module loaded
+[    0.083959][    T1] wireguard: WireGuard 1.0.0 loaded. See www.wireguard.com for information.
+[    0.084322][    T1] wireguard: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+[    0.084854][    T1] tun: Universal TUN/TAP device driver, 1.6
+[    0.085121][    T1] VFIO - User Level meta-driver version: 0.3
+[    0.085407][    T1] usbcore: registered new interface driver uas
+[    0.085670][    T1] usbcore: registered new interface driver usb-storage
+[    0.085981][    T1] usbcore: registered new interface driver xpad
+[    0.086379][    T1] gspca_main: v2.14.0 registered
+[    0.086648][    T1] usbcore: registered new interface driver uvcvideo
+[    0.086932][    T1] device-mapper: uevent: version 1.0.3
+[    0.087172][    T1] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@lists.linux.dev
+[    0.087621][    T1] sdhci: Secure Digital Host Controller Interface driver
+[    0.087916][    T1] sdhci: Copyright(c) Pierre Ossman
+[    0.088170][    T1] sdhci-pltfm: SDHCI platform and OF driver helper
+[    0.088532][    T1] SMCCC: SOC_ID: ARCH_SOC_ID not implemented, skipping ....
+[    0.088853][    T1] hid: raw HID events driver (C) Jiri Kosina
+[    0.089231][    T1] usbcore: registered new interface driver usbhid
+[    0.089509][    T1] usbhid: USB HID core driver
+[    0.089717][    T1] ashmem: Using Rust implementation.
+[    0.089791][    T1] usbcore: registered new interface driver snd-usb-audio
+[    0.090345][    T1] GACT probability on
+[    0.090554][    T1] Mirror/redirect action on
+[    0.090752][    T1] netem: version 1.3
+[    0.090925][    T1] u32 classifier
+[    0.091079][    T1]     input device check on
+[    0.091275][    T1]     Actions configured
+[    0.091514][    T1] xt_time: kernel timezone is -0000
+[    0.091759][    T1] ipip: IPv4 and MPLS over IPv4 tunneling driver
+[    0.092066][    T1] gre: GRE over IPv4 demultiplexor driver
+[    0.092321][    T1] ip_gre: GRE over IPv4 tunneling driver
+[    0.092641][    T1] IPv4 over IPsec tunneling driver
+[    0.092897][    T1] Initializing XFRM netlink socket
+[    0.093121][    T1] IPsec XFRM device driver
+[    0.093320][    T1] NET: Registered PF_INET6 protocol family
+[    0.093681][    T1] Segment Routing with IPv6
+[    0.093874][    T1] In-situ OAM (IOAM) with IPv6
+[    0.094084][    T1] mip6: Mobile IPv6
+[    0.094400][    T1] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    0.094759][    T1] ip6_gre: GRE over IPv6 tunneling driver
+[    0.095035][    T1] NET: Registered PF_PACKET protocol family
+[    0.095284][    T1] NET: Registered PF_KEY protocol family
+[    0.095530][    T1] NET: Registered PF_VSOCK protocol family
+[    0.096779][    T1] registered taskstats version 1
+[    0.097042][    T1] Loading compiled-in X.509 certificates
+[    0.097528][    T1] Loaded X.509 cert 'Build time autogenerated kernel key: b690512830b8e889da41c3f7d67fe774a693da17'
+[    0.099213][    T1] page_owner is disabled
+[    0.099414][    T1] Key type .fscrypt registered
+[    0.099617][    T1] Key type fscrypt-provisioning registered
+[    0.102756][    T1] clk: Disabling unused clocks
+[    0.103014][    T1] PM: genpd: Disabling unused power domains
+[    0.103270][    T1] ALSA device list:
+[    0.103437][    T1]   No soundcards found.
+[    0.103805][    T1] Freeing unused kernel memory: 4736K
+[    0.104061][    T1] Run /init as init process
+init: start Linux 6.12.81-android16-6-g4f69fc7b210c-ab16167562-4k #1 SMP PREEMPT Tue Aug 25 07:36:40 UTC 2026 aarch64
+init: cpus=1 pagesize=4096
+init: MemTotal:         475260 kB
+init: 20 sleeps of 20 ms: min 20.07 max 20.13 ms
+init: loaded /virtio_mmio.ko
+[    0.530823][    T1] virtio_blk virtio0: 1/0/0 default/read/poll queues
+[    0.531670][    T1] virtio_blk virtio0: [vda] 32768 512-byte logical blocks (16.8 MB/16.0 MiB)
+init: loaded /virtio_blk.ko
+init: disk 16777216 of 16777216 bytes in 37.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+init: read-only: 1
+init:            CPU0       
+init:  11:        112     GICv3  27 Level     arch_timer
+init:  13:          0     GICv3  33 Edge      uart-pl011
+init:  14:         14     GICv3  94 Edge      virtio0
+init: IPI0:         0       Rescheduling interrupts
+init: IPI1:         0       Function call interrupts
+init: IPI2:         0       CPU stop interrupts
+init: IPI3:         0       CPU stop NMIs
+init: IPI4:         0       Timer broadcast interrupts
+init: IPI5:         0       IRQ work interrupts
+init: IPI6:         0       CPU backtrace interrupts
+init: IPI7:         0       KGDB roundup interrupts
+init: Err:          0
+init: done, poweroff
+[    0.712686][    T1] reboot: Power down
+started 5868 ms, first line 5873, init done 6577, end 6665 | disk requests=26 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 2153 MiB, wired 1901 MiB | after: free 2050 MiB, wired 1950 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:48:46  program=boot
+$ boot 512 MiB, 1 vCPUs, poweroff
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 27.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 5643 ms, first line 5648, init done 6353, end 6433 | disk requests=25 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1845 MiB, wired 1977 MiB | after: free 1887 MiB, wired 1933 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:48:55  program=boot
+$ boot 512 MiB, 1 vCPUs, poweroff
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 28.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2922 ms, first line 2926, init done 3626, end 3705 | disk requests=27 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1887 MiB, wired 1932 MiB | after: free 1849 MiB, wired 1940 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:49:01  program=boot
+$ boot 512 MiB, 1 vCPUs, poweroff
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 21.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 4340 ms, first line 4345, init done 5047, end 5127 | disk requests=25 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1798 MiB, wired 2001 MiB | after: free 1832 MiB, wired 2019 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:49:08  program=boot
+$ boot 512 MiB, 1 vCPUs, poweroff
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 29.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2300 ms, first line 2305, init done 3020, end 3099 | disk requests=26 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1803 MiB, wired 1983 MiB | after: free 1871 MiB, wired 1993 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:49:13  program=boot
+$ boot 512 MiB, 1 vCPUs, poweroff
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 28.2 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 5288 ms, first line 5293, init done 5997, end 6078 | disk requests=24 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1864 MiB, wired 1954 MiB | after: free 1886 MiB, wired 1922 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:49:22  program=boot
+$ boot 512 MiB, 1 vCPUs, reboot
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 29.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 6734 ms, first line 6739, init done 7453, end 7531 | disk requests=25 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1872 MiB, wired 1954 MiB | after: free 1939 MiB, wired 1919 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:49:31  program=boot
+$ boot 512 MiB, 1 vCPUs, reboot
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 31.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 5038 ms, first line 5043, init done 5761, end 5838 | disk requests=26 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1912 MiB, wired 1913 MiB | after: free 1901 MiB, wired 1930 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:49:39  program=boot
+$ boot 512 MiB, 1 vCPUs, reboot
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 37.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 4038 ms, first line 4044, init done 4757, end 4936 | disk requests=25 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1871 MiB, wired 1917 MiB | after: free 1902 MiB, wired 1926 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:49:47  program=boot
+$ boot 512 MiB, 1 vCPUs, reboot
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 32.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3379 ms, first line 3385, init done 4098, end 4223 | disk requests=24 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1915 MiB, wired 1903 MiB | after: free 1903 MiB, wired 1907 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:49:53  program=boot
+$ boot 512 MiB, 1 vCPUs, reboot
+init: cpus=1 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 38.5 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2927 ms, first line 2932, init done 3645, end 3803 | disk requests=26 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1919 MiB, wired 1903 MiB | after: free 1911 MiB, wired 1892 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:49:59  program=boot
+$ boot 512 MiB, 4 vCPUs, poweroff
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 33.2 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2979 ms, first line 2984, init done 3762, end 3927 | disk requests=32 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1872 MiB, wired 1939 MiB | after: free 1896 MiB, wired 1904 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:50:05  program=boot
+$ boot 512 MiB, 4 vCPUs, poweroff
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 33.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3304 ms, first line 3310, init done 4098, end 4331 | disk requests=30 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1874 MiB, wired 1939 MiB | after: free 1887 MiB, wired 1932 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:50:12  program=boot
+$ boot 512 MiB, 4 vCPUs, poweroff
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 33.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3004 ms, first line 3009, init done 3791, end 3991 | disk requests=30 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1880 MiB, wired 1933 MiB | after: free 1875 MiB, wired 1932 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:50:18  program=boot
+$ boot 512 MiB, 4 vCPUs, poweroff
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 33.2 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2935 ms, first line 2940, init done 3721, end 3925 | disk requests=31 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1894 MiB, wired 1905 MiB | after: free 1887 MiB, wired 1910 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:50:24  program=boot
+$ boot 512 MiB, 4 vCPUs, poweroff
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 32.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2817 ms, first line 2825, init done 3604, end 3811 | disk requests=30 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1881 MiB, wired 1918 MiB | after: free 1826 MiB, wired 1974 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 18:50:30  program=boot
+$ boot 512 MiB, 4 vCPUs, reboot
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 38.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2941 ms, first line 2947, init done 3730, end 3973 | disk requests=33 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1820 MiB, wired 1994 MiB | after: free 1920 MiB, wired 1894 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:50:36  program=boot
+$ boot 512 MiB, 4 vCPUs, reboot
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 36.1 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3780 ms, first line 3786, init done 4579, end 4807 | disk requests=31 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1846 MiB, wired 1983 MiB | after: free 1899 MiB, wired 1942 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:50:43  program=boot
+$ boot 512 MiB, 4 vCPUs, reboot
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 38.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3256 ms, first line 3261, init done 4047, end 4217 | disk requests=28 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1917 MiB, wired 1905 MiB | after: free 1906 MiB, wired 1929 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:50:50  program=boot
+$ boot 512 MiB, 4 vCPUs, reboot
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 38.1 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3207 ms, first line 3213, init done 4004, end 4233 | disk requests=27 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1917 MiB, wired 1905 MiB | after: free 1924 MiB, wired 1894 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:50:56  program=boot
+$ boot 512 MiB, 4 vCPUs, reboot
+init: cpus=4 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 38.1 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2980 ms, first line 2986, init done 3767, end 3978 | disk requests=28 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1914 MiB, wired 1904 MiB | after: free 1906 MiB, wired 1906 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:02  program=boot
+$ boot 512 MiB, 8 vCPUs, poweroff
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 36.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3269 ms, first line 3276, init done 4155, end 4371 | disk requests=31 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1872 MiB, wired 1951 MiB | after: free 1907 MiB, wired 1904 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:09  program=boot
+$ boot 512 MiB, 8 vCPUs, poweroff
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 37.2 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3008 ms, first line 3014, init done 3899, end 4078 | disk requests=32 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1826 MiB, wired 1950 MiB | after: free 1845 MiB, wired 1930 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:15  program=boot
+$ boot 512 MiB, 8 vCPUs, poweroff
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 36.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2970 ms, first line 2975, init done 3853, end 4051 | disk requests=33 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1855 MiB, wired 1906 MiB | after: free 1847 MiB, wired 1929 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:21  program=boot
+$ boot 512 MiB, 8 vCPUs, poweroff
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 40.2 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2790 ms, first line 2795, init done 3684, end 3935 | disk requests=31 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1846 MiB, wired 1906 MiB | after: free 1759 MiB, wired 1981 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:27  program=boot
+$ boot 512 MiB, 8 vCPUs, poweroff
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 37.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2621 ms, first line 2626, init done 3506, end 3741 | disk requests=33 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1785 MiB, wired 1954 MiB | after: free 1846 MiB, wired 1895 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:33  program=boot
+$ boot 512 MiB, 8 vCPUs, reboot
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 37.2 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3031 ms, first line 3036, init done 3915, end 4121 | disk requests=30 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1848 MiB, wired 1906 MiB | after: free 1844 MiB, wired 1911 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:40  program=boot
+$ boot 512 MiB, 8 vCPUs, reboot
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 31.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3084 ms, first line 3090, init done 3964, end 4140 | disk requests=32 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1814 MiB, wired 1941 MiB | after: free 1861 MiB, wired 1895 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:46  program=boot
+$ boot 512 MiB, 8 vCPUs, reboot
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 38.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 3127 ms, first line 3131, init done 4003, end 4158 | disk requests=31 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1833 MiB, wired 1920 MiB | after: free 1852 MiB, wired 1929 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:52  program=boot
+$ boot 512 MiB, 8 vCPUs, reboot
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 37.1 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2948 ms, first line 2955, init done 3832, end 4019 | disk requests=30 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1891 MiB, wired 1903 MiB | after: free 1882 MiB, wired 1928 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:51:58  program=boot
+$ boot 512 MiB, 8 vCPUs, reboot
+init: cpus=8 pagesize=4096
+init: disk 16777216 of 16777216 bytes in 37.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+started 2930 ms, first line 2935, init done 3815, end 4046 | disk requests=33 rings: uart=0 disk=14 | other accesses=0 | pressure 1
+PASS
+rc=0 | before: free 1892 MiB, wired 1903 MiB | after: free 1890 MiB, wired 1906 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:52:12  program=vcpu
+$ vcpu high 0x800000000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x800000000
+exit 3
+FAILED c/vcpu.c:269: reads == 2 && writes == 1 && e.reason == GUNYAH_EXIT_OFF
+rc=1 | before: free 207 MiB, wired 3723 MiB | after: free 64 MiB, wired 3956 MiB
+kernel: 3 machines; other driver messages: none
+
+=== 2027-01-01 18:52:18  program=vcpu
+$ vcpu race 2000 3000 5000
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=2003 with_pending_answer=0 answer_changed=0 | exit=3
+kick until out of the guest: n=2000 min=3.4 p50=10.9 p99=214.2 p99.9=305.6 max=353.8 us | lost=0 | moved out of the entry=70
+PASS
+rc=0 | before: free 2111 MiB, wired 1904 MiB | after: free 2135 MiB, wired 1892 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:52:23  program=vcpu
+$ vcpu pause 8 100
+interrupts sent and seen: 394
+guest: rounds=414 register_mismatches=0 sequence_gaps=0 | None=1515 with_pending_answer=0 answer_changed=0 | exit=3
+pause_all: n=100 min=60.5 p50=132.4 p99=296.2 p99.9=296.2 max=296.2 us | lost=0 | moved out of the entry=0
+PASS
+rc=0 | before: free 2103 MiB, wired 1939 MiB | after: free 2133 MiB, wired 1893 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:52:43  program=vcpu
+$ vcpu high 0x0
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+READ 0x0, 4 bytes, 0x0
+guest: read back = 0xcafef00d
+WRITE 0x0, 4 bytes, 0x87651234
+guest: 32-bit accesses done = 0x1
+READ 0x0, 8 bytes, 0x0
+guest: read back = 0x1122334455667788
+exit 3
+0x0: MMIO, all exits as they should be
+PASS
+rc=0 | before: free 2090 MiB, wired 1941 MiB | after: free 2130 MiB, wired 1893 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:52:47  program=vcpu
+$ vcpu high 0x10000000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+READ 0x10000000, 4 bytes, 0x0
+guest: read back = 0xcafef00d
+WRITE 0x10000000, 4 bytes, 0x87651234
+guest: 32-bit accesses done = 0x1
+READ 0x10000000, 8 bytes, 0x0
+guest: read back = 0x1122334455667788
+exit 3
+0x10000000: MMIO, all exits as they should be
+PASS
+rc=0 | before: free 2094 MiB, wired 1941 MiB | after: free 2128 MiB, wired 1907 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:52:52  program=vcpu
+$ vcpu high 0x3eff0000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+READ 0x3eff0000, 4 bytes, 0x0
+guest: read back = 0xcafef00d
+WRITE 0x3eff0000, 4 bytes, 0x87651234
+guest: 32-bit accesses done = 0x1
+READ 0x3eff0000, 8 bytes, 0x0
+guest: read back = 0x1122334455667788
+exit 3
+0x3eff0000: MMIO, all exits as they should be
+PASS
+rc=0 | before: free 2115 MiB, wired 1904 MiB | after: free 2103 MiB, wired 1929 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:52:56  program=vcpu
+$ vcpu high 0x3f000000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+READ 0x3f000000, 4 bytes, 0x0
+guest: read back = 0xcafef00d
+WRITE 0x3f000000, 4 bytes, 0x87651234
+guest: 32-bit accesses done = 0x1
+READ 0x3f000000, 8 bytes, 0x0
+guest: read back = 0x1122334455667788
+exit 3
+0x3f000000: MMIO, all exits as they should be
+PASS
+rc=0 | before: free 2116 MiB, wired 1904 MiB | after: free 2105 MiB, wired 1929 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:53:00  program=vcpu
+$ vcpu high 0x3ffffff0
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+READ 0x3ffffff0, 4 bytes, 0x0
+guest: read back = 0xcafef00d
+WRITE 0x3ffffff0, 4 bytes, 0x87651234
+guest: 32-bit accesses done = 0x1
+READ 0x3ffffff0, 8 bytes, 0x0
+guest: read back = 0x1122334455667788
+exit 3
+0x3ffffff0: MMIO, all exits as they should be
+PASS
+rc=0 | before: free 2099 MiB, wired 1918 MiB | after: free 2111 MiB, wired 1906 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:53:04  program=vcpu
+$ vcpu high 0x40000000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: read back = 0x0
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x40000000
+exit 3
+0x40000000: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2086 MiB, wired 1942 MiB | after: free 2090 MiB, wired 1925 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:53:08  program=vcpu
+$ vcpu high 0x40001000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x40001000
+exit 3
+0x40001000: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2079 MiB, wired 1953 MiB | after: free 2126 MiB, wired 1911 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 18:53:13  program=vcpu
+$ vcpu high 0x40100000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x40100000
+exit 3
+0x40100000: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2113 MiB, wired 1904 MiB | after: free 2106 MiB, wired 1929 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 18:53:17  program=vcpu
+$ vcpu high 0x40600000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x40600000
+exit 3
+0x40600000: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2120 MiB, wired 1904 MiB | after: free 2104 MiB, wired 1929 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 18:53:21  program=vcpu
+$ vcpu high 0x50000000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x50000000
+exit 3
+0x50000000: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2112 MiB, wired 1905 MiB | after: free 2124 MiB, wired 1893 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:53:25  program=vcpu
+$ vcpu high 0x7ffffff0
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x7ffffff0
+exit 3
+0x7ffffff0: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2096 MiB, wired 1939 MiB | after: free 2103 MiB, wired 1926 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:53:29  program=vcpu
+$ vcpu high 0x84000000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x84000000
+exit 3
+0x84000000: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2081 MiB, wired 1943 MiB | after: free 2063 MiB, wired 1929 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:53:33  program=vcpu
+$ vcpu high 0x100000000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x100000000
+exit 3
+0x100000000: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2051 MiB, wired 1905 MiB | after: free 2030 MiB, wired 1929 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:53:37  program=vcpu
+$ vcpu high 0x800000000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0x800000000
+exit 3
+0x800000000: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2039 MiB, wired 1905 MiB | after: free 2055 MiB, wired 1893 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:53:42  program=vcpu
+$ vcpu high 0xf00000000
+guest: ID_AA64MMFR0_EL1 = 0x100010000f001021
+guest: ESR_EL1 = 0x96000010
+guest: FAR_EL1 = 0xf00000000
+exit 3
+0xf00000000: ABORT in the guest, nothing for the host
+PASS
+rc=0 | before: free 2017 MiB, wired 1939 MiB | after: free 2051 MiB, wired 1894 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:53:55  program=vcpu
+$ vcpu race 50000 3000 5000
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=50002 with_pending_answer=0 answer_changed=0 | exit=3
+kick until out of the guest: n=50000 min=3.2 p50=14.2 p99=211.0 p99.9=224.5 max=345.8 us | lost=0 | moved out of the entry=1201
+PASS
+rc=0 | before: free 2034 MiB, wired 1905 MiB | after: free 2019 MiB, wired 1940 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 18:54:05  program=vcpu
+$ vcpu pause 8 1000
+interrupts sent and seen: 3890
+guest: rounds=4040 register_mismatches=0 sequence_gaps=0 | None=14390 with_pending_answer=0 answer_changed=0 | exit=3
+pause_all: n=1000 min=52.9 p50=105.0 p99=175.4 p99.9=528.1 max=528.1 us | lost=0 | moved out of the entry=0
+PASS
+rc=0 | before: free 2045 MiB, wired 1904 MiB | after: free 2020 MiB, wired 1942 MiB
+kernel: 2 machines; other driver messages: none
+

@@ -18,6 +18,11 @@ done
 "$bin/aarch64-linux-android35-clang" -static -O2 -Wall -Wextra guest/init.c -o target/guest/init
 "$bin/llvm-strip" target/guest/init
 
+library=../../src/gunyah/gunyah-vm.c   # the C library and its tests: target/boot, target/vcpu
+cc -std=c99 -Wall -Wextra -O2 c/boot.c $library -framework IOKit -o target/boot
+cc -std=c99 -Wall -Wextra -O2 -DGUNYAH_TEST_WIDEN c/vcpu.c c/guest.S $library -framework IOKit -o target/vcpu
+codesign -f -s - --entitlements hypervisor.entitlements target/boot target/vcpu
+
 cargo build --release
 cp target/release/gunyah-tests target/unsigned
 codesign -f -s - target/unsigned

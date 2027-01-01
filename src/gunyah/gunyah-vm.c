@@ -468,6 +468,7 @@ extern const char gunyah_enter_trap[], gunyah_enter_out[];
 
 #ifdef GUNYAH_TEST_WIDEN    /* tests only: turns of a loop that make the window wide enough to hit */
 uint64_t gunyah_test_widen;
+uint64_t gunyah_test_moved;  /* threads that the handler moved */
 #define WIDEN \
     "adrp   x8, _gunyah_test_widen@PAGE\n" \
     "ldr    x8, [x8, _gunyah_test_widen@PAGEOFF]\n" \
@@ -511,6 +512,9 @@ static void on_kick(int signal, siginfo_t *info, void *context)
     const uintptr_t pc = (uintptr_t)__darwin_arm_thread_state64_get_pc(*state);
     if (pc >= (uintptr_t)gunyah_enter && pc <= (uintptr_t)gunyah_enter_trap) {
         __darwin_arm_thread_state64_set_pc_fptr(*state, (void *)(uintptr_t)gunyah_enter_out);
+#ifdef GUNYAH_TEST_WIDEN
+        __atomic_fetch_add(&gunyah_test_moved, 1, __ATOMIC_RELAXED);
+#endif
     }
 }
 

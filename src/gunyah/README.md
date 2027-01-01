@@ -17,7 +17,7 @@ cc -std=c99 -Wall -Wextra -c gunyah-vm.c     # 链接时加 -framework IOKit
 | image | 4 MiB：跳板 2 MiB，RM 设备树 2 MiB | 2 MiB | 1 GiB + 2 MiB 到 64 GiB |
 | RAM | 2 MiB 的倍数 | 2 MiB | 同上 |
 
-四者不能重叠。1 GiB 处的一页归 RM。1 GiB 以下、GIC 以外的访问都作为 MMIO 交给调用方。GIC 的对齐是 GICv3 架构的要求；参考 crate 把 GICD 紧贴在 GICR 下面，这只是它的习惯。
+四者不能重叠。1 GiB 处的一页归 RM。1 GiB 以下、GIC 以外的访问都作为 MMIO 交给调用方。**1 GiB 及以上没有映射的地址不会退出到宿主**：客户机收到同步外部中止（实测到 `0x3ffffff0` 正常，`0x40000000` 起全部中止，包括 32 GiB 和 60 GiB），所以设备和 PCI 窗口都必须放在 1 GiB 以下。GIC 的对齐是 GICv3 架构的要求；参考 crate 把 GICD 紧贴在 GICR 下面，这只是它的习惯：QEMU `virt` 的 GICD `0x08000000`、GICR `0x080a0000` 实测可用。
 
 guest 不能用带回写的指令（如 `str x0, [x1], #8`）访问 GIC 或 MMIO，否则该 vCPU 的 `Run` 返回 `0xe00002c7`。
 

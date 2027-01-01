@@ -147,3 +147,6 @@
 === 2027-01-01 18:41:50 only 1; sizes in MiB
 2027-01-01 18:41:50 mib=2048 uptime_s=1097 rc=0 | ok=1 create_s=15.39 close_s=0.06 pressure_during=1 free_first=3016 free_least=1521 free_last=1521 samples=668 | before free=3015 file=4826 anon=6186 wired=2076 comp=187 swapouts=0 level=1 | after free=3549 file=4728 anon=6169 wired=1900 comp=187 swapouts=0 level=1 | kernel: 2048 MiB in 15651 runs
 === end
+=== 2027-01-01 18:52:08 only 1; sizes in MiB
+2027-01-01 18:52:08 mib=2048 uptime_s=1715 rc=0 | ok=1 create_s=7.71 close_s=0.07 pressure_during=1 free_first=2990 free_least=1158 free_last=1158 samples=340 | before free=2990 file=5321 anon=6326 wired=1917 comp=186 swapouts=0 level=1 | after free=3174 file=5100 anon=6291 wired=1928 comp=186 swapouts=0 level=1 | kernel: 64 MiB in 900 runs; 4 MiB in 57 runs; 2048 MiB in 14825 runs
+=== end

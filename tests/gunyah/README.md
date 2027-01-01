@@ -19,6 +19,16 @@ MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
 ./memory.py ../../docs/evidence/LOG sweep 10
 ```
 
+C 库 `src/gunyah` 的测试在 `c/`，不经过 Rust crate：
+
+```sh
+./c/files.py target/linux-files 512
+./run.sh LOG boot target/linux-files 512 8 poweroff full
+./run.sh LOG vcpu race 50000 3000 5000
+./run.sh LOG vcpu pause 8 1000
+./run.sh LOG vcpu high 0x800000000
+```
+
 `run.sh` 把输出追加到 `docs/evidence/LOG`，并在驱动报告异常时以 3 退出，此时不要继续。命令的含义见 `src/main.rs`（`signed`）、`src/bin/irq.rs`（`irq`）和 `src/bin/linux.rs`（`linux`）开头。`irq` 的 guest 在 `guest/`，用 Android NDK 的 clang 与 lld 编译，开启 MMU 和缓存。
 
 `src/guest.s` 里的 `enter` 是不改驱动就能消除信号丢失的入口：检查标志与 `svc` 在同一段代码里，信号处理函数发现线程停在这一段时，把 PC 移到出口。QEMU 后端可以照搬这个做法。
