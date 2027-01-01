@@ -1,0 +1,5 @@
+--- a/android/scripts/unix/gen-android-sdk-toolchain.sh
++++ b/android/scripts/unix/gen-android-sdk-toolchain.sh
+@@ -785 +785 @@
+-    OSX_SDK_SUPPORTED="13.3 15.2 15.5 26.0 26.2 26.4"
++    OSX_SDK_SUPPORTED="13.3 15.2 15.5 26.0 26.2 26.4 26.5"

@@ -1,0 +1,151 @@
+## files only in official / only in build
+< ./._LICENSE
+< ./._NOTICE.csv
+< ./._NOTICE.txt
+< ./._source.properties
+< ./lib64/libprotobuf.dylib
+## Qt
+official: Qt 6.5.3 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 13.1.6 (clang-1316.0.21.2.5))
+build:    Qt 6.5.3 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 13.1.6 (clang-1316.0.21.2.5))
+## emulator: official minos 11.0 sdk 13.3 9181536 B, build minos 11.0 sdk 26.5 9134272 B; otool -L differs; nm -u +3 -6
+10d9
+< /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices (compatibility version 1.0.0)
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZNSt3__16localeC1Ev
+> __ZTVNSt3__115basic_streambufIcNS_11char_traitsIcEEEE
+## qemu/darwin-aarch64/qemu-system-aarch64: official minos 11.0 sdk 13.3 60267808 B, build minos 11.0 sdk 26.5 59904992 B; otool -L same; nm -u +2 -6
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKc
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZTVNSt3__115basic_streambufIcNS_11char_traitsIcEEEE
+< _log2f
+> _setbuf
+## qemu/darwin-aarch64/qemu-system-aarch64-headless: official minos 11.0 sdk 13.3 50261264 B, build minos 11.0 sdk 26.5 49987456 B; otool -L same; nm -u +2 -7
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKc
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZTVNSt3__115basic_streambufIcNS_11char_traitsIcEEEE
+< _log2f
+## lib64/libabseil_dll.dylib: official minos 11.0 sdk 13.3 1002096 B, build minos 11.0 sdk 26.5 986448 B; otool -L same; nm -u +4 -6
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKc
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZNSt3__16localeC1Ev
+> __ZTVNSt3__115basic_streambufIcNS_11char_traitsIcEEEE
+< _frexpl
+## lib64/libandroid-emu-agents.dylib: official minos 11.0 sdk 13.3 76672 B, build minos 11.0 sdk 26.5 57544 B; otool -L same; nm -u +0 -0
+## lib64/libandroid-emu-base-logging.dylib: official minos 11.0 sdk 13.3 122528 B, build minos 11.0 sdk 26.5 103696 B; otool -L same; nm -u +7 -4
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZNSt3__16locale7classicEv
+> __ZNSt3__16localeC1ERKS0_
+> __ZNSt3__16localeC1Ev
+> __ZNSt3__16localeaSERKS0_
+## lib64/libandroid-emu-curl.dylib: official minos 11.0 sdk 13.3 3092048 B, build minos 11.0 sdk 26.5 3075336 B; otool -L same; nm -u +0 -0
+## lib64/libandroid-emu-metrics.dylib: official minos 11.0 sdk 13.3 6966928 B, build minos 11.0 sdk 26.5 6950816 B; otool -L same; nm -u +6 -4
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZNSt3__16locale7classicEv
+> __ZNSt3__16localeC1Ev
+> __ZNSt3__16localeaSERKS0_
+> __ZNSt3__18ios_base5imbueERKNS_6localeE
+## lib64/libandroid-emu-protos.dylib: official minos 11.0 sdk 13.3 941840 B, build minos 11.0 sdk 26.5 924216 B; otool -L same; nm -u +0 -1
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+## lib64/libandroid-emu-shared.dylib: official minos 11.0 sdk 13.3 5065024 B, build minos 11.0 sdk 26.5 5059784 B; otool -L differs; nm -u +2 -8
+9d8
+< /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices (compatibility version 1.0.0)
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEPKc
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZTVNSt3__115basic_streambufIcNS_11char_traitsIcEEEE
+## lib64/libandroid-emu-tracing.dylib: official minos 11.0 sdk 13.3 138896 B, build minos 11.0 sdk 26.5 119840 B; otool -L same; nm -u +3 -2
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZNSt3__16localeC1Ev
+> __ZTVNSt3__115basic_streambufIcNS_11char_traitsIcEEEE
+> _setbuf
+## lib64/libemugl_common.dylib: official minos 11.0 sdk 13.3 113840 B, build minos 11.0 sdk 26.5 94696 B; otool -L same; nm -u +0 -2
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+## lib64/libgfxstream_backend.dylib: official minos 11.0 sdk 13.3 16466208 B, build minos 11.0 sdk 26.5 16498808 B; otool -L same; nm -u +2 -10
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEPKc
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKc
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+## lib64/libglib2_darwin-aarch64.dylib: official minos 11.0 sdk 13.3 1337968 B, build minos 11.0 sdk 26.5 1319056 B; otool -L same; nm -u +0 -0
+## lib64/libimage_converter.dylib: official minos 11.0 sdk 13.3 36752 B, build minos 11.0 sdk 26.5 17312 B; otool -L same; nm -u +0 -0
+## lib64/libprotobuf.28.4.0.dylib: official minos 11.0 sdk 13.3 2979392 B, build minos 11.0 sdk 26.5 2972856 B; otool -L same; nm -u +2 -6
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZNSt3__16localeC1Ev
+> __ZTVNSt3__115basic_streambufIcNS_11char_traitsIcEEEE
+## lib64/libprotobuf.dylib: official minos 11.0 sdk 13.3 2979392 B, build minos 11.0 sdk 26.5 24 B; otool -L same; nm -u +2 -6
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm
+< __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+< __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEEC2Ev
+< __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+> __ZNSt3__16localeC1Ev
+> __ZTVNSt3__115basic_streambufIcNS_11char_traitsIcEEEE
+## lib64/libshadertranslator.dylib: official minos 11.0 sdk 12.3 5142784 B, build minos 11.0 sdk 12.3 5123344 B; otool -L same; nm -u +0 -0
+## entitlements ~/Library/Android/sdk/emulator
+<key>com.apple.security.cs.allow-dyld-environment-variables
+<key>com.apple.security.cs.allow-jit
+<key>com.apple.security.cs.allow-unsigned-executable-memory
+<key>com.apple.security.cs.disable-executable-page-protection
+<key>com.apple.security.cs.disable-library-validation
+<key>com.apple.security.device-access
+<key>com.apple.security.device.audio-input
+<key>com.apple.security.device.microphone
+<key>com.apple.security.get-task-allow
+<key>com.apple.security.hypervisor
+<key>com.apple.security.network.client
+<key>com.apple.security.network.server
+<key>com.apple.security.networking
+CodeDirectory v=20500 size=467391 flags=0x10000(runtime) hashes=14595+7 location=embedded
+Signature size=8990
+## entitlements out/distribution/emulator
+<key>com.apple.security.cs.allow-dyld-environment-variables
+<key>com.apple.security.cs.allow-jit
+<key>com.apple.security.cs.allow-unsigned-executable-memory
+<key>com.apple.security.cs.disable-executable-page-protection
+<key>com.apple.security.cs.disable-library-validation
+<key>com.apple.security.device-access
+<key>com.apple.security.device.audio-input
+<key>com.apple.security.device.microphone
+<key>com.apple.security.get-task-allow
+<key>com.apple.security.hypervisor
+<key>com.apple.security.network.client
+<key>com.apple.security.network.server
+<key>com.apple.security.networking
+CodeDirectory v=20400 size=117173 flags=0x2(adhoc) hashes=3650+7 location=embedded
+Signature=adhoc
