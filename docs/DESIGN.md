@@ -47,6 +47,27 @@
 - 导入 23 个 `hv_*` 符号，**0 个 `hv_gic_*` 符号**（HVF 下在用户态模拟 GIC）。
 - 本机 `lib/advancedFeatures.ini` 包含多项与内存/图形/启动强相关的特性（如 `FastSnapshotV1`、`QuickbootFileBacked`、`DynamicPartition`、`VirtioVsockPipe`、`VirtioGpuNext`、`GLDMA`、`GLDMA2`、`HostComposition`、`HasSharedSlotsHostMemoryAllocator`、`Minigbm`、`GuestAngle` 等），具体协商结果需在 M0 对齐目标源码与 AVD 镜像核实。
 
+### 1.3 M0 源码取证结果（2027-01-01）
+
+源码基线是 `external/qemu` 提交 `112a5c5e7954e4d34831d853476da67f35bc2967`。对应关系来自提交 `538bcdea` 的说明“Snap for 16970787 from 112a5c5e…”。官方二进制内嵌的 `v2.12.0-19097-g85fa07f04ef` 是 2020-12 的旧版本串，**不能用来定位源码**。
+
+**源码核实：**
+
+1. **主板是 `hw/arm/virt.c`**，不是 `ranchu.c`。本文其余各处的“Ranchu board”应按 `virt` 理解。
+2. 主 RAM 位于 `VIRT_MEM = 0x40000000`，由 `memory_region_allocate_system_memory()` 分配。挪到 `0x80000000` 需要改 `a15memmap`，`loader_start` 会随之变化。
+3. PCI 低窗口为 `0x10000000–0x3eff0000`，ECAM 为 `0x3f000000`，PCI 高窗口为 `32–64 GiB`。从 `0x80000000` 开始的单块 RAM 与它们不重叠。
+4. macOS 上 `QuickbootFileBacked` 默认被关闭（`main.cpp` 的 `__APPLE__` 分支），但用户可以显式覆盖，所以仍需启动前检查。
+5. 默认 GIC 是 GICv2 + v2m，必须改为与 Gunyah 一致的 GICv3 描述。
+6. 动态 GPA 映射最终都汇入 `qemu_user_backed_ram_map/unmap`，上层入口有两个：`address_space_device` 的 `mapUserBackedRam`，以及 `virtio-gpu-3d.c` 的 `virtio_gpu_map_slot`（`RESOURCE_MAP`）。目标 GPA 都在 PCI 高窗口，不在主 RAM 内，当前 Gunyah ABI 无法满足。
+
+**平板上核实（只读）：**
+
+1. 驱动的 `Run` 被信号打断后，代码会返回 `None` 并保留 `resume`，不销毁 VM。满载时能否及时返回，待 M1B 实测。
+2. `Run` 没有类似 KVM `immediate_exit` 的参数。信号若在用户态检查标志之后、进入 `Run` 之前到达，可能丢失（推断，M1B 专测）。
+3. 官方 AVD 在 `hv_vm_create` 处因 `SIGSYS` 崩溃，而 `emulator -accel-check` 仍返回可用，所以不能用它判断加速是否可用。
+4. 目标镜像为 API 37.0 `google_apis_playstore/arm64-v8a` r7，`kernel-ranchu` 是 gzip 压缩的 ARM64 Image（Linux 6.12.81，4 KiB 页）。`virtio_mmio`、`virtio_blk`、`virtio_console` 是 ramdisk 内的模块。
+5. AVD 配置为 2048 MB，模拟器实际提升到 4096 MB，RAM 会越过 4 GiB 边界。
+
 ## 2. 方案选型对比
 
 | 方案 | 官方 AVD 兼容潜力 | 工程复杂度 | 结论 |
@@ -168,14 +189,16 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 
 ### 4.1 Renderer × Transport 矩阵（M0 审计填充）
 
-| Renderer | Transport | 是否要求动态 GPA 映射 | 状态 |
-| --- | --- | --- | --- |
-| SwiftShader | pipe | 待核实 | M0 审计 |
-| SwiftShader | ASG | 待核实 | M0 审计 |
-| SwiftShader | virtio-gpu | 待核实 | M0 审计 |
-| Host GLES | pipe / ASG | 待核实 | M0 审计 |
-| Host Vulkan | host-visible blob | 高风险 | M0 审计 |
-| Guest 软件渲染 | framebuffer / virtio | 待核实 | M0 审计 |
+| Transport 与分配器 | 是否要求动态 GPA 映射 | 依据 |
+| --- | --- | --- |
+| `pipe` + goldfish gralloc（`Minigbm` 关） | 是 | `HasSharedSlotsHostMemoryAllocator` 和 `HostMemoryAllocator` 都把宿主内存映射进 guest；guest 何时使用它们待实测 |
+| `asg` / `virtio-gpu-asg` | 是 | ASG 的环形缓冲区经 `goldfish_address_space` 共享 |
+| `virtio-gpu-pipe` + minigbm，只用 guest 内存 backing 的资源 | **预计不需要（首选候选）** | 只有 `RESOURCE_MAP` 会调用 `virtio_gpu_map_slot`；guest 是否会发出它待实测 |
+| Host Vulkan，包括 `GuestAngle` | 高风险 | host-visible 内存依赖 blob 映射 |
+
+`Minigbm` 开启时，launcher 会强制把 transport 改成 `virtio-gpu-pipe`（`main-common.c:1881`）。目标 AVD 当前配置显示为 `pipe`，最终生效值待实测。渲染端（SwiftShader 或宿主 GPU）不决定是否需要映射，起决定作用的是 transport 和分配器。
+
+**问题 4 的当前结论**：存在一条源码上可行的候选路径，尚未证实。
 
 ### 4.2 动态 GPA 映射审计（提前至 M0）
 

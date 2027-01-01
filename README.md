@@ -18,8 +18,8 @@
 | 单一共享 RAM 固定布局（启动时 `MEM_SHARE`） | 已源码核实 |
 | 重签名二进制在 SIP 开启下无 root 调用驱动 | 待实机验证 |
 | 不销毁 VM 的非破坏性 vCPU kick / pause | 待实机验证（关键门禁） |
-| 目标 Ranchu 设备拓扑与 32 个 edge-only doorbell 兼容 | 待源码审计与实测 |
-| 至少一条软件渲染路径避开动态 stage-2 映射 | 待源码审计（M0） |
+| 目标 `virt` 主板设备拓扑与 32 个 edge-only doorbell 兼容 | 数量上可行但需裁剪；可靠性待实测 |
+| 至少一条软件渲染路径避开动态 stage-2 映射 | 源码上有候选（`virtio-gpu-pipe`），待实测 |
 | ARM64 Android GKI `kernel-ranchu` 启动与关机 | 待验证 |
 | Android Studio 完整集成 | 待验证 |
 

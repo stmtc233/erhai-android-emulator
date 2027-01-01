@@ -6,13 +6,13 @@
 
 ## M0：源码与运行环境取证（不写 accelerator）
 
-- [ ] 平板确认运行完整 `onepluspad-2pro-macos >= 1.2.0`（`ioreg` 可见 `Sm8750Gunyah`）。
-- [ ] 锁定 `37.3.10 / BuildId 16970787` 对应 AOSP manifest 及所有相关 repo git SHA。
+- [x] 平板确认运行完整 `onepluspad-2pro-macos >= 1.2.0`（`ioreg` 可见 `Sm8750Gunyah`）。
+- [ ] 锁定 `37.3.10 / BuildId 16970787` 对应 AOSP manifest 及所有相关 repo git SHA。（`external/qemu` 已锁定为 `112a5c5e`，其余仓库待定）
 - [ ] 核实目标 `external/qemu` 中真实的 machine、accelerator、RAM 分配、ROM 装载与 CPU 初始化调用链。
-- [ ] 提取真实 Ranchu GPA map、所有隐含地址（PCI ECAM/MMIO、high aperture、32-bit 截断与 DMA mask）以及实际设备与 SPI 数量，填满 [DEVICE-MATRIX.md](DEVICE-MATRIX.md)。
-- [ ] 审计 `QuickbootFileBacked` / `mem-path` 等全部 file-backed RAM 路径，确认仅禁用快照还不够。
+- [ ] （源码部分已完成，实际主板为 `virt`；设备清单待实测）提取真实 GPA map、所有隐含地址（PCI ECAM/MMIO、high aperture、32-bit 截断与 DMA mask）以及实际设备与 SPI 数量，填满 [DEVICE-MATRIX.md](DEVICE-MATRIX.md)。
+- [x] 审计 `QuickbootFileBacked` / `mem-path` 等全部 file-backed RAM 路径，确认仅禁用快照还不够。（macOS 默认关闭，启动前仍需检查，见 DESIGN 1.3）
 - [ ] 固定一个目标 AVD 与 system image，提取并记录 `kernel-ranchu` 格式/版本、page size（4 KiB / 16 KiB）、built-in vs vendor ramdisk 模块、cmdline、bootconfig、`androidboot.hardware`、`fstab`、ADB 通道（pipe vs vsock）。
-- [ ] **提前审计图形动态 GPA 映射**：追踪 `hv_vm_map`、`address_space_map`、`mapUserBackedRam`、`goldfish_address_space`、`AddressSpaceSharedSlotsHostMemoryAllocator`、`virtio_gpu`、`RESOURCE_MAP_BLOB` 等入口，确定至少一条软件渲染路径是否需要动态 stage-2 映射。
+- [ ] （映射入口已审计，候选路径待实测）**提前审计图形动态 GPA 映射**：追踪 `hv_vm_map`、`address_space_map`、`mapUserBackedRam`、`goldfish_address_space`、`AddressSpaceSharedSlotsHostMemoryAllocator`、`virtio_gpu`、`RESOURCE_MAP_BLOB` 等入口，确定至少一条软件渲染路径是否需要动态 stage-2 映射。
 - [ ] 编译未修改的 Emulator 并核验运行时动态库与 Qt 一致性。
 - [ ] 用最终签名方式（最小 entitlement）实测完成 `IOServiceOpen` → `Create` → `Start` → `Run` → `Stop`。
 
