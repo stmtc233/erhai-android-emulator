@@ -1,6 +1,6 @@
-# 实测证据（M0 / M1A / M1B kick，2027-01-01）
+# 实测证据（M0 / M1A / M1B / M1C，2027-01-01）
 
-设备：SM8750 平板，macOS 27.3.1，`onepluspad-2pro-macos` 1.2.0，SIP 开启，普通用户。每台 VM 64 MiB RAM。测试程序与用法见 [`tests/gunyah/`](../../tests/gunyah/README.md)。日志里的用户目录、临时目录和局域网地址已替换。
+设备：SM8750 平板，macOS 27.3.1，`onepluspad-2pro-macos` 1.2.0，SIP 开启，普通用户。除 M1C 外，每台 VM 64 MiB RAM。测试程序与用法见 [`tests/gunyah/`](../../tests/gunyah/README.md)。日志里的用户目录、临时目录和局域网地址已替换。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -13,6 +13,9 @@
 | `m1b-pause.log` | 2 / 4 / 8 vCPU 的 pause_all / resume_all |
 | `m1b-irq.log` | doorbell 百万次、屏蔽与 ISR 窗口、共享电平线重敲、32/33 个 doorbell、改亲和性、未取走的应答、PSCI 退出码 |
 | `m1b-crash.log` | 带回写的 MMIO 读：该 vCPU 的 Run 返回 `0xe00002c7`，其他 vCPU 要靠 `Stop` 才退出 |
+| `m1c-linux.log` | 官方 `kernel-ranchu` 启动到用户态：1 / 2 / 8 vCPU（1 GiB，完整控制台）、4 vCPU（2 GiB）；4 GiB 两次分配失败 |
+| `m1c-repeat.log` | 1 / 2 / 4 / 8 vCPU，关机（smc）与重启（hvc）各 10 次，每次都校验磁盘哈希；512 MiB |
+| `m1c-graphics.log` | 目标镜像里的图形组件，只读解析 |
 | `m1-kernel-summary.log` | 整个测试期间驱动的全部内核消息 |
 
 读日志时注意：
@@ -24,3 +27,7 @@
 - `m1b-irq.log` 里第一次 `windows 10000` 失败（“3 interrupts for two rings”）是测试的统计窗口太短，上一轮迟到的中断算进了下一轮。静默判定由 10 µs 加长到 300 µs 后重跑通过，并核对了累计中断数不超过敲击数。
 - `m1b-crash.log` 的 `STOP` 是预期结果：这条命令专门触发 `state 7`。
 - 每台 VM 有两条内核消息，所以 `kernel: 2 machines` 是一台 VM。
+- `m1c-linux.log` 的第二次运行故意把设备树里的 doorbell 中断声明为电平（QEMU 对 PL011 和 PCI INTx 就是这样声明的）：21–24 次磁盘请求引起 100001 次中断，内核报 `nobody cared` 并关闭该中断，之后靠轮询读完。声明为边沿时是 14 次。
+- `m1c-linux.log` 的 PL011 在 INTID 93，不在 QEMU 的 33：crate 只接受一段连续的 doorbell 编号，而磁盘在 94。
+- 出现 `memory: 3 after N of M MiB` 时 VM 还没有建立：驱动找不到连续的 64 KiB 物理内存，这取决于当时的碎片。失败后内核标签 `VM_KERN_MEMORY_HV` 的当前值为 0，内存已归还。`m1c-repeat.log` 里这类失败单独计数，等 20 秒重试，不算启动失败。
+- `m1c-graphics.log` 中 `vendor` 的内容出现两遍：一份来自 `vendor.img`，一份来自 `system.img` 里的动态分区。

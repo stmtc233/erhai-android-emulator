@@ -3,3 +3,14 @@
   93 Sm8750Gunyah: 4 MiB in N runs
   93 Sm8750Gunyah: 64 MiB in N runs
    1 Sm8750Gunyah: vCPU 0: state 7
+
+第三轮（17:08 起）驱动的全部内核消息，按种类计数：
+   8 Sm8750Gunyah: 1024 MiB in N runs
+   1 Sm8750Gunyah: 2048 MiB in N runs
+ 153 Sm8750Gunyah: 4 MiB in N runs
+  82 Sm8750Gunyah: 512 MiB in N runs
+  62 Sm8750Gunyah: 64 MiB in N runs
+   2 Sm8750Gunyah: memory: 3 after N of 1024 MiB
+   2 Sm8750Gunyah: memory: 3 after N of 4096 MiB
+   7 Sm8750Gunyah: memory: 3 after N of 512 MiB
+   3 Sm8750Gunyah: vCPU 0: state 7

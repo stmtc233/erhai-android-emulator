@@ -9,6 +9,7 @@ publish = false
 # A symlink to userland/virt/gunyah of onepluspad-2pro-macos, made by build.sh; that repository is never changed.
 gunyah = { path = "vendor-gunyah" }
 libc = "0.2"
+vm-fdt = "0.3"
 
 [profile.release]
 debug = 1

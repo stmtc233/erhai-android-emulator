@@ -1,0 +1,266 @@
+$ image.py DIR | grep（图形相关文件，第二列是字节数）
+system:/system/lib64/libEGL_angle.so	746392
+system:/system/lib64/libGLESv1_CM_angle.so	52960
+system:/system/lib64/libGLESv2_angle.so	6174912
+system:/system/lib64/libgralloctypes.so	101592
+system:/system/lib64/libvulkan.so	258080
+vendor:/bin/hw/android.hardware.graphics.allocator-service.minigbm	52696
+vendor:/bin/hw/android.hardware.graphics.allocator-service.ranchu	85624
+vendor:/bin/hw/android.hardware.graphics.composer3-service.ranchu	507040
+vendor:/etc/init/android.hardware.graphics.allocator-service.ranchu.rc	273
+vendor:/etc/permissions/goldfish_excluded_hardware.prebuilt.xml	771
+vendor:/etc/vintf/manifest/mapper.minigbm.xml	246
+vendor:/etc/vintf/manifest/mapper.ranchu.xml	236
+vendor:/lib/modules/drm_dma_helper.ko	34952
+vendor:/lib/modules/goldfish_address_space.ko	43328
+vendor:/lib/modules/goldfish_battery.ko	17912
+vendor:/lib/modules/goldfish_pipe.ko	30024
+vendor:/lib/modules/goldfish_sync.ko	34376
+vendor:/lib/modules/pl111_drm.ko	54536
+vendor:/lib/modules/virtio-gpu.ko	207608
+vendor:/lib64/egl/libEGL_emulation.so	368752
+vendor:/lib64/egl/libGLESv1_CM_emulation.so	101184
+vendor:/lib64/egl/libGLESv2_emulation.so	150344
+vendor:/lib64/hw/gralloc.default.so	52432
+vendor:/lib64/hw/mapper.minigbm.so	170208
+vendor:/lib64/hw/mapper.ranchu.so	85528
+vendor:/lib64/hw/vulkan.ranchu.so	2950544
+vendor:/lib64/libgralloctypes.so	101592
+vendor:/lib64/libgrallocusage.so	35248
+vendor:/lib64/libminigbm_gralloc.so	118848
+vendor:/lib64/libminigbm_gralloc4_utils.so	68720
+vendor:/overlay/goldfish_overlay_connectivity_google.apk	12701
+
+$ 同一列表中按文件名查找来宾内软件渲染库：swiftshader|lavapipe|pastel|lvp|llvmpipe|gallium
+product:/media/audio/notifications/Gallium.ogg	12214
+
+$ init.ranchu.rc 中选择图形组件的行
+    setprop ro.cpuvulkan.version ${ro.boot.qemu.cpuvulkan.version}
+    setprop ro.hardware.egl ${ro.boot.hardwareegl:-emulation}
+    setprop ro.hardware.vulkan ${ro.boot.hardware.vulkan}
+    # gralloc could be minigbm, default ranchu
+    setprop ro.hardware.gralloc ${ro.boot.hardware.gralloc:-ranchu}
+    # option skiavk: skia uses vulkan to render
+    setprop debug.hwui.renderer ${ro.boot.debug.hwui.renderer:-skiagl}
+    # option skiavk: skia uses vulkan to render
+    # option skiavkthreaded: skia uses vulkan to render in separate thread
+    setprop debug.renderengine.backend ${ro.boot.debug.renderengine.backend:-skiaglthreaded}
+on property:ro.hardware.gralloc=minigbm
+on property:ro.hardware.gralloc=ranchu
+on property:ro.hardware.gralloc=
+    setprop ro.cpuvulkan.version ${ro.boot.qemu.cpuvulkan.version}
+    setprop ro.hardware.egl ${ro.boot.hardwareegl:-emulation}
+    setprop ro.hardware.vulkan ${ro.boot.hardware.vulkan}
+    # gralloc could be minigbm, default ranchu
+    setprop ro.hardware.gralloc ${ro.boot.hardware.gralloc:-ranchu}
+    # option skiavk: skia uses vulkan to render
+    setprop debug.hwui.renderer ${ro.boot.debug.hwui.renderer:-skiagl}
+    # option skiavk: skia uses vulkan to render
+    # option skiavkthreaded: skia uses vulkan to render in separate thread
+    setprop debug.renderengine.backend ${ro.boot.debug.renderengine.backend:-skiaglthreaded}
+on property:ro.hardware.gralloc=minigbm
+on property:ro.hardware.gralloc=ranchu
+on property:ro.hardware.gralloc=
+
+===== vendor:/bin/hw/android.hardware.graphics.composer3-service.ranchu 507040
+/dev/dri/card
+/dev/goldfish_sync
+/dev/kmsg
+ro.arch
+ro.boot.qemu.display.0.configs
+ro.boot.qemu.external.displays
+ro.boot.qemu.vsync
+ro.hardware.gralloc
+ro.hardware.vulkan
+ro.product.board
+ro.vendor.hwcomposer.display_finder_mode
+ro.vendor.hwcomposer.display_framebuffer_format
+ro.vendor.hwcomposer.mode
+ro.vendor.hwcomposer.pmem
+===== vendor:/lib/modules/virtio-gpu.ko 207608
+alias=virtio:d00000010v*
+depends=virtio_dma_buf
+name=virtio_gpu
+vermagic=6.12.81-android16-6-g4f69fc7b210c-ab16167562-4k SMP preempt mod_unload modversions aarch64
+===== vendor:/lib64/hw/vulkan.ranchu.so 2950544
+/dev/goldfish_address_space
+/dev/goldfish_pipe_dprctd
+/dev/goldfish_sync
+MESA: failed to export sync file '%s'
+MESA: failed to import sync file '%s'
+MESA_
+MESA_LOG
+MESA_LOG_FILE
+MESA_LOG_FILE_AUTO
+MESA_LOG_LEVEL
+MESA_LOG_PREFIX
+MESA_PROCESS_NAME
+MESA_VK_ABORT_ON_DEVICE_LOSS
+MESA_VK_ENABLE_SUBMIT_THREAD
+MESA_VK_MAX_TIMEOUT
+MESA_VK_TRACE
+MESA_VK_TRACE_FRAME
+MESA_VK_TRACE_PER_SUBMIT
+MESA_VK_TRACE_TRIGGER
+MESA_VK_WSI_DEBUG
+MESA_VK_WSI_HEADLESS_SWAPCHAIN
+MESA_VK_WSI_PRESENT_MODE
+Mesa 26.2.0-devel
+Mesa 3D
+Mesa 3D Vulkan HAL
+Virtio-GPU GFXStream
+mesa-shared
+mesa.
+mesa: Unfreed resources detected at device destroy, there may be memory leaks!
+ro.arch
+ro.boot.hardware.gltransport
+ro.hardware.egl
+ro.hardware.gralloc
+===== vendor:/lib64/libminigbm_gralloc.so 118848
+DRM_IOCTL_GEM_CLOSE failed (handle=%x) error %d
+DRM_IOCTL_MODE_CREATE_DUMB failed (%d, %d)
+DRM_IOCTL_MODE_DESTROY_DUMB failed (handle=%x)
+DRM_IOCTL_MODE_MAP_DUMB failed
+DRM_IOCTL_PRIME_FD_TO_HANDLE failed (fd=%u)
+DRM_IOCTL_VIRTGPU_CONTEXT_INIT failed with %s
+DRM_IOCTL_VIRTGPU_EXECBUFFER failed with %s
+DRM_IOCTL_VIRTGPU_GET_CAPS failed with %s
+DRM_IOCTL_VIRTGPU_MAP failed with %s
+DRM_IOCTL_VIRTGPU_RESOURCE_CREATE failed with %s
+DRM_IOCTL_VIRTGPU_RESOURCE_INFO failed with %s
+DRM_IOCTL_VIRTGPU_TRANSFER_FROM_HOST failed with %s
+DRM_IOCTL_VIRTGPU_TRANSFER_TO_HOST failed with %s
+DRM_IOCTL_VIRTGPU_WAIT failed with %s
+VIRTGPU_PARAM_3D_FEATURES
+VIRTGPU_PARAM_CAPSET_QUERY_FIX
+VIRTGPU_PARAM_CONTEXT_INIT
+VIRTGPU_PARAM_CREATE_GUEST_HANDLE
+VIRTGPU_PARAM_CROSS_DEVICE
+VIRTGPU_PARAM_GUEST_VRAM
+VIRTGPU_PARAM_HOST_VISIBLE
+VIRTGPU_PARAM_RESOURCE_BLOB
+VIRTGPU_PARAM_RESOURCE_SYNC
+VIRTGPU_PARAM_SUPPORTED_CAPSET_IDs
+backend_dma_heap
+backend_evdi
+backend_komeda
+backend_marvell
+backend_mediatek
+backend_meson
+backend_mock
+backend_nouveau
+backend_radeon
+backend_rockchip
+backend_sun4i_drm
+backend_synaptics
+backend_udl
+backend_virtgpu
+backend_vkms
+drmIoctl
+ioctl
+===== vendor:/bin/hw/android.hardware.graphics.composer3-service.ranchu 507040
+/dev/dri/card
+/dev/goldfish_sync
+/dev/kmsg
+ro.arch
+ro.boot.qemu.display.0.configs
+ro.boot.qemu.external.displays
+ro.boot.qemu.vsync
+ro.hardware.gralloc
+ro.hardware.vulkan
+ro.product.board
+ro.vendor.hwcomposer.display_finder_mode
+ro.vendor.hwcomposer.display_framebuffer_format
+ro.vendor.hwcomposer.mode
+ro.vendor.hwcomposer.pmem
+===== vendor:/lib/modules/virtio-gpu.ko 207608
+alias=virtio:d00000010v*
+depends=virtio_dma_buf
+name=virtio_gpu
+vermagic=6.12.81-android16-6-g4f69fc7b210c-ab16167562-4k SMP preempt mod_unload modversions aarch64
+===== vendor:/lib64/hw/vulkan.ranchu.so 2950544
+/dev/goldfish_address_space
+/dev/goldfish_pipe_dprctd
+/dev/goldfish_sync
+MESA: failed to export sync file '%s'
+MESA: failed to import sync file '%s'
+MESA_
+MESA_LOG
+MESA_LOG_FILE
+MESA_LOG_FILE_AUTO
+MESA_LOG_LEVEL
+MESA_LOG_PREFIX
+MESA_PROCESS_NAME
+MESA_VK_ABORT_ON_DEVICE_LOSS
+MESA_VK_ENABLE_SUBMIT_THREAD
+MESA_VK_MAX_TIMEOUT
+MESA_VK_TRACE
+MESA_VK_TRACE_FRAME
+MESA_VK_TRACE_PER_SUBMIT
+MESA_VK_TRACE_TRIGGER
+MESA_VK_WSI_DEBUG
+MESA_VK_WSI_HEADLESS_SWAPCHAIN
+MESA_VK_WSI_PRESENT_MODE
+Mesa 26.2.0-devel
+Mesa 3D
+Mesa 3D Vulkan HAL
+Virtio-GPU GFXStream
+mesa-shared
+mesa.
+mesa: Unfreed resources detected at device destroy, there may be memory leaks!
+ro.arch
+ro.boot.hardware.gltransport
+ro.hardware.egl
+ro.hardware.gralloc
+===== vendor:/lib64/libminigbm_gralloc.so 118848
+DRM_IOCTL_GEM_CLOSE failed (handle=%x) error %d
+DRM_IOCTL_MODE_CREATE_DUMB failed (%d, %d)
+DRM_IOCTL_MODE_DESTROY_DUMB failed (handle=%x)
+DRM_IOCTL_MODE_MAP_DUMB failed
+DRM_IOCTL_PRIME_FD_TO_HANDLE failed (fd=%u)
+DRM_IOCTL_VIRTGPU_CONTEXT_INIT failed with %s
+DRM_IOCTL_VIRTGPU_EXECBUFFER failed with %s
+DRM_IOCTL_VIRTGPU_GET_CAPS failed with %s
+DRM_IOCTL_VIRTGPU_MAP failed with %s
+DRM_IOCTL_VIRTGPU_RESOURCE_CREATE failed with %s
+DRM_IOCTL_VIRTGPU_RESOURCE_INFO failed with %s
+DRM_IOCTL_VIRTGPU_TRANSFER_FROM_HOST failed with %s
+DRM_IOCTL_VIRTGPU_TRANSFER_TO_HOST failed with %s
+DRM_IOCTL_VIRTGPU_WAIT failed with %s
+VIRTGPU_PARAM_3D_FEATURES
+VIRTGPU_PARAM_CAPSET_QUERY_FIX
+VIRTGPU_PARAM_CONTEXT_INIT
+VIRTGPU_PARAM_CREATE_GUEST_HANDLE
+VIRTGPU_PARAM_CROSS_DEVICE
+VIRTGPU_PARAM_GUEST_VRAM
+VIRTGPU_PARAM_HOST_VISIBLE
+VIRTGPU_PARAM_RESOURCE_BLOB
+VIRTGPU_PARAM_RESOURCE_SYNC
+VIRTGPU_PARAM_SUPPORTED_CAPSET_IDs
+backend_dma_heap
+backend_evdi
+backend_komeda
+backend_marvell
+backend_mediatek
+backend_meson
+backend_mock
+backend_nouveau
+backend_radeon
+backend_rockchip
+backend_sun4i_drm
+backend_synaptics
+backend_udl
+backend_virtgpu
+backend_vkms
+drmIoctl
+ioctl
+
+$ 官方模拟器自带的宿主端软件渲染库
+gles_angle/libswiftshader_libEGL.dylib
+gles_angle/libswiftshader_libGLESv2.dylib
+gles_angle/libvk_swiftshader.dylib
+gles_angle/vk_swiftshader_icd.json
+vulkan/libvk_swiftshader.dylib
+vulkan/libvulkan_lvp.dylib
+vulkan/lvp_icd.json
+vulkan/vk_swiftshader_icd.json
