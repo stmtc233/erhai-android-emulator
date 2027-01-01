@@ -2,7 +2,24 @@
 
 在 [onepluspad-2pro-macos](https://github.com/yzddmr6/onepluspad-2pro-macos)（`>= 1.2.0`，SM8750 / 骁龙 8 至尊版）上，通过高通 **Gunyah** 虚拟化层（`Sm8750Gunyah` IOKit 驱动）为 **Android Studio 官方模拟器（Android Emulator / `qemu-system-aarch64`）** 提供原生 ARM64 硬件加速。
 
-> **状态**：可行性已验证，官方 API 37 AVD 已能在平板上通过 Gunyah 运行，由 Adreno 830 渲染（GLES 3.1），带窗口和无窗口均已验证，30 分钟连续使用没有崩溃（见 [src/README.md](src/README.md)，未发布可用二进制）。当前若需立刻调试 Android App，可先用 `onepluspad-2pro-macos v1.2.0` 自带的 `krunkit` + Docker + Redroid（ARM64）。本仓库专注解决 **Android Studio 原生 AVD**。
+> **状态**：预览版。官方 API 37 AVD 已能在平板上通过 Gunyah 运行，由 Adreno 830 渲染（GLES 3.1），带窗口和无窗口均可，30 分钟连续使用没有崩溃。可能分不到 2 GB 内存而启动失败，开着 Android Studio 时也遇到过，已知有效的办法是重启平板；Android Studio 的 Run / Debug 按钮还没有试过。
+
+## 下载和安装
+
+需要一加平板 2 Pro、`onepluspad-2pro-macos` 1.2.0 或更高版本，以及用 SDK Manager 装好的官方模拟器 **37.3.10（BuildId 16970787）** 和 arm64 系统镜像。
+
+从 [Releases](https://github.com/stmtc233/erhai-android-emulator/releases) 下载 `erhai-emulator-*.tar.xz`（不是 `sources`），然后：
+
+```sh
+tar -xf erhai-emulator-*.tar.xz
+cd erhai-emulator-*/
+bash install.sh
+~/Library/Android/erhai-emulator/erhai-emulator -avd AVD名字
+```
+
+安装包约 23 MB，只含本项目编译的文件，不含 Google 的系统镜像。脚本把你自己的官方模拟器复制一份，在副本上打补丁并签名：不需要 root，不改原版。AVD 建议选 API 37、RAM 2048 MB。卸载运行 `~/Library/Android/erhai-emulator/uninstall.sh`。
+
+版本不符时的做法、已知问题和英文说明见 [release/README.md](release/README.md)，源码与许可见 [release/SOURCES.md](release/SOURCES.md)。
 
 ## 为什么不做 `Hypervisor.framework` 兼容垫片？
 
@@ -21,23 +38,25 @@
 | 目标 `virt` 主板设备拓扑与 32 个 edge-only doorbell 兼容 | 已实机验证（需 20 个，PCI 共享 INTx） |
 | 渲染路径避开动态 stage-2 映射 | 已实机验证（`virtio-gpu-pipe` + minigbm，关闭 Vulkan），软件渲染和显卡渲染均可用 |
 | ARM64 Android GKI `kernel-ranchu` 启动与关机 | 已实机验证（最多 8 vCPU、2 GiB） |
-| 日常使用状态下稳定分配 guest RAM | **未解决**：频繁启动 VM 后 2 GiB 会持续分配失败，最快在开机后 1 小时 45 分出现，需重启（上游 [#1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)） |
-| Android Studio 完整集成 | ADB、APK 安装和 jdb 断点调试已验证；Studio 界面待验证 |
+| 日常使用状态下稳定分配 guest RAM | **未解决**：2 GiB 可能分配失败，最快在开机后 37 分钟、启动过 8 次后出现（当时开着 Android Studio），已知有效的办法是重启平板（上游 [#1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)） |
+| Android Studio 完整集成 | ADB、APK 安装和 jdb 断点调试已验证；Studio 界面待验证，它启动 AVD 时用的仍是官方模拟器 |
 
 ## 核心架构（目标：无需修改宿主内核、无需 root）
 
-`onepluspad-2pro-macos v1.2.0` 的 `Sm8750Gunyah` 驱动校验 `com.apple.security.hypervisor` entitlement，具备无 root 部署条件（仍需在 M0 实测重签名后的可执行文件在 SIP 开启下可正常完成 `IOServiceOpen`–`Stop`）。
+`onepluspad-2pro-macos v1.2.0` 的 `Sm8750Gunyah` 驱动校验 `com.apple.security.hypervisor` entitlement。已实测：本机重签名的可执行文件在 SIP 开启、没有 root 时可以使用驱动。
 
 本项目采用针对 Android Emulator（锁定 `37.3.10 / BuildId 16970787`）的**薄补丁集**方案，不 fork 整个 AOSP 仓库：
 
 - **独立 Gunyah accelerator**：对接 `Sm8750Gunyah`，在 board 创建主 RAM 时直接提供匿名预留 backing，严格区分 `Create`（分配并覆盖 VA 映射）与 `Start`（flush、`MEM_LEND`/`MEM_SHARE` 提交并启动）。
 - **Ranchu board 适配**：将主 RAM 从 `0x40000000` 挪至 `0x80000000`（`2 GiB` 起），boot parcel 放 `0x40200000`，由同一份 `MachineLayout` 生成相互独立的 RM DTB 与 Guest DTB，并以页内位置无关的 ARM64 跳板引导 `kernel-ranchu`。
 - **极简 IRQ 路由（`target/arm/gunyah.c`）**：优先提供 `qemu_irq` → Gunyah doorbell 路由器，避免在 EL2 已托管 GICv3 时伪造完整 GIC 设备模型；硬性校验实际 doorbell 总数 `<= 32`。
-- **显式启动器选择与两阶段分发**：开发期使用独立完整运行目录与显式开关（如 `ERHAI_ACCEL=gunyah`）；稳定并完成 ABI/Qt 动态库核验后，再评估 SDK 原位替换与回滚脚本。
+- **显式启动器选择与两阶段分发**：预览版装在独立目录，由启动脚本设置 `ERHAI_ACCEL=gunyah`；稳定后再评估 SDK 原位替换与回滚脚本。
 
 详见 [docs/DESIGN.md](docs/DESIGN.md)、[docs/DEVICE-MATRIX.md](docs/DEVICE-MATRIX.md) 与 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
 ## 路线图概览
+
+M0 到 M3 已完成，但 2 GiB 内存分配和 Android Studio 界面两项除外；M4 刚开始。逐项状态见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
 | 阶段 | 目标 | 关键门禁 |
 | --- | --- | --- |
@@ -53,4 +72,4 @@
 
 ## 许可
 
-[GPL-2.0](LICENSE)（与 QEMU / Android Emulator 保持一致）。
+[GPL-2.0](LICENSE)（与 QEMU 保持一致），`src/gunyah/` 中移植的部分为 [BSD-2-Clause-Patent](src/gunyah/LICENSE.BSD-2-Clause-Patent)。本项目与 Google、高通、一加无关。
