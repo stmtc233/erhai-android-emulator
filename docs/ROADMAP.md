@@ -85,9 +85,17 @@
 
 ## M2B：官方 Android AVD（无图形诊断优先）
 
-- [ ] 使用锁定的单个 API 与 system image，保留完整 ramdisk 与 bootconfig。
-- [ ] 验证分区正确挂载、`first_stage_init` 完成、SELinux 处于正常模式。
-- [ ] 验证 ADB online、`adb shell` 稳定、基础 APK 安装与 instrumentation。
+> 平板实测，API 37（`google_apis_playstore`、arm64-v8a）、2 GiB、4 vCPU、`-gpu swiftshader`、无窗口（[`m2b-avd.log`](evidence/m2b-avd.log)）：
+>
+> - 正式包 `55e5402` 连续 5 次冷启动和关机全部成功。`boot_completed` 为 18.5–21.7 秒，关机 7.3–9.0 秒，返回码 0，没有残留进程。全新 AVD 的首次启动为 34.4 秒（临时副本）。
+> - SELinux 为 Enforcing。`adb shell` 60/60 成功，64 MiB 推送后哈希一致，APK 安装和 instrumentation 通过（临时副本）；重启后应用和数据仍在。
+> - 2 GiB 偏紧：启动后约 15 秒内 `lmkd` 杀 9–14 个后台进程。
+> - 滑动列表的帧时间中位数：刚启动完 46–77 ms，空闲 3 分钟后 27–38 ms。空闲时模拟器约占一个核心的 10%。
+> - **30 分钟轻度使用未通过**：打开 330 次应用都正常，但约第 21 分钟模拟器进程消失，没有报错和崩溃报告。怀疑与内存有关，原因未查明。
+
+- [x] 使用锁定的单个 API 与 system image，保留完整 ramdisk 与 bootconfig。
+- [x] 验证分区正确挂载、`first_stage_init` 完成、SELinux 处于正常模式。
+- [x] 验证 ADB online、`adb shell` 稳定、基础 APK 安装与 instrumentation。
 
 *(注：“无图形”为诊断阶段，不预设所有官方镜像可在缺失图形服务时走完完整 boot。)*
 
@@ -96,7 +104,7 @@
 ## M2C：软件渲染（首个产品 MVP）
 
 - [ ] 锁定实际可用的 renderer 与兼容 graphics transport（依据 M0 审计结论），明确全部 GPA backing。
-- [ ] 验证 SurfaceFlinger 正常、`sys.boot_completed=1`、Launcher 亮屏。
+- [x] 验证 SurfaceFlinger 正常、`sys.boot_completed=1`、Launcher 亮屏。
 - [ ] 验证 Android Studio Run / Debug、简单 APK 安装运行与多次冷启动/退出（如 10 次无 panic/内存累积）。
 
 *(注：Layout Inspector 等外围 IDE 工具属于后续生态兼容测试，不阻塞 MVP 验收。)*
