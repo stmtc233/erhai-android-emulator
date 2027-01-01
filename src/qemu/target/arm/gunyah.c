@@ -193,9 +193,11 @@ static bool gunyah_start(void)
     CPUARMState *env = &ARM_CPU(first_cpu)->env;
     int err, i;
 
-    /* The reset has put the kernel and hw/arm/boot.c's first instructions in RAM, and their address in the first CPU's PC. */
+    /*
+     * The reset has put the kernel and hw/arm/boot.c's first instructions in RAM, and their address in the first CPU's PC. They load the
+     * device tree's address themselves: x0 is 0 here, which the check refuses, so config.dtb stays as gunyah_set_board left it.
+     */
     config.entry = env->pc;
-    config.dtb = env->xregs[0];
     err = gunyah_vm_start(vm, &config);
     if (err) {
         gunyah_fail("can't start the VM", err);
