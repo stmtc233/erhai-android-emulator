@@ -1,0 +1,35 @@
+=== 2027-01-01 16:56:12  program=signed
+$ gunyah-tests race self 200
+signal between check and trap: Run still blocked after 20ms in 200 of 200
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=400 with_pending_answer=0 answer_changed=0 | handler_ran=600 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 279 MiB, wired 2328 MiB | after: free 176 MiB, wired 2393 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:56:20  program=signed
+$ gunyah-tests race naive 20000
+signal 0..10 us after the resume, until out of Run: n=20000 min=3.4µs p50=66.8µs p90=201.4µs p99=206.1µs p99.9=232.0µs max=324.6µs
+naive: lost (none within 20ms) 0 of 20000; further signals 0
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=20000 with_pending_answer=0 answer_changed=0 | handler_ran=20000 moved_out_of_entry=1 | exit=Off
+PASS
+rc=0 | before: free 224 MiB, wired 2350 MiB | after: free 261 MiB, wired 2319 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:56:27  program=signed
+$ gunyah-tests race resend 20000
+signal 0..10 us after the resume, until out of Run: n=20000 min=3.4µs p50=92.8µs p90=201.3µs p99=208.1µs p99.9=226.1µs max=331.4µs
+resend: lost (none within 20ms) 0 of 20000; further signals 1751
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=20001 with_pending_answer=0 answer_changed=0 | handler_ran=21667 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 254 MiB, wired 2329 MiB | after: free 258 MiB, wired 2318 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:56:33  program=signed
+$ gunyah-tests race atomic 20000
+signal 0..10 us after the resume, until out of Run: n=20000 min=3.4µs p50=21.7µs p90=201.3µs p99=205.8µs p99.9=224.0µs max=299.2µs
+atomic: lost (none within 20ms) 0 of 20000; further signals 0
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=20002 with_pending_answer=0 answer_changed=0 | handler_ran=20000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 235 MiB, wired 2268 MiB | after: free 244 MiB, wired 2332 MiB
+kernel: 2 machines; other driver messages: none
+

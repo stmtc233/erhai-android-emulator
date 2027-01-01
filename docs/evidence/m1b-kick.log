@@ -1,0 +1,36 @@
+=== 2027-01-01 16:55:33  program=signed
+$ gunyah-tests kick wfi 20
+signal until out of Run: n=20 min=7.1µs p50=17.2µs p90=34.8µs p99=66.4µs p99.9=66.4µs max=66.4µs
+no answer to one signal within 20ms: 0 of 20; interrupts sent and seen: 2
+guest: rounds=3 register_mismatches=0 sequence_gaps=0 | None=22 with_pending_answer=0 answer_changed=0 | handler_ran=20 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 281 MiB, wired 2378 MiB | after: free 208 MiB, wired 2415 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:55:37  program=signed
+$ gunyah-tests kick busy 20
+signal until out of Run: n=20 min=5.5µs p50=6.7µs p90=21.5µs p99=50.8µs p99.9=50.8µs max=50.8µs
+no answer to one signal within 20ms: 0 of 20; interrupts sent and seen: 0
+guest: rounds=1 register_mismatches=0 sequence_gaps=0 | None=251 with_pending_answer=0 answer_changed=0 | handler_ran=20 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 243 MiB, wired 2418 MiB | after: free 284 MiB, wired 2374 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:55:54  program=signed
+$ gunyah-tests kick wfi 5000
+signal until out of Run: n=5000 min=7.9µs p50=20.2µs p90=33.7µs p99=111.8µs p99.9=175.2µs max=222.2µs
+no answer to one signal within 20ms: 0 of 5000; interrupts sent and seen: 500
+guest: rounds=501 register_mismatches=0 sequence_gaps=0 | None=5516 with_pending_answer=0 answer_changed=0 | handler_ran=5000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 266 MiB, wired 2352 MiB | after: free 299 MiB, wired 2313 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:56:03  program=signed
+$ gunyah-tests kick busy 5000
+signal until out of Run: n=5000 min=208.0ns p50=5.0µs p90=9.8µs p99=85.1µs p99.9=142.0µs max=201.9µs
+no answer to one signal within 20ms: 0 of 5000; interrupts sent and seen: 0
+guest: rounds=858 register_mismatches=0 sequence_gaps=0 | None=13333 with_pending_answer=0 answer_changed=0 | handler_ran=5000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 221 MiB, wired 2359 MiB | after: free 288 MiB, wired 2317 MiB
+kernel: 2 machines; other driver messages: none
+

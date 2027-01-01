@@ -1,0 +1,639 @@
+diff --git a/android-qemu2-glue/config/target-arm64/config-target.h b/android-qemu2-glue/config/target-arm64/config-target.h
+index 93162d4..42c4df5 100644
+--- a/android-qemu2-glue/config/target-arm64/config-target.h
++++ b/android-qemu2-glue/config/target-arm64/config-target.h
+@@ -9,6 +9,7 @@
+ #if HOST_AARCH64
+ #ifdef __APPLE__
+ #define CONFIG_HVF 1
++#define CONFIG_GUNYAH 1
+ #else
+ #define CONFIG_KVM 1
+ #endif
+diff --git a/android-qemu2-glue/main.cpp b/android-qemu2-glue/main.cpp
+index c515874..ce46107 100644
+--- a/android-qemu2-glue/main.cpp
++++ b/android-qemu2-glue/main.cpp
+@@ -139,6 +139,7 @@ extern "C" {
+ #include <algorithm>
+ #include <regex>
+ #include <string>
++#include <vector>
+ #include <string_view>
+ #include <thread>
+ 
+@@ -887,6 +888,17 @@ static void enableSignalTermination() {
+ #endif
+ }
+ 
++// The user asks for the Gunyah accelerator. Nothing else may choose it, and
++// nothing falls back from it.
++static bool useGunyah() {
++#if defined(CONFIG_GUNYAH)
++    const char* accel = getenv("ERHAI_ACCEL");
++    return accel && !strcmp(accel, "gunyah");
++#else
++    return false;
++#endif
++}
++
+ static bool isCrostini() {
+     struct stat buf;
+     return is_linux && stat("/dev/.cros_milestone", &buf) == 0;
+@@ -1687,6 +1699,29 @@ extern "C" int main(int argc, char** argv) {
+     getConsoleAgents()->settings->inject_android_cmdLine(
+             android::base::createEscapedLaunchString(argc, argv).c_str());
+ 
++    // Defaults that Gunyah needs, before the user's own options, which win.
++    std::vector<char*> gunyahArgv;
++    if (useGunyah()) {
++        // Nothing can be mapped into the running guest, so buffers must be in
++        // its RAM: minigbm without Vulkan. RefCountPipe would make the renderer
++        // wait for goldfish's gralloc to free them, which never happens.
++        std::string features = "Minigbm,-Vulkan,-GuestAngle,-RefCountPipe";
++        const std::string own =
++                System::get()->envGet("ANDROID_EMULATOR_FEATURES");
++        if (!own.empty()) {
++            features += "," + own;
++        }
++        System::get()->envSet("ANDROID_EMULATOR_FEATURES", features);
++
++        // The RAM is allocated at once and in full, so take the AVD's size
++        // (-lowram) and not at least 4 GiB.
++        static char kLowram[] = "-lowram";
++        gunyahArgv.assign(argv, argv + argc + 1);
++        gunyahArgv.insert(gunyahArgv.begin() + 1, kLowram);
++        argc += 1;
++        argv = gunyahArgv.data();
++    }
++
+     AndroidOptions* opts = &sOpts[0];
+     AndroidHwConfig* hw = getConsoleAgents()->settings->hw();
+     if (!emulator_parseCommonCommandLineOptions(&argc, &argv,
+@@ -2011,6 +2046,12 @@ extern "C" int main(int argc, char** argv) {
+             opts->no_snapshot_load = true;
+             opts->no_snapshot_save = true;
+             badSnapshots = true;
++        } else if (useGunyah()) {
++            // No vCPU registers, so no snapshots.
++            opts->snapshot = nullptr;
++            opts->no_snapshot_load = true;
++            opts->no_snapshot_save = true;
++            badSnapshots = true;
+         } else if (opts->snapshot) {
+             // Never save snapshot on exit if we are booting with a snapshot;
+             // it will overwrite quickboot state
+@@ -2699,9 +2740,13 @@ extern "C" int main(int argc, char** argv) {
+     args.add2("-machine", "type=virt");
+     char* accel_status = NULL;
+     CpuAccelMode accel_mode = ACCEL_AUTO;
+-    const bool accel_ok =
+-            handleCpuAcceleration(opts, avd, &accel_mode, &accel_status);
+-    if (accel_ok) {
++    if (useGunyah()) {
++        // Not HVF, which is what the status functions would find. With NONE,
++        // address translation goes through QEMU's own memory map.
++        androidCpuAcceleration_resetCpuAccelerator(
++                ANDROID_CPU_ACCELERATOR_NONE);
++        args.add2("-accel", "gunyah");
++    } else if (handleCpuAcceleration(opts, avd, &accel_mode, &accel_status)) {
+ #ifdef __APPLE__
+         if (avd && avdInfo_getApiLevel(avd) >= 21 &&
+             !strcmp(avdInfo_getTargetAbi(avd), "arm64-v8a")) {
+@@ -3304,8 +3349,12 @@ extern "C" int main(int argc, char** argv) {
+             adbInterface->setCustomAdbPath(opts->adb_path);
+         }
+ 
+-        // We have a UI, so we can ask for consent for existing crashreports
+-        upload_crashes();
++        // We have a UI, so we can ask for consent for existing crashreports.
++        // Google can't use those of a modified emulator, so with Gunyah they
++        // stay on this machine unless the user asks otherwise.
++        if (!useGunyah() || opts->crash_report_mode) {
++            upload_crashes();
++        }
+ 
+         if (opts->ui_only) {
+             // UI only. emulator_initUserInterface() is done, so we're done.
+diff --git a/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp b/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp
+index 81a2275..240a9b2 100644
+--- a/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp
++++ b/android/android-ui/modules/aemu-gl-init/src/android/main-emugl.cpp
+@@ -218,5 +218,12 @@ bool androidEmuglConfigInit(
+         }
+     }
+ 
++    // With Gunyah 'auto' means the same with and without a window: the GPU, when
++    // it is good enough. Otherwise a run without a window tests another renderer.
++    const char* accel = getenv("ERHAI_ACCEL");
++    if (accel && !strcmp(accel, "gunyah")) {
++        noWindow = false;
++    }
++
+     return emuglConfig_init(config, gpuChoice.c_str(), noWindow, apiLevel);
+ }
+diff --git a/android/android-ui/modules/aemu-gl-init/src/android/opengl/emugl_config.cpp b/android/android-ui/modules/aemu-gl-init/src/android/opengl/emugl_config.cpp
+index c7a3e26..3010dae 100644
+--- a/android/android-ui/modules/aemu-gl-init/src/android/opengl/emugl_config.cpp
++++ b/android/android-ui/modules/aemu-gl-init/src/android/opengl/emugl_config.cpp
+@@ -1363,6 +1363,18 @@ void emuglConfig_setupEnv(const EmuglConfig* config) {
+         system->envSet("ANGLE_DEFAULT_PLATFORM", "swiftshader");
+     } else if (use_angle) {
+         system->envSet("ANGLE_DEFAULT_PLATFORM", "vulkan");
++#ifdef __APPLE__
++        // ANGLE finds the host driver through the Vulkan loader. gfxstream
++        // tells the loader where it is, but only with the Vulkan feature.
++        if (!fc::isEnabled(fc::Vulkan) &&
++            system->envGet("ANDROID_EMU_VK_ICD") == "kosmickrisp" &&
++            system->envGet("VK_ICD_FILENAMES").empty()) {
++            system->envSet("VK_ICD_FILENAMES",
++                           android::base::PathUtils::join(
++                                   system->getLauncherDirectory(), "lib64",
++                                   "vulkan", "libkosmickrisp_icd.json"));
++        }
++#endif
+     }
+ 
+     if (!strcmp(config->gles_backend, "swiftshader") ||
+diff --git a/cmake-main.darwin-aarch64.inc b/cmake-main.darwin-aarch64.inc
+index bab2c0e..8b6d94c 100644
+--- a/cmake-main.darwin-aarch64.inc
++++ b/cmake-main.darwin-aarch64.inc
+@@ -911,6 +911,7 @@ set(qemu-img_dep libqemuutil)
+ ## TARGET: qemu-system-aarch64 ##
+ set(qemu-system-aarch64_sources ""
+ accel/accel.c
++accel/gunyah/gunyah-vm.c
+ accel/stubs/aehd-stub.c
+ accel/stubs/kvm-stub.c
+ accel/stubs/whpx-stub.c
+@@ -1117,6 +1118,7 @@ target/arm/crypto_helper.c
+ target/arm/gdbstub.c
+ target/arm/gdbstub64.c
+ target/arm/helper-a64.c
++target/arm/gunyah.c
+ target/arm/helper.c
+ target/arm/hvf.c
+ target/arm/iwmmxt_helper.c
+diff --git a/cpus.c b/cpus.c
+index aef6440..23bba22 100644
+--- a/cpus.c
++++ b/cpus.c
+@@ -37,6 +37,7 @@
+ #include "sysemu/dma.h"
+ #include "sysemu/hw_accel.h"
+ #include "sysemu/kvm.h"
++#include "sysemu/gunyah.h"
+ #ifdef CONFIG_HVF
+ #include "sysemu/hvf.h"
+ #endif
+@@ -107,6 +108,12 @@ static bool cpu_thread_is_idle(CPUState *cpu)
+     if (cpu_is_stopped(cpu)) {
+         return true;
+     }
++#ifdef CONFIG_GUNYAH
++    if (gunyah_enabled()) {
++        /* The hypervisor does WFI and PSCI, so cpu->halted says nothing. */
++        return gunyah_ended();
++    }
++#endif
+     if (!cpu->halted || cpu_has_work(cpu) ||
+         kvm_halt_in_kernel()) {
+         return false;
+@@ -1571,6 +1578,40 @@ static void *qemu_tcg_rr_cpu_thread_fn(void *arg)
+     return NULL;
+ }
+ 
++#ifdef CONFIG_GUNYAH
++static void *qemu_gunyah_cpu_thread_fn(void *arg)
++{
++    CPUState *cpu = arg;
++
++    rcu_register_thread();
++
++    qemu_mutex_lock_iothread();
++    qemu_thread_get_self(cpu->thread);
++    cpu->thread_id = qemu_get_thread_id();
++    cpu->can_do_io = 1;
++    current_cpu = cpu;
++
++    gunyah_init_vcpu(cpu);
++
++    /* signal CPU creation */
++    cpu->created = true;
++    qemu_cond_signal(&qemu_cpu_cond);
++
++    do {
++        if (cpu_can_run(cpu)) {
++            gunyah_vcpu_exec(cpu);
++        }
++        qemu_wait_io_event(cpu);
++    } while (!cpu->unplug || cpu_can_run(cpu));
++
++    cpu->created = false;
++    qemu_cond_signal(&qemu_cpu_cond);
++    qemu_mutex_unlock_iothread();
++    rcu_unregister_thread();
++    return NULL;
++}
++#endif /* CONFIG_GUNYAH */
++
+ #ifdef CONFIG_HVF
+ 
+ /* The HVF-specific vCPU thread function. This one should only run when the host
+@@ -1772,6 +1813,12 @@ static void qemu_cpu_kick_thread(CPUState *cpu)
+         return;
+     }
+     cpu->thread_kicked = true;
++#ifdef CONFIG_GUNYAH
++    if (gunyah_enabled()) {
++        gunyah_kick_vcpu(cpu);
++        return;
++    }
++#endif
+     err = pthread_kill(cpu->thread->thread, SIG_IPI);
+     if (err) {
+         exit(1);
+@@ -1997,6 +2044,22 @@ static void qemu_tcg_init_vcpu(CPUState *cpu)
+     }
+ }
+ 
++#ifdef CONFIG_GUNYAH
++static void qemu_gunyah_start_vcpu(CPUState *cpu)
++{
++    char thread_name[VCPU_THREAD_NAME_SIZE];
++
++    cpu->thread = g_malloc0(sizeof(QemuThread));
++    cpu->halt_cond = g_malloc0(sizeof(QemuCond));
++    qemu_cond_init(cpu->halt_cond);
++
++    snprintf(thread_name, VCPU_THREAD_NAME_SIZE, "CPU %d/Gunyah",
++             cpu->cpu_index);
++    qemu_thread_create(cpu->thread, thread_name, qemu_gunyah_cpu_thread_fn,
++                       cpu, QEMU_THREAD_JOINABLE);
++}
++#endif /* CONFIG_GUNYAH */
++
+ #ifdef CONFIG_HVF
+ static void qemu_hvf_start_vcpu(CPUState *cpu)
+ {
+@@ -2094,6 +2157,10 @@ void qemu_init_vcpu(CPUState *cpu)
+ 
+     if (kvm_enabled()) {
+         qemu_kvm_start_vcpu(cpu);
++#ifdef CONFIG_GUNYAH
++    } else if (gunyah_enabled()) {
++        qemu_gunyah_start_vcpu(cpu);
++#endif
+ #ifdef CONFIG_HVF
+     } else if (hvf_enabled()) {
+         qemu_hvf_start_vcpu(cpu);
+diff --git a/hw/arm/virt.c b/hw/arm/virt.c
+index 274896c..119d594 100644
+--- a/hw/arm/virt.c
++++ b/hw/arm/virt.c
+@@ -43,6 +43,7 @@
+ #include "sysemu/numa.h"
+ #include "sysemu/ranchu.h"
+ #include "sysemu/sysemu.h"
++#include "sysemu/gunyah.h"
+ #include "sysemu/kvm.h"
+ #include "hw/compat.h"
+ #include "hw/loader.h"
+@@ -563,6 +564,22 @@ static void create_gic(VirtMachineState *vms, qemu_irq *pic)
+     const char *gictype;
+     int type = vms->gic_version, i;
+ 
++#ifdef CONFIG_GUNYAH
++    if (gunyah_enabled()) {
++        /* The hypervisor has the GIC and the timers. Without an MSI
++         * controller, virtio-pci falls back to the shared INTx lines, which
++         * keeps the machine below 32 doorbells.
++         */
++        qemu_irq *irqs = gunyah_allocate_irqs(NUM_IRQS);
++
++        for (i = 0; i < NUM_IRQS; i++) {
++            pic[i] = irqs[i];
++        }
++        fdt_add_gic_node(vms);
++        return;
++    }
++#endif
++
+     gictype = (type == 3) ? gicv3_class_name() : gic_class_name();
+ 
+     gicdev = qdev_create(NULL, gictype);
+@@ -637,6 +654,13 @@ static void create_gic(VirtMachineState *vms, qemu_irq *pic)
+     }
+ }
+ 
++/* Gunyah's doorbells are edges, whatever the device's line is. */
++static uint32_t spi_irq_flags(void)
++{
++    return gunyah_enabled() ? GIC_FDT_IRQ_FLAGS_EDGE_LO_HI
++                            : GIC_FDT_IRQ_FLAGS_LEVEL_HI;
++}
++
+ static void init_simple_device(DeviceState *dev,
+                                const VirtMachineState *vms,qemu_irq *pic,
+                                int devid, const char *sysbus_name,
+@@ -674,7 +698,7 @@ static void init_simple_device(DeviceState *dev,
+     if (irq) {
+         qemu_fdt_setprop_cells(vms->fdt, nodename, "interrupts",
+                                GIC_FDT_IRQ_TYPE_SPI, irq,
+-                               GIC_FDT_IRQ_FLAGS_LEVEL_HI);
++                               spi_irq_flags());
+     }
+     if (num_clocks) {
+         qemu_fdt_setprop_cells(vms->fdt, nodename, "clocks",
+@@ -722,7 +746,7 @@ static void create_uart(const VirtMachineState *vms, qemu_irq *pic, int uart,
+                                      2, base, 2, size);
+     qemu_fdt_setprop_cells(vms->fdt, nodename, "interrupts",
+                                GIC_FDT_IRQ_TYPE_SPI, irq,
+-                               GIC_FDT_IRQ_FLAGS_LEVEL_HI);
++                               spi_irq_flags());
+     qemu_fdt_setprop_cells(vms->fdt, nodename, "clocks",
+                                vms->clock_phandle, vms->clock_phandle);
+     qemu_fdt_setprop(vms->fdt, nodename, "clock-names",
+@@ -756,7 +780,7 @@ static void create_rtc(const VirtMachineState *vms, qemu_irq *pic)
+                                  2, base, 2, size);
+     qemu_fdt_setprop_cells(vms->fdt, nodename, "interrupts",
+                            GIC_FDT_IRQ_TYPE_SPI, irq,
+-                           GIC_FDT_IRQ_FLAGS_LEVEL_HI);
++                           spi_irq_flags());
+     qemu_fdt_setprop_cell(vms->fdt, nodename, "clocks", vms->clock_phandle);
+     qemu_fdt_setprop_string(vms->fdt, nodename, "clock-names", "apb_pclk");
+     g_free(nodename);
+@@ -794,7 +818,7 @@ static void create_gpio(const VirtMachineState *vms, qemu_irq *pic)
+     qemu_fdt_setprop(vms->fdt, nodename, "gpio-controller", NULL, 0);
+     qemu_fdt_setprop_cells(vms->fdt, nodename, "interrupts",
+                            GIC_FDT_IRQ_TYPE_SPI, irq,
+-                           GIC_FDT_IRQ_FLAGS_LEVEL_HI);
++                           spi_irq_flags());
+     qemu_fdt_setprop_cell(vms->fdt, nodename, "clocks", vms->clock_phandle);
+     qemu_fdt_setprop_string(vms->fdt, nodename, "clock-names", "apb_pclk");
+     qemu_fdt_setprop_cell(vms->fdt, nodename, "phandle", phandle);
+@@ -820,6 +844,8 @@ static void create_gpio(const VirtMachineState *vms, qemu_irq *pic)
+     g_free(nodename);
+ }
+ 
++static DeviceState *virtio_mmio_devs[NUM_VIRTIO_TRANSPORTS];
++
+ static void create_virtio_devices(const VirtMachineState *vms, qemu_irq *pic)
+ {
+     int i;
+@@ -856,7 +882,8 @@ static void create_virtio_devices(const VirtMachineState *vms, qemu_irq *pic)
+         int irq = vms->irqmap[VIRT_MMIO] + i;
+         hwaddr base = vms->memmap[VIRT_MMIO].base + i * size;
+ 
+-        sysbus_create_simple("virtio-mmio", base, pic[irq]);
++        virtio_mmio_devs[i] = sysbus_create_simple("virtio-mmio", base,
++                                                   pic[irq]);
+     }
+ 
+     /* We add dtb nodes in reverse order so that they appear in the finished
+@@ -1029,7 +1056,7 @@ static void create_pcie_irq_map(const VirtMachineState *vms,
+         for (pin = 0; pin < 4; pin++) {
+             int irq_type = GIC_FDT_IRQ_TYPE_SPI;
+             int irq_nr = first_irq + ((pin + PCI_SLOT(devfn)) % PCI_NUM_PINS);
+-            int irq_level = GIC_FDT_IRQ_FLAGS_LEVEL_HI;
++            int irq_level = spi_irq_flags();
+             int i;
+ 
+             uint32_t map[] = {
+@@ -1272,12 +1299,72 @@ static void virt_build_smbios(VirtMachineState *vms)
+     }
+ }
+ 
++#ifdef CONFIG_GUNYAH
++/* The boot parcel goes where RAM usually begins, so RAM moves to 2 GiB. */
++static void virt_gunyah_memmap(VirtMachineState *vms)
++{
++    MemMapEntry *map;
++
++    if (vms->secure || vms->virt) {
++        error_report("mach-virt: Gunyah supports neither the Security nor the "
++                     "Virtualization extensions");
++        exit(1);
++    }
++    map = g_memdup(a15memmap, sizeof(a15memmap));
++    map[VIRT_MEM].base = 0x80000000;
++    map[VIRT_MEM].size = map[VIRT_PCIE_MMIO_HIGH].base - 0x80000000;
++    map[VIRT_GIC_REDIST].size = smp_cpus * 0x20000;
++    vms->memmap = map;
++    vms->gic_version = 3;
++    vms->its = false;
++    /* Above 1 GiB only RAM: the hypervisor answers any other access with an
++     * external abort in the guest, and QEMU never sees it.
++     */
++    vms->highmem = false;
++}
++
++/* Of the virtio-mmio transports only the used ones get a doorbell. */
++static void virt_gunyah_board(VirtMachineState *vms)
++{
++    static const int fixed[] = {
++        VIRT_UART, VIRT_RTC, VIRT_GPIO, RANCHU_GOLDFISH_FB,
++        RANCHU_GOLDFISH_BATTERY, RANCHU_GOLDFISH_AUDIO, RANCHU_GOLDFISH_EVDEV,
++        RANCHU_GOLDFISH_PIPE, RANCHU_GOLDFISH_SYNC,
++    };
++    int spis[ARRAY_SIZE(fixed) + GPEX_NUM_IRQS + NUM_VIRTIO_TRANSPORTS];
++    int i, n = 0;
++
++    for (i = 0; i < ARRAY_SIZE(fixed); i++) {
++        spis[n++] = vms->irqmap[fixed[i]];
++    }
++    for (i = 0; i < GPEX_NUM_IRQS; i++) {
++        spis[n++] = vms->irqmap[VIRT_PCIE] + i;
++    }
++    for (i = 0; i < NUM_VIRTIO_TRANSPORTS; i++) {
++        BusState *bus = QLIST_FIRST(&virtio_mmio_devs[i]->child_bus);
++
++        if (!QTAILQ_EMPTY(&bus->children)) {
++            spis[n++] = vms->irqmap[VIRT_MMIO] + i;
++        }
++    }
++    gunyah_set_board(vms->memmap[VIRT_MEM].base,
++                     vms->memmap[VIRT_GIC_DIST].base,
++                     vms->memmap[VIRT_GIC_REDIST].base, spis, n);
++}
++#endif
++
+ static
+ void virt_machine_done(Notifier *notifier, void *data)
+ {
+     VirtMachineState *vms = container_of(notifier, VirtMachineState,
+                                          machine_done);
+ 
++#ifdef CONFIG_GUNYAH
++    if (gunyah_enabled()) {
++        virt_gunyah_board(vms);
++    }
++#endif
++
+     virt_acpi_setup(vms);
+     virt_build_smbios(vms);
+ }
+@@ -1318,6 +1405,12 @@ static void machvirt_init(MachineState *machine)
+     MemoryRegion *ram = g_new(MemoryRegion, 1);
+     bool firmware_loaded = bios_name || drive_get(IF_PFLASH, 0, 0);
+ 
++#ifdef CONFIG_GUNYAH
++    if (gunyah_enabled()) {
++        virt_gunyah_memmap(vms);
++    }
++#endif
++
+     /* We can probe only here because during property set
+      * KVM is not available yet
+      */
+@@ -1472,15 +1565,24 @@ static void machvirt_init(MachineState *machine)
+     fdt_add_timer_nodes(vms);
+     fdt_add_cpu_nodes(vms);
+ 
+-    memory_region_allocate_system_memory(ram, NULL, "mach-virt.ram",
+-                                         machine->ram_size);
++#ifdef CONFIG_GUNYAH
++    if (gunyah_enabled()) {
++        gunyah_allocate_ram(ram, "mach-virt.ram", machine->ram_size);
++    } else
++#endif
++    {
++        memory_region_allocate_system_memory(ram, NULL, "mach-virt.ram",
++                                             machine->ram_size);
++    }
+     memory_region_add_subregion(sysmem, vms->memmap[VIRT_MEM].base, ram);
+ 
+     create_flash(vms, sysmem, secure_sysmem ? secure_sysmem : sysmem);
+ 
+     create_gic(vms, pic);
+ 
+-    fdt_add_pmu_nodes(vms);
++    if (!gunyah_enabled()) {
++        fdt_add_pmu_nodes(vms);
++    }
+ 
+     const char *virtio_console_env =
+         getenv("ANDROID_EMULATOR_USE_VIRTIO_CONSOLE");
+@@ -1508,7 +1610,10 @@ static void machvirt_init(MachineState *machine)
+             pci_create_simple(pci_bus, -1, "pci-ohci");
+     }
+ 
+-    {
++    /* Under Gunyah there is no room below 1 GiB for its 8 GiB BAR, nor a way
++     * to map host memory into it.
++     */
++    if (!gunyah_enabled()) {
+         PCIBus *pci_bus = (PCIBus*)object_resolve_path_type("", TYPE_PCI_BUS, NULL);
+         if (!pci_bus)
+             error_report("No PCI bus available to add goldfish_address_space device to.");
+diff --git a/hw/display/virtio-gpu-pci.c b/hw/display/virtio-gpu-pci.c
+index 86c2743..c7bec5e 100644
+--- a/hw/display/virtio-gpu-pci.c
++++ b/hw/display/virtio-gpu-pci.c
+@@ -19,6 +19,7 @@
+ #include "hw/virtio/virtio-pci.h"
+ #include "hw/virtio/virtio-gpu.h"
+ #include "standard-headers/linux/virtio_pci.h"
++#include "sysemu/gunyah.h"
+ 
+ static Property virtio_gpu_pci_properties[] = {
+     DEFINE_VIRTIO_GPU_PCI_PROPERTIES(VirtIOPCIProxy),
+@@ -54,40 +55,46 @@ static void virtio_gpu_pci_realize(VirtIOPCIProxy *vpci_dev, Error **errp)
+         "virtio-gpu-host-coherent",
+         VIRTIO_GPU_PCI_HOST_COHERENT_BAR_SIZE);
+ 
+-    // Add shm cap to the guest
+-    // (Doesn't seem to be used in 5.4, but is a way to be fwd compatible
+-    // with newer kernels)
+-    struct virtio_pci_shm_cap shm_cap;
+-    uint32_t mask32 = ~0;
+-
+-    shm_cap.cap.cap_len = sizeof(shm_cap);
+-    shm_cap.cap.cfg_type = 8; // PciCapabilityType::SharedMemoryConfig
+-    shm_cap.cap.bar = vpci_dev->hostshm_mem_bar_idx;
+-
+-    shm_cap.cap.length =
+-        cpu_to_le32(mask32 & (int128_get64(g->host_coherent_memory.size)));
+-    shm_cap.length_hi =
+-        cpu_to_le32(mask32 & (int128_get64(g->host_coherent_memory.size) >> 32ULL));
+-
+-    shm_cap.cap.offset = mask32 & 0;
+-    shm_cap.offset_hi = mask32 & 0;
++    /*
++     * Gunyah can't map memory while the guest runs, and 4 GiB don't fit below its 1 GiB limit. A BAR without an address would be mapped
++     * at 0 (pci_allow_0_address) and hide the other BARs. Without the capability the guest knows that there is no host visible memory.
++     */
++    if (!gunyah_enabled()) {
++        // Add shm cap to the guest
++        // (Doesn't seem to be used in 5.4, but is a way to be fwd compatible
++        // with newer kernels)
++        struct virtio_pci_shm_cap shm_cap;
++        uint32_t mask32 = ~0;
++
++        shm_cap.cap.cap_len = sizeof(shm_cap);
++        shm_cap.cap.cfg_type = 8; // PciCapabilityType::SharedMemoryConfig
++        shm_cap.cap.bar = vpci_dev->hostshm_mem_bar_idx;
++
++        shm_cap.cap.length =
++            cpu_to_le32(mask32 & (int128_get64(g->host_coherent_memory.size)));
++        shm_cap.length_hi =
++            cpu_to_le32(mask32 & (int128_get64(g->host_coherent_memory.size) >> 32ULL));
++
++        shm_cap.cap.offset = mask32 & 0;
++        shm_cap.offset_hi = mask32 & 0;
+ 
+ #define VIRTIO_GPU_PCI_CAP_HOSTSHM_ID 1
+ 
+-    shm_cap.cap.id = VIRTIO_GPU_PCI_CAP_HOSTSHM_ID;
++        shm_cap.cap.id = VIRTIO_GPU_PCI_CAP_HOSTSHM_ID;
+ 
+-    pci_register_bar(&vpci_dev->pci_dev, vpci_dev->hostshm_mem_bar_idx,
+-            PCI_BASE_ADDRESS_SPACE_MEMORY |
+-            PCI_BASE_ADDRESS_MEM_TYPE_64, &g->host_coherent_memory);
++        pci_register_bar(&vpci_dev->pci_dev, vpci_dev->hostshm_mem_bar_idx,
++                PCI_BASE_ADDRESS_SPACE_MEMORY |
++                PCI_BASE_ADDRESS_MEM_TYPE_64, &g->host_coherent_memory);
+ 
+-    int offset = pci_add_capability(
+-        &vpci_dev->pci_dev, PCI_CAP_ID_VNDR, 0,
+-        shm_cap.cap.cap_len, &error_abort);
++        int offset = pci_add_capability(
++            &vpci_dev->pci_dev, PCI_CAP_ID_VNDR, 0,
++            shm_cap.cap.cap_len, &error_abort);
+ 
+-    // Add the mem cap to virtio-gpu-pci proxy's configuration.
+-    memcpy(vpci_dev->pci_dev.config + offset + PCI_CAP_FLAGS,
+-           &shm_cap.cap.cap_len,
+-           shm_cap.cap.cap_len - PCI_CAP_FLAGS);
++        // Add the mem cap to virtio-gpu-pci proxy's configuration.
++        memcpy(vpci_dev->pci_dev.config + offset + PCI_CAP_FLAGS,
++               &shm_cap.cap.cap_len,
++               shm_cap.cap.cap_len - PCI_CAP_FLAGS);
++    }
+ 
+     qdev_set_parent_bus(vdev, BUS(&vpci_dev->bus));
+     virtio_pci_force_virtio_1(vpci_dev);
+diff --git a/target/arm/cpu.c b/target/arm/cpu.c
+index 9c94bd1..d4c7d12 100644
+--- a/target/arm/cpu.c
++++ b/target/arm/cpu.c
+@@ -31,6 +31,7 @@
+ #include "hw/loader.h"
+ #endif
+ #include "hw/arm/arm.h"
++#include "sysemu/gunyah.h"
+ #include "sysemu/sysemu.h"
+ #include "sysemu/hw_accel.h"
+ #include "hvf-arm64.h"
+@@ -602,6 +603,10 @@ static void arm_cpu_initfn(Object *obj)
+         cpu->psci_version = 2; /* TCG implements PSCI 0.2 */
+     }
+ 
++    if (gunyah_enabled()) {
++        cpu->psci_version = 2; /* The hypervisor's is 1.1 */
++    }
++
+     if (hvf_enabled()) {
+         cpu->psci_version = 2; /* HVF uses TCG's PSCI */
+     }

@@ -1,0 +1,180 @@
+=== 2027-01-01 16:58:52  program=signed
+$ gunyah-tests pause 2 mixed atomic 1000
+pause_all: n=1000 min=6.8µs p50=15.7µs p90=26.6µs p99=159.5µs p99.9=202.0µs max=202.0µs
+2 vCPUs, mixed, atomic: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 509
+guest: rounds=586 register_mismatches=0 sequence_gaps=0 | None=3617 with_pending_answer=0 answer_changed=0 | handler_ran=2000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 298 MiB, wired 2311 MiB | after: free 300 MiB, wired 2301 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:59:02  program=signed
+$ gunyah-tests pause 2 wfi atomic 1000
+pause_all: n=1000 min=5.0µs p50=28.1µs p90=59.6µs p99=176.5µs p99.9=208.9µs max=208.9µs
+2 vCPUs, wfi, atomic: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 1021
+guest: rounds=1023 register_mismatches=0 sequence_gaps=0 | None=2354 with_pending_answer=0 answer_changed=0 | handler_ran=2000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 289 MiB, wired 2312 MiB | after: free 228 MiB, wired 2397 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:59:07  program=signed
+$ gunyah-tests pause 2 wfi resend 1000
+pause_all: n=1000 min=4.1µs p50=29.2µs p90=57.6µs p99=172.4µs p99.9=209.3µs max=209.3µs
+2 vCPUs, wfi, resend: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 1015
+guest: rounds=1017 register_mismatches=0 sequence_gaps=0 | None=2321 with_pending_answer=0 answer_changed=0 | handler_ran=2000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 267 MiB, wired 2358 MiB | after: free 321 MiB, wired 2302 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:59:13  program=signed
+$ gunyah-tests pause 2 busy atomic 1000
+pause_all: n=1000 min=2.3µs p50=18.8µs p90=26.5µs p99=50.9µs p99.9=122.9µs max=122.9µs
+2 vCPUs, busy, atomic: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 0
+guest: rounds=86 register_mismatches=0 sequence_gaps=0 | None=4521 with_pending_answer=0 answer_changed=0 | handler_ran=2000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 311 MiB, wired 2313 MiB | after: free 374 MiB, wired 2301 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:59:18  program=signed
+$ gunyah-tests pause 2 busy resend 1000
+pause_all: n=1000 min=459.0ns p50=19.3µs p90=28.0µs p99=45.6µs p99.9=1.0ms max=1.0ms
+2 vCPUs, busy, resend: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 0
+guest: rounds=94 register_mismatches=0 sequence_gaps=0 | None=5931 with_pending_answer=0 answer_changed=0 | handler_ran=2000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 351 MiB, wired 2313 MiB | after: free 365 MiB, wired 2302 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:59:23  program=signed
+$ gunyah-tests pause 2 mixed resend 1000
+pause_all: n=1000 min=6.8µs p50=15.2µs p90=28.9µs p99=166.7µs p99.9=205.7µs max=205.7µs
+2 vCPUs, mixed, resend: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 514
+guest: rounds=592 register_mismatches=0 sequence_gaps=0 | None=3701 with_pending_answer=0 answer_changed=0 | handler_ran=2000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 352 MiB, wired 2313 MiB | after: free 355 MiB, wired 2303 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:59:28  program=signed
+$ gunyah-tests pause 4 wfi atomic 1000
+pause_all: n=1000 min=4.8µs p50=98.3µs p90=136.8µs p99=220.4µs p99.9=281.2µs max=281.2µs
+4 vCPUs, wfi, atomic: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 2031
+guest: rounds=2035 register_mismatches=0 sequence_gaps=0 | None=4722 with_pending_answer=0 answer_changed=0 | handler_ran=4000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 349 MiB, wired 2313 MiB | after: free 359 MiB, wired 2301 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:59:33  program=signed
+$ gunyah-tests pause 4 wfi resend 1000
+pause_all: n=1000 min=6.0µs p50=98.2µs p90=134.4µs p99=202.0µs p99.9=338.4µs max=338.4µs
+4 vCPUs, wfi, resend: cycles=1000 lost=0 further_signals=7
+interrupts sent and seen: 2049
+guest: rounds=2053 register_mismatches=0 sequence_gaps=0 | None=4760 with_pending_answer=0 answer_changed=0 | handler_ran=4003 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 350 MiB, wired 2312 MiB | after: free 363 MiB, wired 2301 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:59:38  program=signed
+$ gunyah-tests pause 4 busy atomic 1000
+pause_all: n=1000 min=13.3µs p50=40.5µs p90=54.2µs p99=73.3µs p99.9=191.1µs max=191.1µs
+4 vCPUs, busy, atomic: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 0
+guest: rounds=138 register_mismatches=0 sequence_gaps=0 | None=8560 with_pending_answer=0 answer_changed=0 | handler_ran=4000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 352 MiB, wired 2313 MiB | after: free 362 MiB, wired 2301 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 16:59:43  program=signed
+$ gunyah-tests pause 4 busy resend 1000
+pause_all: n=1000 min=13.8µs p50=40.8µs p90=54.3µs p99=75.9µs p99.9=109.8µs max=109.8µs
+4 vCPUs, busy, resend: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 0
+guest: rounds=139 register_mismatches=0 sequence_gaps=0 | None=8320 with_pending_answer=0 answer_changed=0 | handler_ran=4000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 328 MiB, wired 2314 MiB | after: free 340 MiB, wired 2302 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 16:59:48  program=signed
+$ gunyah-tests pause 4 mixed atomic 1000
+pause_all: n=1000 min=15.7µs p50=45.4µs p90=67.0µs p99=173.2µs p99.9=226.0µs max=226.0µs
+4 vCPUs, mixed, atomic: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 1012
+guest: rounds=1103 register_mismatches=0 sequence_gaps=0 | None=7711 with_pending_answer=0 answer_changed=0 | handler_ran=4000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 331 MiB, wired 2313 MiB | after: free 403 MiB, wired 2239 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 16:59:52  program=signed
+$ gunyah-tests pause 4 mixed resend 1000
+pause_all: n=1000 min=24.0µs p50=44.7µs p90=64.0µs p99=170.8µs p99.9=207.7µs max=207.7µs
+4 vCPUs, mixed, resend: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 1010
+guest: rounds=1102 register_mismatches=0 sequence_gaps=0 | None=7845 with_pending_answer=0 answer_changed=0 | handler_ran=4000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 332 MiB, wired 2313 MiB | after: free 339 MiB, wired 2302 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:59:57  program=signed
+$ gunyah-tests pause 8 wfi atomic 1000
+pause_all: n=1000 min=26.0µs p50=202.8µs p90=262.9µs p99=399.8µs p99.9=1.8ms max=1.8ms
+8 vCPUs, wfi, atomic: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 7892
+guest: rounds=7900 register_mismatches=0 sequence_gaps=0 | None=9433 with_pending_answer=0 answer_changed=0 | handler_ran=8000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 328 MiB, wired 2313 MiB | after: free 340 MiB, wired 2302 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:00:02  program=signed
+$ gunyah-tests pause 8 wfi resend 1000
+pause_all: n=1000 min=34.9µs p50=190.4µs p90=258.2µs p99=372.2µs p99.9=1.2ms max=1.2ms
+8 vCPUs, wfi, resend: cycles=1000 lost=0 further_signals=36
+interrupts sent and seen: 7887
+guest: rounds=7895 register_mismatches=0 sequence_gaps=0 | None=9458 with_pending_answer=0 answer_changed=0 | handler_ran=8012 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 326 MiB, wired 2314 MiB | after: free 285 MiB, wired 2341 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:00:07  program=signed
+$ gunyah-tests pause 8 busy atomic 1000
+pause_all: n=1000 min=29.5µs p50=80.2µs p90=119.7µs p99=198.0µs p99.9=1.9ms max=1.9ms
+8 vCPUs, busy, atomic: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 0
+guest: rounds=3278 register_mismatches=0 sequence_gaps=0 | None=61763 with_pending_answer=0 answer_changed=0 | handler_ran=8000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 297 MiB, wired 2330 MiB | after: free 309 MiB, wired 2321 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:00:21  program=signed
+$ gunyah-tests pause 8 busy resend 1000
+pause_all: n=1000 min=28.0µs p50=79.7µs p90=113.6µs p99=367.3µs p99.9=1.8ms max=1.8ms
+8 vCPUs, busy, resend: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 0
+guest: rounds=3308 register_mismatches=0 sequence_gaps=0 | None=58660 with_pending_answer=0 answer_changed=0 | handler_ran=8000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 316 MiB, wired 2314 MiB | after: free 325 MiB, wired 2304 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:00:35  program=signed
+$ gunyah-tests pause 8 mixed atomic 1000
+pause_all: n=1000 min=42.6µs p50=101.7µs p90=138.5µs p99=187.8µs p99.9=285.0µs max=285.0µs
+8 vCPUs, mixed, atomic: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 3894
+guest: rounds=4045 register_mismatches=0 sequence_gaps=0 | None=14658 with_pending_answer=0 answer_changed=0 | handler_ran=8000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 236 MiB, wired 2361 MiB | after: free 309 MiB, wired 2317 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:00:40  program=signed
+$ gunyah-tests pause 8 mixed resend 1000
+pause_all: n=1000 min=35.5µs p50=107.8µs p90=139.9µs p99=180.2µs p99.9=216.7µs max=216.7µs
+8 vCPUs, mixed, resend: cycles=1000 lost=0 further_signals=0
+interrupts sent and seen: 3880
+guest: rounds=4030 register_mismatches=0 sequence_gaps=0 | None=14846 with_pending_answer=0 answer_changed=0 | handler_ran=8000 moved_out_of_entry=0 | exit=Off
+PASS
+rc=0 | before: free 315 MiB, wired 2310 MiB | after: free 328 MiB, wired 2299 MiB
+kernel: 2 machines; other driver messages: none
+

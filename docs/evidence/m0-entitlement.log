@@ -1,0 +1,28 @@
+=== 2027-01-01 16:53:31  program=unsigned
+$ gunyah-tests stop
+open refused: cannot open: the program lacks the entitlement com.apple.security.hypervisor
+rc=2 | before: free 137 MiB, wired 2496 MiB | after: free 137 MiB, wired 2496 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 16:53:33  program=signed
+$ gunyah-tests stop
+open, create, start: good
+
+thread '<unnamed>' (17258) panicked at src/main.rs:192:13:
+assertion `left == right` failed: Run of vCPU 0: 0xe00002c7
+  left: 3758097095
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 137 MiB, wired 2496 MiB | after: free 294 MiB, wired 2369 MiB
+kernel: 2 machines; other driver messages: Sm8750Gunyah: vCPU 0: state 7
+
+=== 2027-01-01 16:54:00  program=signed
+$ gunyah-tests stop
+open, create, start: good
+Stop under a sleeping vCPU: rc=0x0 in 6.2ms
+Run returned Exit, value=0 (0: crashed or stopped)
+closed
+PASS
+rc=0 | before: free 237 MiB, wired 2387 MiB | after: free 169 MiB, wired 2423 MiB
+kernel: 2 machines; other driver messages: none
+

@@ -47,6 +47,94 @@
 - 导入 23 个 `hv_*` 符号，**0 个 `hv_gic_*` 符号**（HVF 下在用户态模拟 GIC）。
 - 本机 `lib/advancedFeatures.ini` 包含多项与内存/图形/启动强相关的特性（如 `FastSnapshotV1`、`QuickbootFileBacked`、`DynamicPartition`、`VirtioVsockPipe`、`VirtioGpuNext`、`GLDMA`、`GLDMA2`、`HostComposition`、`HasSharedSlotsHostMemoryAllocator`、`Minigbm`、`GuestAngle` 等），具体协商结果需在 M0 对齐目标源码与 AVD 镜像核实。
 
+### 1.3 M0 源码取证结果（2027-01-01）
+
+源码基线是 `external/qemu` 提交 `112a5c5e7954e4d34831d853476da67f35bc2967`。对应关系来自提交 `538bcdea` 的说明“Snap for 16970787 from 112a5c5e…”。官方二进制内嵌的 `v2.12.0-19097-g85fa07f04ef` 是 2020-12 的旧版本串，**不能用来定位源码**。
+
+**源码核实：**
+
+1. **主板是 `hw/arm/virt.c`**，不是 `ranchu.c`。本文其余各处的“Ranchu board”应按 `virt` 理解。
+2. 主 RAM 位于 `VIRT_MEM = 0x40000000`，由 `memory_region_allocate_system_memory()` 分配。挪到 `0x80000000` 需要改 `a15memmap`，`loader_start` 会随之变化。
+3. PCI 低窗口为 `0x10000000–0x3eff0000`，ECAM 为 `0x3f000000`，PCI 高窗口为 `32–64 GiB`。从 `0x80000000` 开始的单块 RAM 与它们不重叠。
+4. macOS 上 `QuickbootFileBacked` 默认被关闭（`main.cpp` 的 `__APPLE__` 分支），但用户可以显式覆盖，所以仍需启动前检查。
+5. 默认 GIC 是 GICv2 + v2m，必须改为与 Gunyah 一致的 GICv3 描述。
+6. 动态 GPA 映射最终都汇入 `qemu_user_backed_ram_map/unmap`，上层入口有两个：`address_space_device` 的 `mapUserBackedRam`，以及 `virtio-gpu-3d.c` 的 `virtio_gpu_map_slot`（`RESOURCE_MAP`）。目标 GPA 都在 PCI 高窗口，不在主 RAM 内，当前 Gunyah ABI 无法满足。
+
+**平板上核实（只读）：**
+
+1. 驱动的 `Run` 被信号打断后，代码会返回 `None` 并保留 `resume`，不销毁 VM。实测见 1.4。
+2. `Run` 没有类似 KVM `immediate_exit` 的参数，因此存在信号丢失窗口。实测与解决办法见 1.4。
+3. 官方 AVD 在 `hv_vm_create` 处因 `SIGSYS` 崩溃，而 `emulator -accel-check` 仍返回可用，所以不能用它判断加速是否可用。
+4. 目标镜像为 API 37.0 `google_apis_playstore/arm64-v8a` r7，`kernel-ranchu` 是 gzip 压缩的 ARM64 Image（Linux 6.12.81，4 KiB 页）。`virtio_mmio`、`virtio_blk`、`virtio_console` 是 ramdisk 内的模块。
+5. AVD 配置为 2048 MB，模拟器实际提升到 4096 MB，RAM 会越过 4 GiB 边界。
+
+### 1.4 M0 / M1A / M1B 平板实测结果（2027-01-01）
+
+原始日志与测试程序见 [`docs/evidence/`](evidence/README.md) 和 [`tests/gunyah/`](../tests/gunyah/README.md)。共创建 93 台 64 MiB 的 VM，没有 panic 或内存回收失败。
+
+**已验证：**
+
+1. **权限**：ad-hoc 签名、只带 `com.apple.security.hypervisor` 的程序，在普通用户、SIP 开启时可以完成打开到 `Stop` 的全过程；去掉 entitlement 后打开驱动即被拒绝。
+2. **入口状态**：EL1，MMU 与缓存关闭，中断屏蔽；`CNTFRQ_EL0 = 19.2 MHz`。1/2/4/8 字节 MMIO 正确，共享 RAM 可执行。
+3. **vCPU 序号**与 `MPIDR_EL1` 低 8 位一致（8 个 vCPU 全部核对）。
+4. **非破坏性 kick 不需要改驱动**。单次信号在 WFI 和满载下各 5000 次均返回，最长约 222 µs。
+5. **普通写法会丢信号**：信号落在“检查标志”和“进入 `Run`”之间时，200 次全部卡住；随机时机下约 20 万次丢 1 次。
+6. **解决办法**：把检查标志与 `svc` 放进同一小段汇编（`tests/gunyah/src/guest.s` 的 `enter`），信号处理函数发现线程停在这一段时把 PC 移到出口。正常窗口 20 万次、放大窗口 5 万次均未丢失，后者有 689 次由该机制救回。**QEMU 后端必须采用这种入口**。
+7. **pause_all / resume_all**：2/4/8 vCPU，WFI、满载、混合负载，每组 1000 次全部通过，最慢 1.9 ms，寄存器与计数器无错误。
+
+**对实现的约束：**
+
+- PSCI 为 1.1，`smc` 与 `hvc` 均可用。
+- guest 用带地址回写的指令访问 GIC 时，vCPU 以状态 7 失败（由改掉指令后不再出现推断）。真实内核是否会触发，M1C 检查。
+- kick 延迟常见约 200 µs，与驱动阻塞前最多忙等 200 µs 的源码吻合。
+
+**Doorbell 与退出码（M1B）：**
+
+- 单个 doorbell 连续触发 100 万次，允许合并，最后一次从未丢失；mask/unmask、ISR 期间再触发、与 ACK 并发、改变 affinity 时均未丢失。
+- 32 个 doorbell 可同时使用。第 33 个被驱动静默忽略，`Start` 仍成功，ring 时才返回 `0xe00002f0`，所以启动前的预检是必需的。
+- 共享 level 线必须按 [DEVICE-MATRIX](DEVICE-MATRIX.md) 的规则补发，否则会卡住。
+- `SYSTEM_OFF` 返回 `Off`，`SYSTEM_RESET` / `RESET2` 返回 `Reset`。
+- 带回写的 MMIO 读会让该 vCPU 的 `Run` 返回 `0xe00002c7`，其他 vCPU 继续睡眠，用户态必须主动调用 `Stop`。
+
+**M1C：启动官方 `kernel-ranchu`**（[`m1c-linux.log`](evidence/m1c-linux.log)、[`m1c-repeat.log`](evidence/m1c-repeat.log)）
+
+- 未修改的目标镜像内核以 `0x80000000` 为 RAM 起点启动到 `/init`，1/2/4/8 vCPU 全部 online，timer 正常。
+- 512 MiB 下，每种 vCPU 数的关机和重启各 10 次，全部正常。1 GiB 和 2 GiB 只验证了少数几次。
+- 在 `0x0a003c00` 放置 virtio-mmio 磁盘，用镜像自带模块读取 16 MiB，哈希全部一致。
+- 真实内核没有触发状态 7。
+
+**M1C 带来的约束：**
+
+- **Guest DTB 中所有经 doorbell 投递的 SPI 必须声明为边沿触发。** 声明为 level 时，二十几次磁盘请求引起 100001 次中断，内核随后关闭该中断；声明为 edge 时为 14 次。`virt` 板默认把 PL011、PCI INTx 和 goldfish 设备声明为 level，后端必须改写。
+- **RAM 分配取决于物理内存碎片，不是固定上限。** 驱动以 2 MiB 起、最小 64 KiB 的连续物理块分配，任一块找不到就整体失败（[`m1c-memory.log`](evidence/m1c-memory.log)）。
+  - 重启前，在大量创建 VM 且日常程序运行的状态下，1–4 GiB 连续 104 次失败。等待重试、先占用再释放内存均无效。
+  - 重启后 8 分钟内 23 次全部成功：2 GiB 15 次、2.5 GiB 5 次、4 GiB 3 次。
+  - 之后每 10 分钟测一次 2 GiB，到重启后 69 分钟为止 6/6 成功，累计 29/29。2 GiB 所需的块数从 793 最高升到约 22000，最后回落到约 16000，没有持续变差。期间另跑了约 50 台测试 VM，也没有引起失败。
+  - 这段时间平板负载较轻，空闲内存约 3 GiB。重启前连续失败的原因仍未查明，重度使用下的情况待验证。
+  - 4 GiB 分配时空闲内存最低只剩 123 MiB，MVP 以 2 GiB 为目标。
+  - 开机约 4 小时 20 分、创建过约 180 台 VM 后再次失败：1 GiB 起每次失败，512 MiB 成功，空闲约 2.8 GiB，重启恢复。
+  - 源码：64 KiB 下限是为了少占 RM 的固定堆（`GunyahMachine.cpp` 的 `Memory::allocate()`）；失败码 3 是 `KERN_NO_SPACE`，不是固定内存上限。XNU 的 `cpm_allocate()` 本可搬动普通页面，为什么仍凑不出 64 KiB 尚未查明。上游 1.3.0 没有改这部分驱动。
+  - 重启后第 78 分钟又失败一次（停在 2020 / 2048 MiB，空闲 3.1 GB），紧接着重试就成功，后面 7 次也都成功。所以失败有偶发和持续两种：偶发的重试有用，持续的只能重启。后端在失败后等 1、2、4 秒各重试一次。
+  - 同一次开机约 1 小时 45 分、启动过 21 次安卓后转为持续失败：2 GiB 连续 16 次被拒，每次停在 919–1430 MiB，1.5 GiB 也失败，1 GiB 成功，空闲 2.2–2.9 GiB。自动重试没有救回任何一次。测试启动得很频繁，日常使用多久会出现尚未测过。第 78 分钟那次实时抓取的内核日志里没有 `vm_page_find_contiguous(...)`。
+  - 已提交上游 [issue #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
+  - 当前结论：不阻塞 M2A 开发，重启可以恢复。若日常使用后很快再次失败，产品化前需要改驱动，候选方向是开机早期预留内存。
+- launcher 按 API 级别强制最低 RAM（`main-common.c:1260` 起）：**API 37 为 4096 MB**，API 34–36 为 2560 MB，API 29–33 为 2048 MB。`-lowram` 可以取消下限。MVP 需要据此选择镜像或参数。
+
+**M2A 驱动层带来的约束（平板实测）：**
+
+- **1 GiB 是 MMIO 的硬边界。** 客户机访问 `0x40000000` 以下的地址会正常退出到用户态；访问以上没有映射的地址（含 4 GiB、32 GiB）会在客户机内触发外部中止（ESR `0x96000010`），宿主收不到任何退出。IPA 是 36 位，不是位宽问题。
+  - PCI 高窗口（32–64 GiB）因此不能用，后端关闭它，BAR 全部放进 `0x10000000–0x3eff0000`。
+  - `goldfish_address_space` 在 Apple arm64 上有 8 GiB 的 BAR，放不进低窗口，宿主内存也无法动态映射，所以 Gunyah 下不创建这个设备。依赖它的客户机功能（goldfish 视频解码、Vulkan 和部分 gralloc 路径）会缺失。实测 API 37 没有它也能完整启动。
+  - `virtio-gpu-pci` 有 4 GiB 的宿主内存窗口（BAR 4），同样放不下。平板实测时内核报告 `BAR 4 … no space`，随后停在 `virtio_pci.ko`。源码原因：`virt.c` 允许 BAR 位于地址 0（`pci_allow_0_address`），没有分到地址的 BAR 会映射到 0，盖住其他 BAR。Gunyah 下不创建这个 BAR 和对应的共享内存能力；客户机不能使用 host visible blob。修改后的正式包（`55e5402`）能完整启动 API 37。
+- **`Minigbm` 与 `RefCountPipe` 同时开启会泄漏画面。** `RefCountPipe` 默认开启。平板上连续切换应用 1 分钟，原设置结束时占 3661 MB，只关 `RefCountPipe` 为 2575 MB（各测一次，含约 2 GiB 客户机 RAM）；换成官方的 gfxstream 库同样上涨。QEMU 已把资源释放命令全部转给渲染库。
+  - 源码（gfxstream `501867e6`，按发布时间推定为 37.3.10 所用提交）：`VirtioGpuResource::Destroy()`（`host/virtio_gpu_resource.cpp:307`）调用 `closeColorBuffer()`，而它在 `RefCountPipe` 开启时直接返回（`host/frame_buffer.cpp:2296`），只等 goldfish gralloc 的通知；minigbm 不发这个通知（推断）。
+  - 不是 Gunyah 后端独有：Mac mini 上未修改的官方模拟器加 HVF，用同样的 Minigbm 参数约 3.5 分钟从 4.1 GB 涨到 6.3 GB；只加 `-RefCountPipe` 后，打开 50 次应用内存在 5.2–5.4 GB 之间波动，约 10 MB 的缓冲停在 51–59 块。默认图形参数下停在 25–30 块（每种参数样本很少，只看趋势）。
+- **GLES 3.1 硬件渲染只能走 ANGLE + KosmicKrisp。** 见 4.3。
+- GICD `0x08000000`、GICR `0x080A0000` 与 QEMU 原有地址一致，可以直接使用。用 C 库启动官方内核，1/4/8 vCPU 各 5 次关机和重启，30 次全部通过，含不连续的 doorbell 编号和位于 INTID 33 的 PL011。
+- 镜像的 `virtio_pci.ko` 在 MSI-X 失败后回退到共享 INTx（反汇编结论；平板上 API 37 的 4 条 INTx 计数正常，没有中断风暴）。
+
+**尚未覆盖**：重度或长时间日常使用后的内存分配成功率；`None` 返回时仍有未取走的 MMIO 读结果（约 6250 万次应答中未出现，源码显示会保留该值）；系统睡眠唤醒；真实 QEMU 线程模型。
+
 ## 2. 方案选型对比
 
 | 方案 | 官方 AVD 兼容潜力 | 工程复杂度 | 结论 |
@@ -133,7 +221,7 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 
 ### 3.5 IRQ 路由与 Level-to-Edge 问题
 
-- **不预设伪造完整 `arm_gicv3_gunyah.c`**：若 Ranchu QOM 允许，优先实现极简 GPIO sink 路由器（`hw/intc/gunyah-irq.c`）；仅在 Ranchu 强依赖 GIC DeviceState 类型/属性时再包一层最小 QOM 代理。
+- **不预设伪造完整 `arm_gicv3_gunyah.c`**：若 Ranchu QOM 允许，优先实现极简 GPIO sink 路由器（`target/arm/gunyah.c`）；仅在 Ranchu 强依赖 GIC DeviceState 类型/属性时再包一层最小 QOM 代理。
 - **统一编号命名**（严防 double-offset）：明确区分 `spi_index`（DT 里的 SPI 序号，如 `16`）、`gic_intid`（`32 + spi_index = 48`）、`bell_label`（与 `gic_intid` 一致，`48`）。支持稀疏集合，不强制连续 `Range<u32>`。
 - **硬性上限校验**：只为**实际挂有设备**的静态 transport 分配 doorbell（警惕 Ranchu 预建空 `virtio-mmio` 槽位）；在 `Start` 前强校验总数 `<= 32`，超限直接失败退出。
 - **放弃“通用 `prev_level` 转换器”幻想**：EL2 隐藏了 GIC IAR/EOIR/active/mask 状态，单纯 `0->1` 上升沿在多事件并发时必然丢中断，盲目在读寄存器后补发则会引发中断风暴。必须**按设备审计协议**（详见 [DEVICE-MATRIX.md](DEVICE-MATRIX.md)）：
@@ -168,14 +256,43 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 
 ### 4.1 Renderer × Transport 矩阵（M0 审计填充）
 
-| Renderer | Transport | 是否要求动态 GPA 映射 | 状态 |
-| --- | --- | --- | --- |
-| SwiftShader | pipe | 待核实 | M0 审计 |
-| SwiftShader | ASG | 待核实 | M0 审计 |
-| SwiftShader | virtio-gpu | 待核实 | M0 审计 |
-| Host GLES | pipe / ASG | 待核实 | M0 审计 |
-| Host Vulkan | host-visible blob | 高风险 | M0 审计 |
-| Guest 软件渲染 | framebuffer / virtio | 待核实 | M0 审计 |
+| Transport 与分配器 | 是否要求动态 GPA 映射 | 依据 |
+| --- | --- | --- |
+| `pipe` + ranchu gralloc（**目标镜像默认**） | **是** | 每个图形缓冲区都调用 `GoldfishAddressSpaceHostMemoryAllocator::hostMalloc`（goldfish `hals/gralloc/allocator.cpp:586`），宿主再映射进 guest |
+| `asg` / `virtio-gpu-asg` | 是 | ASG 的环形缓冲区经宿主内存共享 |
+| Host Vulkan，包括 `GuestAngle` | 是 | host-visible 内存经 `kBlobMemHost3d` + `kBlobFlagMappable` 映射（`ResourceTracker.cpp:3134`） |
+| **`virtio-gpu-pipe` + minigbm，关闭 Vulkan（采用）** | **否（HVF 上已实测）** | 见下文 |
+
+这条路径为什么不需要映射：
+
+1. `VirtioGpuPipeStream` 和 minigbm 的普通资源都以 guest 内存为 backing，靠 `TRANSFER_TO_HOST` / `TRANSFER_FROM_HOST` 拷贝。
+2. minigbm 只有在设备同时提供 `RESOURCE_BLOB` 和 `HOST_VISIBLE` 时才可能使用 blob（`virtgpu_virgl.c` 的 `virgl_bo_create`）。
+3. 这两项能力由 QEMU 的 `virtio-gpu` 决定（`hw/display/virtio-gpu.c:225` 与 `virtio-gpu-pci.c` 的 host-coherent BAR）。Gunyah 后端不声明它们，guest 就无法请求映射，而不是依赖 guest 自觉不用。
+
+目标镜像（API 37.0 r7）的情况（[`m1c-graphics.log`](evidence/m1c-graphics.log)）：
+
+- 自带 minigbm allocator、`mapper.minigbm` 和 `virtio-gpu.ko`，可用 `androidboot.hardware.gralloc=minigbm` 切换。launcher 开启 `Minigbm` 时会传入它，并把 transport 强制改为 `virtio-gpu-pipe`（`main-common.c:1881`）。
+- 镜像没有声明支持 `Minigbm`，所以默认不走这条路径，但用 `-feature Minigbm,-Vulkan,-GuestAngle` 强制开启后可以正常启动。
+- guest 内没有找到软件 Vulkan 库，渲染由宿主端 SwiftShader 完成。
+
+**实测（2027-01-01，Mac mini，HVF，同版本模拟器与镜像；证据见 [`m0-render-map.md`](evidence/m0-render-map.md)，随 [PR #2](https://github.com/stmtc233/erhai-android-emulator/pull/2) 提交）：**
+
+| 配置 | 启动完成时 `hv_vm_map` 次数 | 全部操作后 |
+| --- | ---: | ---: |
+| 默认参数 | 9 | 20 |
+| 只加 `-gpu swiftshader` | 9 | 19 |
+| **`-gpu swiftshader -feature Minigbm,-Vulkan,-GuestAngle`** | **1（主 RAM）** | **1** |
+| `-gpu host`，特性开关同上 | 1（主 RAM） | 1 |
+
+- 实验组冷启动 5 次结果一致，桌面、APK 安装与运行、GLES、视频和旋转均正常。
+- 起作用的是 transport 和 gralloc，不是渲染器。宿主 GPU 渲染同样不需要动态映射，这对 M3 有利。
+- 官方二进制仍声明 blob 与 host-visible 能力，实测中未被使用。Gunyah 后端仍不声明。
+
+代价：依赖 Vulkan 的应用不可用，`HardwareDecoder` 被关闭；测试动画约 30 fps，默认配置约 55 fps（两台 VM 同时运行，仅供粗看）。
+
+局限：这是 HVF 上的观测，没有在 Gunyah 上运行 Android；摄像头、音频、多显示器和长时间运行未测。
+
+**问题 4 的结论**：已证实存在一条可用的软件渲染路径，不需要动态 GPA 映射。
 
 ### 4.2 动态 GPA 映射审计（提前至 M0）
 
@@ -192,6 +309,21 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 3. staging / 显式 copy；
 4. 适配 host graphics allocator；
 5. 必要时扩展 `Sm8750Gunyah` 的内存映射能力。
+
+**结论：选 1，不需要固定 carveout，也不需要改驱动。** 软件渲染所用的 transport（`virtio-gpu-pipe` + minigbm，不声明 blob 与 host-visible）原样接到宿主 GPU，客户机缓冲仍靠拷贝传输。平板实测（`c3dc1bd`，API 37、2 GiB、4 vCPU；[`m2b-avd.log`](evidence/m2b-avd.log)、[`m2b-memory.log`](evidence/m2b-memory.log)）：
+
+| 渲染方式 | 客户机 GLES | 滑动每帧中位数 | 结果 |
+| --- | --- | --- | --- |
+| `auto`：ANGLE + KosmicKrisp（Adreno 830） | 3.1 | 16–26 ms | **采用** |
+| `host`：系统 OpenGL | 3.0 | 5–16 ms | WebView 145 申请 3.1 失败后崩溃，官方模拟器也一样 |
+| `swiftshader`：软件渲染 | 3.1 | 32–53 ms（刚启动完更慢） | 可用，占 5–6 个核心 |
+
+- 30 分钟打开应用 657 次，没有崩溃和 ANR；内存由 2.6 GB 升到 3.26 GB，最高 3.3 GB。结束时仍在缓慢增长，更长时间是否封顶未知。
+- 26 张图形测试图与软件渲染相比，21 张完全一致，其余每个通道最多差 2。三种 fence 约 19 万帧全部正确，H.264 视频 300 帧全部正确。
+- 官方 `auto` 在无窗口时改用软件渲染。Gunyah 下不区分窗口，无窗口测试和日常使用走同一条路径。
+- 关闭 Vulkan 功能后，gfxstream 不再告诉 Vulkan loader 驱动在哪里，ANGLE 因此启动失败；后端补设 `VK_ICD_FILENAMES`。
+- 不能用 `-gpu host` 加环境变量强开 ANGLE：截图全黑，且显存随滚动上涨直到分配失败。正式的 `auto` 没有这两个问题。
+- 代价不变：客户机没有 Vulkan，也没有 ASTC 扩展。
 
 ## 5. 明确的非目标（Non-Goals）
 

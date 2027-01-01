@@ -1,0 +1,1065 @@
+=== 2027-01-01 17:25:24  program=linux
+$ linux DIR 1024 1 smc poweroff quiet disk
+
+thread 'main' (47356) panicked at src/lib.rs:117:47:
+create: Custom { kind: Other, error: "cannot allocate guest memory: not enough free memory; give the virtual machine less, or close other programs" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 1063 MiB, wired 3078 MiB | after: free 1132 MiB, wired 3035 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 940 of 1024 MiB
+
+=== 2027-01-01 17:26:24  program=linux
+$ linux DIR 1024 1 smc poweroff quiet disk
+
+thread 'main' (48663) panicked at src/lib.rs:117:47:
+create: Custom { kind: Other, error: "cannot allocate guest memory: not enough free memory; give the virtual machine less, or close other programs" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 664 MiB, wired 3305 MiB | after: free 999 MiB, wired 3105 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 424 of 1024 MiB
+
+=== 2027-01-01 17:27:01  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 4.8s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 20.19 ms
+init: disk 16777216 of 16777216 bytes in 15.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(4.8s), init Some(5.0s), done Some(5.5s), end 5.6s | [Off] | console lines=254 MMIO exits=47495 None=1065 disk requests=27 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1275 MiB, wired 2908 MiB | after: free 1511 MiB, wired 2707 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:27:09  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 5.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.19 ms
+init: disk 16777216 of 16777216 bytes in 19.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(5.7s), init Some(5.8s), done Some(6.4s), end 6.4s | [Reset] | console lines=254 MMIO exits=47493 None=960 disk requests=23 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1543 MiB, wired 2677 MiB | after: free 1598 MiB, wired 2658 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:27:28  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+
+thread 'main' (50240) panicked at src/lib.rs:117:47:
+create: Custom { kind: Other, error: "cannot allocate guest memory: not enough free memory; give the virtual machine less, or close other programs" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 594 MiB, wired 2881 MiB | after: free 556 MiB, wired 3027 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 431 of 512 MiB
+
+=== 2027-01-01 17:27:57  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+
+thread 'main' (57099) panicked at src/lib.rs:117:47:
+create: Custom { kind: Other, error: "cannot allocate guest memory: not enough free memory; give the virtual machine less, or close other programs" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 324 MiB, wired 3048 MiB | after: free 375 MiB, wired 3081 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 239 of 512 MiB
+
+=== 2027-01-01 17:28:24  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+
+thread 'main' (65725) panicked at src/lib.rs:117:47:
+create: Custom { kind: Other, error: "cannot allocate guest memory: not enough free memory; give the virtual machine less, or close other programs" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 879 MiB, wired 2900 MiB | after: free 731 MiB, wired 3059 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 254 of 512 MiB
+
+=== 2027-01-01 17:28:52  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+
+thread 'main' (75473) panicked at src/lib.rs:117:47:
+create: Custom { kind: Other, error: "cannot allocate guest memory: not enough free memory; give the virtual machine less, or close other programs" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 720 MiB, wired 2802 MiB | after: free 811 MiB, wired 2719 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 447 of 512 MiB
+
+=== 2027-01-01 17:29:19  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+
+thread 'main' (80541) panicked at src/lib.rs:117:47:
+create: Custom { kind: Other, error: "cannot allocate guest memory: not enough free memory; give the virtual machine less, or close other programs" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 417 MiB, wired 3051 MiB | after: free 450 MiB, wired 3031 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 56 of 512 MiB
+
+=== 2027-01-01 17:29:44  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+
+thread 'main' (81373) panicked at src/lib.rs:117:47:
+create: Custom { kind: Other, error: "cannot allocate guest memory: not enough free memory; give the virtual machine less, or close other programs" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 653 MiB, wired 2806 MiB | after: free 754 MiB, wired 2757 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 363 of 512 MiB
+
+=== 2027-01-01 17:30:12  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+
+thread 'main' (81838) panicked at src/lib.rs:117:47:
+create: Custom { kind: Other, error: "cannot allocate guest memory: not enough free memory; give the virtual machine less, or close other programs" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 1271 MiB, wired 2728 MiB | after: free 1287 MiB, wired 2712 MiB
+kernel: 0 machines; other driver messages: Sm8750Gunyah: memory: 3 after 432 of 512 MiB
+
+=== 2027-01-01 17:30:40  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.00 ms
+init: disk 16777216 of 16777216 bytes in 29.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.5s | [Off] | console lines=254 MMIO exits=47495 None=243 disk requests=27 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1355 MiB, wired 2784 MiB | after: free 1417 MiB, wired 2712 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:30:47  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.05 ms
+init: disk 16777216 of 16777216 bytes in 25.7 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.4s | [Off] | console lines=254 MMIO exits=47495 None=276 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1406 MiB, wired 2723 MiB | after: free 1421 MiB, wired 2712 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:30:54  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 3.1s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.45 ms
+init: disk 16777216 of 16777216 bytes in 29.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.1s), init Some(3.2s), done Some(3.8s), end 3.9s | [Off] | console lines=254 MMIO exits=47495 None=240 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1473 MiB, wired 2660 MiB | after: free 1479 MiB, wired 2600 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:31:00  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 4.0s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.48 ms
+init: disk 16777216 of 16777216 bytes in 30.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(4.0s), init Some(4.2s), done Some(4.8s), end 4.8s | [Off] | console lines=254 MMIO exits=47495 None=175 disk requests=24 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1519 MiB, wired 2639 MiB | after: free 1518 MiB, wired 2654 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:31:08  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 21.99 ms
+init: disk 16777216 of 16777216 bytes in 35.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.8s), done Some(4.3s), end 4.4s | [Off] | console lines=254 MMIO exits=47495 None=141 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1540 MiB, wired 2639 MiB | after: free 1558 MiB, wired 2627 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:31:14  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.02 ms
+init: disk 16777216 of 16777216 bytes in 27.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.4s | [Off] | console lines=254 MMIO exits=47495 None=239 disk requests=27 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1540 MiB, wired 2638 MiB | after: free 1556 MiB, wired 2627 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:31:21  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.07 ms
+init: disk 16777216 of 16777216 bytes in 32.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.5s), end 4.6s | [Off] | console lines=254 MMIO exits=47495 None=269 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1540 MiB, wired 2638 MiB | after: free 1550 MiB, wired 2627 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:31:28  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.06 ms
+init: disk 16777216 of 16777216 bytes in 32.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.8s), done Some(4.3s), end 4.4s | [Off] | console lines=254 MMIO exits=47495 None=250 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1576 MiB, wired 2637 MiB | after: free 1587 MiB, wired 2626 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:31:35  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 21.99 ms
+init: disk 16777216 of 16777216 bytes in 32.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.8s), done Some(4.3s), end 4.4s | [Off] | console lines=254 MMIO exits=47495 None=273 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1577 MiB, wired 2636 MiB | after: free 1520 MiB, wired 2684 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:31:42  program=linux
+$ linux DIR 512 1 smc poweroff quiet disk
+created and started in 4.5s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.01 ms
+init: disk 16777216 of 16777216 bytes in 31.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(4.6s), init Some(4.7s), done Some(5.3s), end 5.3s | [Off] | console lines=254 MMIO exits=47495 None=213 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1559 MiB, wired 2644 MiB | after: free 1580 MiB, wired 2594 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:31:50  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.22 ms
+init: disk 16777216 of 16777216 bytes in 30.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.4s | [Reset] | console lines=254 MMIO exits=47493 None=286 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1530 MiB, wired 2755 MiB | after: free 1564 MiB, wired 2732 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:31:57  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.08 ms
+init: disk 16777216 of 16777216 bytes in 33.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.4s | [Reset] | console lines=254 MMIO exits=47493 None=309 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1514 MiB, wired 2744 MiB | after: free 1533 MiB, wired 2727 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:32:04  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.43 ms
+init: disk 16777216 of 16777216 bytes in 29.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.5s | [Reset] | console lines=254 MMIO exits=47493 None=292 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1504 MiB, wired 2755 MiB | after: free 1531 MiB, wired 2728 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:32:10  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 20.14 ms
+init: disk 16777216 of 16777216 bytes in 36.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.4s | [Reset] | console lines=254 MMIO exits=47493 None=285 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1519 MiB, wired 2739 MiB | after: free 1523 MiB, wired 2728 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:32:18  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 20.18 ms
+init: disk 16777216 of 16777216 bytes in 34.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.4s), end 4.5s | [Reset] | console lines=254 MMIO exits=47493 None=197 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1514 MiB, wired 2739 MiB | after: free 1525 MiB, wired 2728 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:32:24  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.97 ms
+init: disk 16777216 of 16777216 bytes in 28.5 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.4s), end 4.5s | [Reset] | console lines=254 MMIO exits=47493 None=211 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1516 MiB, wired 2739 MiB | after: free 1563 MiB, wired 2726 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:32:31  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.05 ms
+init: disk 16777216 of 16777216 bytes in 25.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.8s), done Some(4.3s), end 4.4s | [Reset] | console lines=254 MMIO exits=47493 None=138 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1554 MiB, wired 2737 MiB | after: free 1561 MiB, wired 2727 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 17:32:38  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 21.92 ms
+init: disk 16777216 of 16777216 bytes in 30.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.4s | [Reset] | console lines=254 MMIO exits=47493 None=310 disk requests=27 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1490 MiB, wired 2796 MiB | after: free 1560 MiB, wired 2727 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 17:32:45  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.07 ms
+init: disk 16777216 of 16777216 bytes in 28.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.4s | [Reset] | console lines=254 MMIO exits=47493 None=267 disk requests=28 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1567 MiB, wired 2737 MiB | after: free 1577 MiB, wired 2726 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:32:52  program=linux
+$ linux DIR 512 1 hvc reboot quiet disk
+created and started in 3.3s; memory pressure 1 before, 1 after
+init: cpus=1 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 21.96 ms
+init: disk 16777216 of 16777216 bytes in 33.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.3s), init Some(3.5s), done Some(4.1s), end 4.1s | [Reset] | console lines=254 MMIO exits=47493 None=234 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1565 MiB, wired 2737 MiB | after: free 1583 MiB, wired 2696 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:32:59  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.08 ms
+init: disk 16777216 of 16777216 bytes in 29.7 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.7s), done Some(4.3s), end 4.4s | [Off, Off] | console lines=258 MMIO exits=48749 None=442 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1457 MiB, wired 2711 MiB | after: free 1041 MiB, wired 2739 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:33:06  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.02 ms
+init: disk 16777216 of 16777216 bytes in 25.5 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(4.0s), done Some(4.6s), end 4.6s | [Off, Off] | console lines=258 MMIO exits=48749 None=350 disk requests=24 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1046 MiB, wired 2726 MiB | after: free 1077 MiB, wired 2701 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:33:13  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.29 ms
+init: disk 16777216 of 16777216 bytes in 23.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.5s | [Off, Off] | console lines=258 MMIO exits=48749 None=364 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1065 MiB, wired 2712 MiB | after: free 1077 MiB, wired 2701 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:33:20  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.09 ms
+init: disk 16777216 of 16777216 bytes in 21.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.4s | [Off, Off] | console lines=258 MMIO exits=48749 None=475 disk requests=28 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1072 MiB, wired 2712 MiB | after: free 1082 MiB, wired 2702 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:33:27  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 3.0s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 21.89 ms
+init: disk 16777216 of 16777216 bytes in 15.5 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.0s), init Some(3.2s), done Some(3.8s), end 3.8s | [Off, Off] | console lines=258 MMIO exits=48749 None=455 disk requests=39 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1078 MiB, wired 2712 MiB | after: free 805 MiB, wired 2955 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:33:33  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 7.4s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.31 ms
+init: disk 16777216 of 16777216 bytes in 28.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(7.4s), init Some(7.5s), done Some(8.1s), end 8.2s | [Off, Off] | console lines=258 MMIO exits=48749 None=389 disk requests=24 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1364 MiB, wired 2729 MiB | after: free 1398 MiB, wired 2638 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 17:33:43  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.13 ms
+init: disk 16777216 of 16777216 bytes in 33.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.5s), end 4.6s | [Off, Off] | console lines=258 MMIO exits=48752 None=268 disk requests=27 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1425 MiB, wired 2640 MiB | after: free 1467 MiB, wired 2628 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:33:51  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 3.9s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.00 ms
+init: disk 16777216 of 16777216 bytes in 30.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.9s), init Some(4.0s), done Some(4.6s), end 4.7s | [Off, Off] | console lines=258 MMIO exits=48752 None=278 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1456 MiB, wired 2639 MiB | after: free 1453 MiB, wired 2632 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:33:58  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.06 ms
+init: disk 16777216 of 16777216 bytes in 35.1 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.8s), done Some(4.4s), end 4.4s | [Off, Off] | console lines=258 MMIO exits=48749 None=294 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1404 MiB, wired 2644 MiB | after: free 1416 MiB, wired 2630 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:34:05  program=linux
+$ linux DIR 512 2 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 20.30 ms
+init: disk 16777216 of 16777216 bytes in 28.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.5s), end 4.5s | [Off, Off] | console lines=258 MMIO exits=48749 None=279 disk requests=24 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1408 MiB, wired 2670 MiB | after: free 1452 MiB, wired 2604 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:34:12  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.06 ms
+init: disk 16777216 of 16777216 bytes in 31.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.7s), done Some(4.3s), end 4.4s | [Reset, Reset] | console lines=258 MMIO exits=48747 None=255 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1426 MiB, wired 2615 MiB | after: free 1447 MiB, wired 2604 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:34:18  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.59 ms
+init: disk 16777216 of 16777216 bytes in 26.2 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.5s), end 4.5s | [Reset, Reset] | console lines=258 MMIO exits=48747 None=532 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1438 MiB, wired 2615 MiB | after: free 1451 MiB, wired 2637 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:34:25  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.69 ms
+init: disk 16777216 of 16777216 bytes in 26.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.7s), done Some(4.3s), end 4.4s | [Reset, Reset] | console lines=258 MMIO exits=48747 None=270 disk requests=38 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1431 MiB, wired 2648 MiB | after: free 1488 MiB, wired 2594 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:34:32  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 22.82 ms
+init: disk 16777216 of 16777216 bytes in 33.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.5s), end 4.6s | [Reset, Reset] | console lines=258 MMIO exits=48747 None=198 disk requests=40 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1478 MiB, wired 2605 MiB | after: free 1480 MiB, wired 2595 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:34:39  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.08 ms
+init: disk 16777216 of 16777216 bytes in 35.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.5s | [Reset, Reset] | console lines=258 MMIO exits=48747 None=245 disk requests=26 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1380 MiB, wired 2731 MiB | after: free 1454 MiB, wired 2624 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:34:46  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 22.14 ms
+init: disk 16777216 of 16777216 bytes in 30.2 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.4s), end 4.4s | [Reset, Reset] | console lines=258 MMIO exits=48750 None=276 disk requests=27 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1446 MiB, wired 2635 MiB | after: free 1457 MiB, wired 2624 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:34:53  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 2.8s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 20.25 ms
+init: disk 16777216 of 16777216 bytes in 18.5 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(2.8s), init Some(2.9s), done Some(3.5s), end 3.6s | [Reset, Reset] | console lines=258 MMIO exits=48750 None=1832 disk requests=28 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1445 MiB, wired 2635 MiB | after: free 1051 MiB, wired 3018 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:34:59  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 4.8s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 20.24 ms
+init: disk 16777216 of 16777216 bytes in 31.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(4.9s), init Some(5.0s), done Some(5.6s), end 5.7s | [Reset, Reset] | console lines=258 MMIO exits=48747 None=967 disk requests=23 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1054 MiB, wired 2983 MiB | after: free 1393 MiB, wired 2657 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:35:07  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 4.0s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.18 ms
+init: disk 16777216 of 16777216 bytes in 27.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(4.0s), init Some(4.2s), done Some(4.8s), end 4.8s | [Reset, Reset] | console lines=258 MMIO exits=48750 None=835 disk requests=40 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1384 MiB, wired 2659 MiB | after: free 1428 MiB, wired 2632 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:35:15  program=linux
+$ linux DIR 512 2 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=2 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.38 ms
+init: disk 16777216 of 16777216 bytes in 32.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.5s), end 4.6s | [Reset, Reset] | console lines=258 MMIO exits=48747 None=775 disk requests=39 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1417 MiB, wired 2643 MiB | after: free 1434 MiB, wired 2631 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:35:29  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.30 ms
+init: disk 16777216 of 16777216 bytes in 25.7 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(4.0s), done Some(4.6s), end 4.7s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50874 None=1033 disk requests=31 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1334 MiB, wired 2757 MiB | after: free 1456 MiB, wired 2633 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:35:36  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.09 max 20.28 ms
+init: disk 16777216 of 16777216 bytes in 31.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.5s), end 4.6s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50873 None=1031 disk requests=34 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1445 MiB, wired 2644 MiB | after: free 1434 MiB, wired 2671 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:35:43  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.26 ms
+init: disk 16777216 of 16777216 bytes in 30.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.5s), end 4.5s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50874 None=978 disk requests=32 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1423 MiB, wired 2677 MiB | after: free 1442 MiB, wired 2654 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:35:50  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.09 max 20.29 ms
+init: disk 16777216 of 16777216 bytes in 32.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.5s), end 4.6s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50874 None=1025 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1431 MiB, wired 2665 MiB | after: free 1437 MiB, wired 2654 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:35:57  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.24 ms
+init: disk 16777216 of 16777216 bytes in 31.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.6s), end 4.6s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50873 None=1019 disk requests=29 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1276 MiB, wired 2777 MiB | after: free 1374 MiB, wired 2676 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:36:04  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.27 ms
+init: disk 16777216 of 16777216 bytes in 30.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(4.0s), done Some(4.6s), end 4.7s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50873 None=916 disk requests=29 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1378 MiB, wired 2676 MiB | after: free 1409 MiB, wired 2639 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:36:12  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.21 ms
+init: disk 16777216 of 16777216 bytes in 31.5 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.5s), end 4.6s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50873 None=1058 disk requests=31 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1400 MiB, wired 2650 MiB | after: free 1404 MiB, wired 2639 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:36:19  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.17 ms
+init: disk 16777216 of 16777216 bytes in 31.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.6s), end 4.6s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50874 None=1044 disk requests=32 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1392 MiB, wired 2650 MiB | after: free 1406 MiB, wired 2639 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:36:26  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.28 ms
+init: disk 16777216 of 16777216 bytes in 30.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(4.0s), done Some(4.6s), end 4.7s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50874 None=903 disk requests=32 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1405 MiB, wired 2650 MiB | after: free 1453 MiB, wired 2638 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:36:33  program=linux
+$ linux DIR 512 4 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.16 ms
+init: disk 16777216 of 16777216 bytes in 30.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.8s), done Some(4.4s), end 4.5s | [Off, Off, Off, Off] | console lines=265 MMIO exits=50873 None=1056 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1443 MiB, wired 2649 MiB | after: free 1354 MiB, wired 2703 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:36:40  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.29 ms
+init: disk 16777216 of 16777216 bytes in 31.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.9s), init Some(4.0s), done Some(4.7s), end 4.7s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50872 None=1032 disk requests=31 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1344 MiB, wired 2742 MiB | after: free 1425 MiB, wired 2659 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:36:47  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.17 ms
+init: disk 16777216 of 16777216 bytes in 31.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.6s), end 4.6s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50874 None=953 disk requests=32 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1416 MiB, wired 2670 MiB | after: free 1426 MiB, wired 2659 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:36:54  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 20.38 ms
+init: disk 16777216 of 16777216 bytes in 33.9 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.5s), end 4.5s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50871 None=1093 disk requests=21 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1414 MiB, wired 2670 MiB | after: free 1390 MiB, wired 2661 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:37:01  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.32 ms
+init: disk 16777216 of 16777216 bytes in 32.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.6s), end 4.6s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50871 None=1066 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1380 MiB, wired 2671 MiB | after: free 1397 MiB, wired 2655 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:37:08  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.22 ms
+init: disk 16777216 of 16777216 bytes in 31.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.5s), end 4.5s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50872 None=950 disk requests=32 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1388 MiB, wired 2662 MiB | after: free 1403 MiB, wired 2639 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 17:37:15  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.19 ms
+init: disk 16777216 of 16777216 bytes in 31.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(4.0s), done Some(4.6s), end 4.6s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50872 None=1018 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1395 MiB, wired 2650 MiB | after: free 1417 MiB, wired 2639 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 17:37:23  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.16 ms
+init: disk 16777216 of 16777216 bytes in 25.1 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.5s), end 4.6s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50872 None=1004 disk requests=28 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1405 MiB, wired 2650 MiB | after: free 1469 MiB, wired 2637 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:37:29  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.16 ms
+init: disk 16777216 of 16777216 bytes in 31.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.5s), end 4.5s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50871 None=820 disk requests=33 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1393 MiB, wired 2697 MiB | after: free 1447 MiB, wired 2644 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:37:37  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.34 ms
+init: disk 16777216 of 16777216 bytes in 31.2 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.6s), end 4.6s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50871 None=890 disk requests=22 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1441 MiB, wired 2648 MiB | after: free 1411 MiB, wired 2672 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:37:44  program=linux
+$ linux DIR 512 4 hvc reboot quiet disk
+created and started in 3.9s; memory pressure 1 before, 1 after
+init: cpus=4 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.35 ms
+init: disk 16777216 of 16777216 bytes in 31.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(4.0s), init Some(4.1s), done Some(4.7s), end 4.8s | [Reset, Reset, Reset, Reset] | console lines=265 MMIO exits=50871 None=954 disk requests=33 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1419 MiB, wired 2665 MiB | after: free 1432 MiB, wired 2654 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:37:51  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.21 ms
+init: disk 16777216 of 16777216 bytes in 31.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.6s), end 4.7s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1200 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1418 MiB, wired 2665 MiB | after: free 1426 MiB, wired 2654 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:37:58  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.2s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.24 ms
+init: disk 16777216 of 16777216 bytes in 27.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.2s), init Some(3.3s), done Some(4.1s), end 4.1s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1941 disk requests=31 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1383 MiB, wired 2667 MiB | after: free 902 MiB, wired 2664 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:38:05  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.18 ms
+init: disk 16777216 of 16777216 bytes in 27.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.7s), end 4.7s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1311 disk requests=27 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 916 MiB, wired 2679 MiB | after: free 948 MiB, wired 2642 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:38:12  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.23 ms
+init: disk 16777216 of 16777216 bytes in 27.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.6s), end 4.7s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1348 disk requests=31 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 933 MiB, wired 2654 MiB | after: free 946 MiB, wired 2643 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:38:19  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.20 ms
+init: disk 16777216 of 16777216 bytes in 20.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.6s), end 4.7s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1322 disk requests=32 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 934 MiB, wired 2654 MiB | after: free 943 MiB, wired 2643 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:38:26  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.23 ms
+init: disk 16777216 of 16777216 bytes in 34.0 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.8s), done Some(4.5s), end 4.6s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1249 disk requests=28 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 931 MiB, wired 2654 MiB | after: free 1410 MiB, wired 2638 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:38:33  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.09 max 20.28 ms
+init: disk 16777216 of 16777216 bytes in 30.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.5s), end 4.6s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1387 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1400 MiB, wired 2649 MiB | after: free 1313 MiB, wired 2702 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:38:41  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.25 ms
+init: disk 16777216 of 16777216 bytes in 26.7 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.7s), end 4.7s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1303 disk requests=33 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1356 MiB, wired 2688 MiB | after: free 1414 MiB, wired 2658 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:38:48  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.16 ms
+init: disk 16777216 of 16777216 bytes in 31.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.6s), end 4.6s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1496 disk requests=25 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1466 MiB, wired 2606 MiB | after: free 1412 MiB, wired 2658 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:38:55  program=linux
+$ linux DIR 512 8 smc poweroff quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.37 ms
+init: disk 16777216 of 16777216 bytes in 26.1 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.6s), end 4.6s | [Off, Off, Off, Off, Off, Off, Off, Off] | console lines=277 MMIO exits=54620 None=1323 disk requests=32 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1396 MiB, wired 2669 MiB | after: free 1366 MiB, wired 2660 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:39:02  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.21 ms
+init: disk 16777216 of 16777216 bytes in 31.5 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.6s), end 4.7s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1342 disk requests=32 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1358 MiB, wired 2671 MiB | after: free 1293 MiB, wired 2736 MiB
+kernel: 0 machines; other driver messages: none
+
+=== 2027-01-01 17:39:09  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.33 ms
+init: disk 16777216 of 16777216 bytes in 25.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.8s), done Some(4.6s), end 4.6s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1327 disk requests=32 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1349 MiB, wired 2682 MiB | after: free 1365 MiB, wired 2660 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:39:16  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.20 ms
+init: disk 16777216 of 16777216 bytes in 32.3 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.6s), end 4.6s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1216 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1353 MiB, wired 2671 MiB | after: free 1378 MiB, wired 2659 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:39:24  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.23 ms
+init: disk 16777216 of 16777216 bytes in 32.4 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(3.9s), done Some(4.6s), end 4.7s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1587 disk requests=31 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1368 MiB, wired 2670 MiB | after: free 1419 MiB, wired 2658 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:39:31  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.09 max 20.16 ms
+init: disk 16777216 of 16777216 bytes in 26.7 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(4.0s), done Some(4.7s), end 4.7s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1235 disk requests=33 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1407 MiB, wired 2669 MiB | after: free 1418 MiB, wired 2658 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:39:38  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 3.8s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.37 ms
+init: disk 16777216 of 16777216 bytes in 31.6 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.8s), init Some(4.0s), done Some(4.7s), end 4.7s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1252 disk requests=27 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1401 MiB, wired 2669 MiB | after: free 1412 MiB, wired 2658 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:39:45  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 3.7s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.16 ms
+init: disk 16777216 of 16777216 bytes in 32.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.7s), init Some(3.9s), done Some(4.6s), end 4.7s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1350 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1402 MiB, wired 2668 MiB | after: free 1414 MiB, wired 2658 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:39:52  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 3.6s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.07 max 20.48 ms
+init: disk 16777216 of 16777216 bytes in 31.1 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(3.6s), init Some(3.8s), done Some(4.5s), end 4.6s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1413 disk requests=29 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1402 MiB, wired 2669 MiB | after: free 1368 MiB, wired 2660 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:39:59  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 3.9s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.06 max 20.63 ms
+init: disk 16777216 of 16777216 bytes in 26.8 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(4.0s), init Some(4.1s), done Some(4.8s), end 4.9s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1360 disk requests=24 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1334 MiB, wired 2673 MiB | after: free 1343 MiB, wired 2664 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:40:07  program=linux
+$ linux DIR 512 8 hvc reboot quiet disk
+created and started in 4.0s; memory pressure 1 before, 1 after
+init: cpus=8 pagesize=4096
+init: 20 sleeps of 20 ms: min 20.08 max 20.30 ms
+init: disk 16777216 of 16777216 bytes in 32.1 ms, sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+host: first line Some(4.0s), init Some(4.2s), done Some(4.9s), end 4.9s | [Reset, Reset, Reset, Reset, Reset, Reset, Reset, Reset] | console lines=277 MMIO exits=54618 None=1190 disk requests=30 | other accesses=[] | memory pressure 1
+host: disk.img has sha256=9e2e0d352113124881ffe8aac9238515266908d327e3a4f8697c414c088f0d98
+PASS
+rc=0 | before: free 1339 MiB, wired 2666 MiB | after: free 1365 MiB, wired 2638 MiB
+kernel: 2 machines; other driver messages: none
+

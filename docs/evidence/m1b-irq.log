@@ -1,0 +1,174 @@
+=== 2027-01-01 17:11:34  program=irq
+$ irq storm 1000000 1 0 1
+rings=1000000 bursts=1000000 in 3.2s (3.24 us each) | interrupts taken=1000000 late=0 | merged 0.00 %
+last ring of a burst until the guest's answer: n=1000000 min=0.0ns p50=1.6µs p99=3.8µs p99.9=15.6µs max=554.8µs
+PASS
+rc=0 | before: free 340 MiB, wired 2318 MiB | after: free 411 MiB, wired 2316 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:11:42  program=irq
+$ irq storm 1000000 64 500 1
+rings=1000000 bursts=30830 in 1.7s (1.71 us each) | interrupts taken=421732 late=1 | merged 57.83 %
+last ring of a burst until the guest's answer: n=30830 min=0.0ns p50=791.0ns p99=4.7µs p99.9=38.5µs max=140.1µs
+PASS
+rc=0 | before: free 410 MiB, wired 2332 MiB | after: free 418 MiB, wired 2320 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:11:49  program=irq
+$ irq storm 1000000 1000 0 1
+rings=1000000 bursts=2006 in 1.2s (1.22 us each) | interrupts taken=383263 late=0 | merged 61.67 %
+last ring of a burst until the guest's answer: n=2006 min=0.0ns p50=417.0ns p99=3.3µs p99.9=13.2µs max=25.0µs
+PASS
+rc=0 | before: free 412 MiB, wired 2316 MiB | after: free 423 MiB, wired 2305 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:11:56  program=irq
+$ irq windows 10000
+masked by PSTATE.I: trials=10000 rings=29986; trials by interrupts taken, 1..5: [10000, 0, 0, 0, 0]
+rings beside PSTATE.I's changes: trials=10000 rings=20000 interrupts=19948 (the last one always arrived)
+masked by GICD_ICENABLER: trials=10000 rings=30116; trials by interrupts taken, 1..5: [10000, 0, 0, 0, 0]
+rings beside GICD_ICENABLER's changes: trials=10000 rings=20000 interrupts=19841 (the last one always arrived)
+1 more during the ISR: trials=10000; further interrupts: one=10000 two=0
+2 more during the ISR: trials=10000; further interrupts: one=3871 two=6129
+
+thread 'main' (33865) panicked at src/bin/irq.rs:263:13:
+3 interrupts for two rings
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=1 | before: free 412 MiB, wired 2316 MiB | after: free 423 MiB, wired 2305 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:12:17  program=irq
+$ irq windows 10000
+masked by PSTATE.I: trials=10000 rings=29986; trials by interrupts taken, 1..5: [10000, 0, 0, 0, 0]
+rings beside PSTATE.I's changes: trials=10000 rings=20000 interrupts=19953 (the last one always arrived)
+masked by GICD_ICENABLER: trials=10000 rings=30116; trials by interrupts taken, 1..5: [10000, 0, 0, 0, 0]
+rings beside GICD_ICENABLER's changes: trials=10000 rings=20000 interrupts=19972 (the last one always arrived)
+1 more during the ISR: trials=10000; further interrupts: one=10000 two=0
+2 more during the ISR: trials=10000; further interrupts: one=1532 two=8468
+a second ring up to 12 us after the first, around its ACK: trials=100000 one interrupt=652 two=99348 (the last ring always arrived)
+in all: rings=350102 interrupts=307741
+PASS
+rc=0 | before: free 316 MiB, wired 2386 MiB | after: free 454 MiB, wired 2304 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:13:12  program=irq
+$ irq level none 1000000 1 0
+re-ring none, 1 vCPUs: events=1000000 withdrawn=0 in 12.1s | rings=1651 of them again=0 | handler passes=2437 empty=11 (0.45 %) | MMIO exits=13608 | stalled lines=800 | rounds of 5000 that did not fall silent=0
+PASS
+rc=0 | before: free 436 MiB, wired 2331 MiB | after: free 460 MiB, wired 2318 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:13:30  program=irq
+$ irq level none 1000000 4 0
+re-ring none, 4 vCPUs: events=1000000 withdrawn=0 in 12.1s | rings=1461 of them again=0 | handler passes=2237 empty=18 (0.80 %) | MMIO exits=12430 | stalled lines=800 | rounds of 5000 that did not fall silent=0
+PASS
+rc=0 | before: free 444 MiB, wired 2314 MiB | after: free 452 MiB, wired 2303 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:13:47  program=irq
+$ irq level ack 1000000 1 0
+re-ring ack, 1 vCPUs: events=1000000 withdrawn=0 in 2.4s | rings=275099 of them again=182372 | handler passes=144382 empty=17829 (12.35 %) | MMIO exits=711544 | stalled lines=0 | rounds of 5000 that did not fall silent=0
+PASS
+rc=0 | before: free 443 MiB, wired 2314 MiB | after: free 454 MiB, wired 2302 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:13:54  program=irq
+$ irq level ack 1000000 4 0
+re-ring ack, 4 vCPUs: events=1000000 withdrawn=0 in 3.4s | rings=694875 of them again=458250 | handler passes=374015 empty=34011 (9.09 %) | MMIO exits=1831643 | stalled lines=0 | rounds of 5000 that did not fall silent=0
+PASS
+rc=0 | before: free 441 MiB, wired 2328 MiB | after: free 452 MiB, wired 2303 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:14:03  program=irq
+$ irq level ack 1000000 4 1
+re-ring ack, 4 vCPUs: events=1000000 withdrawn=112704 in 8.8s | rings=572105 of them again=344178 | handler passes=313301 empty=39219 (12.52 %) | MMIO exits=1513996 | stalled lines=120 | rounds of 5000 that did not fall silent=0
+PASS
+rc=0 | before: free 442 MiB, wired 2314 MiB | after: free 458 MiB, wired 2319 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:14:16  program=irq
+$ irq level fall 1000000 1 1
+re-ring fall, 1 vCPUs: events=1000000 withdrawn=117033 in 2.7s | rings=366699 of them again=256746 | handler passes=146666 empty=22883 (15.60 %) | MMIO exits=708936 | stalled lines=0 | rounds of 5000 that did not fall silent=0
+PASS
+rc=0 | before: free 400 MiB, wired 2376 MiB | after: free 457 MiB, wired 2302 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:14:24  program=irq
+$ irq level fall 1000000 4 1
+re-ring fall, 4 vCPUs: events=1000000 withdrawn=109355 in 3.7s | rings=750659 of them again=439478 | handler passes=407658 empty=56593 (13.88 %) | MMIO exits=1942106 | stalled lines=0 | rounds of 5000 that did not fall silent=0
+PASS
+rc=0 | before: free 449 MiB, wired 2313 MiB | after: free 474 MiB, wired 2305 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:14:33  program=irq
+$ irq level access 1000000 4 1
+re-ring access, 4 vCPUs: events=1000000 withdrawn=111064 in 4.1s | rings=1389944 of them again=1131698 | handler passes=375426 empty=57814 (15.40 %) | MMIO exits=1795314 | stalled lines=0 | rounds of 5000 that did not fall silent=0
+PASS
+rc=0 | before: free 467 MiB, wired 2300 MiB | after: free 459 MiB, wired 2318 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:14:42  program=irq
+$ irq bells 10000
+32 doorbells: the caller's check says Ok(())
+32 doorbells: the start succeeds; rounds=10000, all of INTID 32..63 taken exactly once in each
+33 doorbells: the caller's check says Err("33 doorbells from INTID 32, the driver has 32, for SPIs")
+33 doorbells: the start succeeds; rounds=10000, all of INTID 32..63 taken exactly once in each
+the 33rd, INTID 64: ring says Err(Custom { kind: Other, error: "cannot raise an interrupt: 0xe00002f0, see the kernel's log" }); taken 0
+PASS
+rc=0 | before: free 463 MiB, wired 2314 MiB | after: free 495 MiB, wired 2288 MiB
+kernel: 4 machines; other driver messages: none
+
+=== 2027-01-01 17:14:52  program=irq
+$ irq storm 1000000 16 1000 4 move
+rings=1000000 bursts=117840 in 3.8s (3.76 us each) | interrupts taken=409330 late=0 | merged 59.07 %
+affinity changed 1622654 times; taken on each vCPU: [318336, 17012, 41029, 32953]
+last ring of a burst until the guest's answer: n=117840 min=0.0ns p50=2.2µs p99=12.8µs p99.9=20.4µs max=201.7µs
+PASS
+rc=0 | before: free 484 MiB, wired 2315 MiB | after: free 479 MiB, wired 2303 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:15:01  program=irq
+$ irq storm 1000000 16 1000 8 move
+rings=1000000 bursts=117840 in 4.7s (4.68 us each) | interrupts taken=257080 late=1 | merged 74.29 %
+affinity changed 1182312 times; taken on each vCPU: [130385, 8998, 16920, 26212, 17631, 18660, 19072, 19202]
+last ring of a burst until the guest's answer: n=117840 min=0.0ns p50=7.9µs p99=38.3µs p99.9=61.9µs max=231.2µs
+PASS
+rc=0 | before: free 469 MiB, wired 2300 MiB | after: free 449 MiB, wired 2334 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:15:10  program=irq
+$ irq answer 30 0
+8 vCPUs, 0 busy threads beside them, 30 s: answers=42844977 signals=703149 | None=310138 with the answer not taken=0 | wrong answers in the guest=0
+PASS
+rc=0 | before: free 468 MiB, wired 2301 MiB | after: free 495 MiB, wired 2290 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:15:45  program=irq
+$ irq answer 30 16
+8 vCPUs, 16 busy threads beside them, 30 s: answers=19653745 signals=823668 | None=106473 with the answer not taken=0 | wrong answers in the guest=0
+PASS
+rc=0 | before: free 490 MiB, wired 2315 MiB | after: free 409 MiB, wired 2367 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 17:16:20  program=irq
+$ irq end
+smc: PSCI_VERSION=0x10001 CPU_ON=0x0 | SYSTEM_OFF: [Off, Off]
+smc: PSCI_VERSION=0x10001 CPU_ON=0x0 | SYSTEM_RESET: [Reset, Reset]
+smc: PSCI_VERSION=0x10001 CPU_ON=0x0 | SYSTEM_RESET2: [Reset, Reset]
+hvc: PSCI_VERSION=0x10001 CPU_ON=0x0 | SYSTEM_OFF: [Off, Off]
+hvc: PSCI_VERSION=0x10001 CPU_ON=0x0 | SYSTEM_RESET: [Reset, Reset]
+hvc: PSCI_VERSION=0x10001 CPU_ON=0x0 | SYSTEM_RESET2: [Reset, Reset]
+guest exception on vCPU 0: ESR=0x96000010
+guest exception on vCPU 0: ELR=0x80011674
+guest exception on vCPU 0: FAR=0x70000000
+guest exception on vCPU 0: vector=0x4
+smc: PSCI_VERSION=0x10001 CPU_ON=0x0 | read where nothing is, then SYSTEM_OFF: [Off, Off]
+guest exception on vCPU 0: ESR=0x86000010
+guest exception on vCPU 0: ELR=0x70000000
+guest exception on vCPU 0: FAR=0x70000000
+guest exception on vCPU 0: vector=0x4
+smc: PSCI_VERSION=0x10001 CPU_ON=0x0 | jump where nothing is, then SYSTEM_OFF: [Off, Off]
+PASS
+rc=0 | before: free 472 MiB, wired 2306 MiB | after: free 466 MiB, wired 2305 MiB
+kernel: 16 machines; other driver messages: none
+

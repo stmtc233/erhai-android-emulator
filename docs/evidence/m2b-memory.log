@@ -1,0 +1,78 @@
+=== 2027-01-01 22:41:02 only 1; sizes in MiB
+2027-01-01 22:41:02 mib=2048 uptime_s=15448 rc=1 | ok=0 create_s=7.58 close_s=0.02 pressure_during=1 free_first=2227 free_least=1769 free_last=1769 samples=343 | before free=2215 file=3867 anon=5559 wired=3042 comp=1244 swapouts=0 level=1 | after free=2419 file=3801 anon=5504 wired=2932 comp=1244 swapouts=0 level=1 | kernel: nothing yet
+=== end
+=== 2027-01-01 22:41:32 only 1; sizes in MiB
+2027-01-01 22:41:32 mib=1536 uptime_s=15479 rc=1 | ok=0 create_s=4.60 close_s=0.02 pressure_during=1 free_first=2611 free_least=1828 free_last=1830 samples=201 | before free=2608 file=3806 anon=5473 wired=2772 comp=1244 swapouts=0 level=1 | after free=2761 file=3760 anon=5425 wired=2690 comp=1244 swapouts=0 level=1 | kernel: nothing yet
+=== end
+=== 2027-01-01 22:42:00 only 1; sizes in MiB
+2027-01-01 22:42:00 mib=1024 uptime_s=15507 rc=1 | ok=0 create_s=5.11 close_s=0.01 pressure_during=1 free_first=2535 free_least=2075 free_last=2267 samples=227 | before free=2534 file=3764 anon=5424 wired=2918 comp=1244 swapouts=0 level=1 | after free=2524 file=3752 anon=5416 wired=2941 comp=1244 swapouts=0 level=1 | kernel: memory: 3 after 449 of 1024 MiB
+=== end
+=== 2027-01-01 22:42:18 only 1; sizes in MiB
+2027-01-01 22:42:18 mib=512 uptime_s=15524 rc=0 | ok=1 create_s=4.31 close_s=0.01 pressure_during=1 free_first=2871 free_least=2748 free_last=2749 samples=194 | before free=2868 file=3752 anon=5392 wired=2621 comp=1244 swapouts=0 level=1 | after free=2889 file=3746 anon=5360 wired=2635 comp=1244 swapouts=0 level=1 | kernel: 512 MiB in 6833 runs
+=== end
+=== 2027-01-01 22:42:35 only 1; sizes in MiB
+2027-01-01 22:42:35 mib=256 uptime_s=15542 rc=0 | ok=1 create_s=2.83 close_s=0.02 pressure_during=1 free_first=2947 free_least=2786 free_last=2786 samples=128 | before free=2946 file=3747 anon=5330 wired=2608 comp=1243 swapouts=0 level=1 | after free=2964 file=3746 anon=5330 wired=2590 comp=1243 swapouts=0 level=1 | kernel: 256 MiB in 2540 runs
+=== end
+=== 2027-01-01 22:42:51 only 1; sizes in MiB
+2027-01-01 22:42:51 mib=2048 uptime_s=15557 rc=1 | ok=0 create_s=12.76 close_s=0.02 pressure_during=1 free_first=2242 free_least=1764 free_last=1824 samples=573 | before free=2242 file=3751 anon=5563 wired=3075 comp=1243 swapouts=0 level=1 | after free=2709 file=3728 anon=5474 wired=2717 comp=1243 swapouts=0 level=1 | kernel: memory: 3 after 885 of 2048 MiB
+=== end
+=== 2027-01-01 22:43:28 prepare 1; sizes in MiB
+2027-01-01 22:43:28 mib=2048 pair=1 prepare=0 rc=1 | ok=0 create_s=8.90 close_s=0.01 pressure_during=1 free_first=2733 free_least=1513 free_last=1515 samples=391 | before free=2734 file=3733 anon=5437 wired=2727 comp=1243 swapouts=0 level=1 | after free=2846 file=3724 anon=5416 wired=2638 comp=1243 swapouts=0 level=1 | kernel: nothing yet
+2027-01-01 22:44:05 mib=2048 pair=1 prepare=2048 rc=1 | prepared=2048 free_while_held=654 prepare_s=1.09 ok=0 create_s=7.31 close_s=0.01 pressure_during=1 free_first=2732 free_least=1505 free_last=1505 samples=327 | before free=2710 file=3735 anon=5533 wired=2660 comp=1243 swapouts=0 level=1 | after free=2624 file=3706 anon=5546 wired=2750 comp=1243 swapouts=0 level=1 | kernel: memory: 3 after 1199 of 2048 MiB
+=== end
+=== 2027-01-01 22:47:33 only 1; sizes in MiB
+2027-01-01 22:47:33 mib=2048 uptime_s=55 rc=0 | ok=1 create_s=8.06 close_s=0.06 pressure_during=1 free_first=336 free_least=103 free_last=105 samples=353 | before free=344 file=4266 anon=8555 wired=2470 comp=250 swapouts=0 level=1 | after free=2140 file=3475 anon=7004 wired=2420 comp=602 swapouts=0 level=1 | kernel: 2048 MiB in 11239 runs
+=== end
+=== 2027-01-01 22:48:40  program=memory
+ok=1 create_s=8.15 close_s=0.06 pressure_during=1
+free_first=252 free_least=66 free_last=66 samples=358
+uptime 133 s | rc=0 | before: free 99 MiB, wired 2400 MiB | after: free 2111 MiB, wired 2160 MiB
+kernel: machines: 2048 MiB in 20272 runs; other driver messages: none
+
+=== 2027-01-01 22:48:52  program=env
+NOTE: macOS 26C91, firmware and kernel onepluspad-2pro-macos 1.2.0 (021d2f3665df). The messages from before the restart at 22:46 are gone: log show finds neither the driver's nor vm_page_find_contiguous. Until now run.sh asked after the test and so reported 0 machines; its "other driver messages: none" proves nothing for tests of some minutes.
+uptime 136 s | rc=0 | before: free 2104 MiB, wired 2177 MiB | after: free 2101 MiB, wired 2145 MiB
+kernel: machines: ; other driver messages: none
+
+=== 2027-01-02 00:20  the failure at uptime 4659 s
+NOTE: cold-gpu5 in m2b-avd.log, about 78 minutes and 14 Android boots after the start: "memory: 3 after 2020 of 2048 MiB", with 3156 MiB free, 3042 MiB wired, pressure 1. The next 7 requests for 2048 MiB came. So a request can fail once and the next one succeed.
+NOTE: this kernel does not print the line vm_page_find_contiguous(...) when the search fails: log stream ran during that failure and shows the driver's message only, and log show finds no other. scanned, stole and wired are not to be had without another kernel.
+
+=== 2027-01-02 00:32:38  program=qemu.py
+too-much (gunyah)
+FAIL too-much: rc 1, killed False: ['qemu-system-aarch64-headless: gunyah: RAM must be a multiple of 2 MiB']
+uptime 6362 s | rc=1 | before: free 2926 MiB, wired 2989 MiB | after: free 2867 MiB, wired 3063 MiB
+kernel: machines: ; other driver messages: none
+
+=== 2027-01-02 00:32:48  program=qemu.py
+too-much (gunyah)
+    14498 MiB with a limit of 12451: asked 4 times, rc 1 after 7.3 s; free 2933 MiB before, 2891 at least
+    gunyah: can't allocate 14498 MiB of RAM: Cannot allocate memory (driver 0xe00002be). The driver needs large contiguous blocks; a restart of the tablet or less RAM for the AVD helps
+PASS too-much
+uptime 6380 s | rc=0 | before: free 2958 MiB, wired 2987 MiB | after: free 2948 MiB, wired 2986 MiB
+kernel: machines: ; other driver messages: none
+
+=== 2027-01-02 00:32:59  program=qemu.py
+ram (gunyah)
+    1: no memory, 26.8 s, 1681 MiB free
+    2: no memory, 15.6 s, 1649 MiB free
+    3: no memory, 19.8 s, 1914 MiB free
+    three in a row without memory: enough
+    3 no memory
+PASS ram
+uptime 6445 s | rc=0 | before: free 2943 MiB, wired 2987 MiB | after: free 1919 MiB, wired 3222 MiB
+kernel: machines: ; other driver messages: memory: 3 after 1201 of 2048 MiB
+memory: 3 after 1430 of 2048 MiB
+memory: 3 after 919 of 2048 MiB
+memory: 3 after 1089 of 2048 MiB
+memory: 3 after 1094 of 2048 MiB
+memory: 3 after 1124 of 2048 MiB
+memory: 3 after 1137 of 2048 MiB
+memory: 3 after 1139 of 2048 MiB
+memory: 3 after 1147 of 2048 MiB
+memory: 3 after 1167 of 2048 MiB
+memory: 3 after 1256 of 2048 MiB
+memory: 3 after 1282 of 2048 MiB
+
+NOTE, 2027-01-02: at uptime 6313 s, 5 minutes after a good run and 21 Android boots after the restart, 2048 MiB stopped coming: 16 refusals in a row (retry-boot1 in m2b-avd.log, ram above), at 919 to 1430 MiB, with 2.2 to 2.9 GiB free before the runs and pressure 1. Asking again after 1, 2 and 4 s got a little further each time but never there; then QEMU ended by itself. 1536 MiB failed at 1352; 1024 MiB came in 15533 runs. So 3f9d580's normal boot is not tested yet. A success on the second try was not provoked: the second machine would need over 7 GiB.
+

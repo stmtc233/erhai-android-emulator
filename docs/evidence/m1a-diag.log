@@ -1,0 +1,90 @@
+=== 2027-01-01 16:54:04  program=signed
+$ gunyah-tests diag 1
+CurrentEL = 0x4
+SCTLR_EL1 = 0x30d00980
+MPIDR_EL1 = 0x80000000
+CNTFRQ_EL0 = 0x124f800
+CNTVCT_EL0 = 0x18951c94b
+DAIF = 0x3c0
+PC = 0x800102b4
+MIDR_EL1 = 0xf0480
+ID_AA64MMFR0_EL1 = 0x100010000f001021
+ID_AA64PFR0_EL1 = 0x1101000001111111
+write +0x80 width=1 value=0x11
+write +0x82 width=2 value=0x2211
+write +0x84 width=4 value=0x44332211
+write +0x88 width=8 value=0x8877665544332211
+read  +0x90 width=1 value=0x0
+write +0xa0 width=8 value=0xa1
+read  +0x92 width=2 value=0x0
+write +0xa8 width=8 value=0xb2b1
+read  +0x94 width=4 value=0x0
+write +0xb0 width=8 value=0xc4c3c2c1
+read  +0x98 width=8 value=0x0
+write +0xb8 width=8 value=0xd8d7d6d5d4d3d2d1
+write +0xc0 width=8 value=0x123456789abcdef
+create..close, all checks good: n=1 min=1.4s p50=1.4s p90=1.4s p99=1.4s p99.9=1.4s max=1.4s
+PASS
+rc=0 | before: free 160 MiB, wired 2443 MiB | after: free 182 MiB, wired 2432 MiB
+kernel: 2 machines; other driver messages: none
+
+=== 2027-01-01 16:54:08  program=signed
+$ gunyah-tests diag 5
+CurrentEL = 0x4
+SCTLR_EL1 = 0x30d00980
+MPIDR_EL1 = 0x80000000
+CNTFRQ_EL0 = 0x124f800
+CNTVCT_EL0 = 0x18e2c2492
+DAIF = 0x3c0
+PC = 0x800102b4
+MIDR_EL1 = 0xf0480
+ID_AA64MMFR0_EL1 = 0x100010000f001021
+ID_AA64PFR0_EL1 = 0x1101000001111111
+write +0x80 width=1 value=0x11
+write +0x82 width=2 value=0x2211
+write +0x84 width=4 value=0x44332211
+write +0x88 width=8 value=0x8877665544332211
+read  +0x90 width=1 value=0x0
+write +0xa0 width=8 value=0xa1
+read  +0x92 width=2 value=0x0
+write +0xa8 width=8 value=0xb2b1
+read  +0x94 width=4 value=0x0
+write +0xb0 width=8 value=0xc4c3c2c1
+read  +0x98 width=8 value=0x0
+write +0xb8 width=8 value=0xd8d7d6d5d4d3d2d1
+write +0xc0 width=8 value=0x123456789abcdef
+create..close, all checks good: n=5 min=977.6ms p50=2.0s p90=2.4s p99=2.4s p99.9=2.4s max=2.4s
+PASS
+rc=0 | before: free 226 MiB, wired 2403 MiB | after: free 236 MiB, wired 2391 MiB
+kernel: 10 machines; other driver messages: none
+
+=== 2027-01-01 16:54:19  program=signed
+$ gunyah-tests diag 50
+CurrentEL = 0x4
+SCTLR_EL1 = 0x30d00980
+MPIDR_EL1 = 0x80000000
+CNTFRQ_EL0 = 0x124f800
+CNTVCT_EL0 = 0x19a0d0040
+DAIF = 0x3c0
+PC = 0x800102b4
+MIDR_EL1 = 0xf0480
+ID_AA64MMFR0_EL1 = 0x100010000f001021
+ID_AA64PFR0_EL1 = 0x1101000001111111
+write +0x80 width=1 value=0x11
+write +0x82 width=2 value=0x2211
+write +0x84 width=4 value=0x44332211
+write +0x88 width=8 value=0x8877665544332211
+read  +0x90 width=1 value=0x0
+write +0xa0 width=8 value=0xa1
+read  +0x92 width=2 value=0x0
+write +0xa8 width=8 value=0xb2b1
+read  +0x94 width=4 value=0x0
+write +0xb0 width=8 value=0xc4c3c2c1
+read  +0x98 width=8 value=0x0
+write +0xb8 width=8 value=0xd8d7d6d5d4d3d2d1
+write +0xc0 width=8 value=0x123456789abcdef
+create..close, all checks good: n=50 min=1.3s p50=1.5s p90=1.5s p99=1.5s p99.9=1.5s max=1.5s
+PASS
+rc=0 | before: free 227 MiB, wired 2402 MiB | after: free 294 MiB, wired 2367 MiB
+kernel: 100 machines; other driver messages: none
+
