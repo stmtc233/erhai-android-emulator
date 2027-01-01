@@ -1,0 +1,65 @@
+NOTE: f841d33 itself: hangs when virtio_pci.ko probes virtio-gpu, 0000:00:04.0
+gunyah, 2048 MiB, 4 cores
+     8.5 s  kernel
+     8.6 s  ! [    0.006767][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     8.7 s  first stage
+     8.7 s  virtio disks
+   107.1 s  end: the emulator ended, rc 0
+
+     8.61 [    0.144282][    T1] pci 0000:00:04.0: [1af4:1050] type 00 class 0x038000 conventional PCI endpoint
+     8.61 [    0.144964][    T1] pci 0000:00:04.0: BAR 0 [mem 0x00000000-0x00003fff 64bit pref]
+     8.61 [    0.145486][    T1] pci 0000:00:04.0: BAR 4 [mem 0x00000000-0xffffffff 64bit]
+     8.63 [    0.164241][    T1] pci 0000:00:04.0: BAR 4 [mem size 0x100000000 64bit]: can't assign; no space
+     8.63 [    0.164825][    T1] pci 0000:00:04.0: BAR 4 [mem size 0x100000000 64bit]: failed to assign
+     8.63 [    0.166924][    T1] pci 0000:00:04.0: BAR 0 [mem 0x1000c000-0x1000ffff 64bit pref]: assigned
+     8.71 [    0.241712][    T1] virtio-pci 0000:00:04.0: enabling device (0000 -> 0002)
+
+NOTE: until the next NOTE: a temporary copy of f841d33 that doesn't register virtio-gpu's BAR 4. First boot of a new AVD; then 60 of 60 adb shells, 64 MiB pushed right, the test app installed
+gunyah, 2048 MiB, 4 cores
+     6.0 s  kernel
+     6.0 s  ! [    0.008019][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     6.2 s  first stage
+     6.2 s  virtio disks
+     6.2 s  partitions
+     6.3 s  second stage
+     7.0 s  ! [    1.064495][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 303) exited with status 254 oneshot service took 0.028000 seconds in background
+     8.2 s  zygote
+     8.2 s  ! [    2.263183][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 449) exited with status 1 oneshot service took 0.009000 seconds in background
+     8.4 s  SurfaceFlinger
+     8.4 s  ! [    2.483149][    T1] init: Service 'misctrl' (pid 502) exited with status 1 oneshot service took 0.014000 seconds in background
+    30.0 s  adbd
+    31.1 s  adb online
+    34.4 s  boot completed
+   185.2 s  ! [  179.262284][    T1] init: Service 'mdnsd' (pid 2056) exited with status 4 oneshot service took 151.671005 seconds in background
+   194.4 s  end: the emulator ended, rc 0
+
+
+=== 2027-01-01 20:28:56  program=avd.py
+gunyah, 2048 MiB, 4 cores
+     6.5 s  kernel
+     6.5 s  ! [    0.006010][    T1] gunyah: Running under Gunyah hypervisor 51/v1
+     6.7 s  first stage
+     6.7 s  virtio disks
+     6.7 s  partitions
+     6.8 s  second stage
+     7.4 s  ! [    0.978109][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 304) exited with status 254 oneshot service took 0.004000 seconds in background
+     7.6 s  ! [    1.193578][    T1] init: Service 'exec 8 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 343) exited with status 1 waiting took 0.008000 seconds
+     8.1 s  zygote
+     8.3 s  ! [    1.899617][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 434) exited with status 1 oneshot service took 0.186000 seconds in background
+     8.4 s  SurfaceFlinger
+     8.4 s  ! [    1.964403][    T1] init: Service 'misctrl' (pid 489) exited with status 1 oneshot service took 0.012000 seconds in background
+     8.5 s  adbd
+     9.6 s  adb online
+    19.7 s  boot completed
+    19.9 s  the test app is there from before
+    28.8 s  instrumentation: file=true; sha256_mib_s=1 thread 567, 4 threads 2324; starts=3; window=true; -1
+    35.0 s  scrolling: 59 frames, janky 43 (72.88%), p50 61ms, p90 101ms
+    35.0 s  SurfaceFlinger: Service SurfaceFlinger: found, running
+    35.3 s  lmkd kills 8, crashes 0, native crashes 0, ANRs 0; pressure 1, swapouts 0, CPU limit 100 %; the emulator has 522.2 % of a core
+    36.2 s  ! [   29.713318][    T1] init: Service 'mdnsd' (pid 1406) exited with status 4 oneshot service took 17.153999 seconds in background
+    43.5 s  power off: rc 0 after 8.2 s
+    43.6 s  processes left: none; pressure 1, swapouts 0, CPU limit 100 %
+    43.6 s  end: checked
+rc=0 | before: free 3149 MiB, wired 2277 MiB | after: free 3335 MiB, wired 2300 MiB
+kernel: 2 machines; other driver messages: none
+

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.erhai.check" android:versionCode="1" android:versionName="1">
+  <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="37"/>
+  <application android:label="erhai check">
+    <activity android:name=".Main" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+  <instrumentation android:name=".Check" android:targetPackage="dev.erhai.check"/>
+</manifest>

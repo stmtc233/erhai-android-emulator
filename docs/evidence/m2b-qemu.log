@@ -189,3 +189,33 @@ ok
 rc=0 | before: free 1252 MiB, wired 2157 MiB | after: free 1251 MiB, wired 2160 MiB
 kernel: 4 machines; other driver messages: none
 
+NOTE: cb1b376: 5 minutes of load
+=== 2027-01-01 20:17:11  program=qemu.py
+stress (gunyah)
+    stress vda: 2616019 requests, 86910 MiB, slowest 91.6 ms, errors=0
+    stress net: 366597 requests, 11464 MiB, slowest 94.9 ms, errors=0
+    stress ends after 300.0 s, errors=0
+    1 images: the guest and the host read the same
+     17: 1147594 0 0 0 GICv3 94 Edge virtio1
+     18: 15 0 0 0 GICv3 95 Edge virtio2
+     19: 2306245 0 0 0 GICv3 93 Edge virtio0
+PASS stress
+rc=0 | before: free 1225 MiB, wired 2159 MiB | after: free 1022 MiB, wired 2156 MiB
+kernel: 2 machines; other driver messages: none
+
+NOTE: from here on the real package, f841d33
+=== 2027-01-01 20:22:31  program=qemu.py
+version (gunyah)
+    Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+PASS version
+errors (gunyah)
+    doorbells: ends after 6.8 s, rc 1: gunyah: this machine can't run: 34 doorbells: at most 32 are possible
+    9-vcpus: ends after 0.3 s, rc -30: gunyah: at most 8 vCPUs
+    mem-path: ends after 0.3 s, rc 1: gunyah: RAM can't be backed by a file or split into NUMA nodes
+    savevm: Gunyah doesn't show the vCPUs' registers, so there are no snapshots
+    savevm: the guest runs on to its power off
+    system_reset: gunyah: a reset is not supported yet; start the emulator again
+PASS errors
+rc=0 | before: free 796 MiB, wired 2243 MiB | after: free 1071 MiB, wired 2142 MiB
+kernel: 5 machines; other driver messages: none
+

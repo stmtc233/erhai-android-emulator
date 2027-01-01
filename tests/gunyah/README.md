@@ -62,6 +62,18 @@ MACOS_REPO=/path/to/onepluspad-2pro-macos ./build.sh
 - 动态库靠 `DYLD_LIBRARY_PATH`（`lib64`、`lib64/qt/lib`、`lib64/gles_angle`、`lib64/vulkan`）。少了 `gles_angle`，启动会停在加载 `libGLESv2.dylib`。
 - 重新签名不开 hardened runtime，只留 `com.apple.security.hypervisor`。官方程序这样重签后，软件模拟仍能启动到关机。
 
+### 官方 AVD
+
+`avd.py` 在仓库旁边的 `avd/` 里建一个独立的 AVD，adb 用自己的端口和密钥，不碰用户的 AVD、adb 服务和 SDK。它记录启动到达的每一步，结束时正常关机，并检查有没有残留进程。
+
+```sh
+./app/build.sh                                       # 测试应用 target/check.apk，用 SDK 自带的工具编译
+./run.sh m2b-avd.log ./avd.py NAME --check --secs 120    # 启动、装应用、instrumentation、滑动、关机
+./run.sh m2b-avd.log ./avd.py NAME --check --use 30 --secs 300
+```
+
+完整日志在 `avd/NAME.log`，其中有本机路径和局域网地址，不进仓库。
+
 ### 后端审阅（526156d）
 
 读过源码、认为没有问题的：启动前的中断由 `gunyah_start` 补发；先清 `exit_request` 再清 `thread_kicked`，中间被忽略的 kick 所带的请求随后会被检查到；持有 BQL 时停机不会死锁，因为驱动的 Stop 只等还在 trap 里的线程，并主动唤醒它们；停机后其他 vCPU 停在 `halt_cond`；`virtio-mmio` 每个设备只有一条子总线，扫描时 `-device` 已经接好。这些都还要靠上面的测试证实。
