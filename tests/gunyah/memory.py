@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""memory.py LOG sweep TIMES | retry TIMES | prepare TIMES: how much memory the driver can get while the tablet is in use.
+"""memory.py LOG sweep TIMES | retry TIMES | prepare TIMES | only TIMES MIB: how much memory the driver can get while the tablet is in use.
 Runs target/memory, which creates and closes and never starts a machine. Stops at critical memory pressure (sweep, retry) or at a
 warning (prepare), and when the driver or the kernel reports more than an allocation that was refused."""
 import datetime, random, re, subprocess, sys, time
@@ -79,4 +79,8 @@ elif mode == 'prepare':
         for prepare in r.sample((0, 2048), 2):
             attempt(2048, prepare, f'pair={n + 1} prepare={prepare} ')
             time.sleep(15)
+elif mode == 'only':
+    for n in range(times):
+        attempt(int(sys.argv[4]), note=f'uptime_s={time.time() - int(booted):.0f} ')
+        time.sleep(10)
 say('=== end')
