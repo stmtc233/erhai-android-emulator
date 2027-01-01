@@ -36,10 +36,10 @@
 ## M1B：中断与生命周期专项验证（关键 Go/No-Go）
 
 - [x] **非破坏性 vCPU kick**（需使用特殊入口，见 DESIGN 1.4）：在 WFI 阻塞和满载两种状态下定向发信号，确认 `Run` 及时返回、保留状态（不销毁 VM）且可恢复 `Run`；在 2 / 4 / 8 vCPU 下验证 `pause_all` / `resume_all`。
-- [ ] 核实 `EVENT_NONE` 保留 `value` 的边界行为。
-- [ ] Doorbell 专项测试：百万级连续触发、guest mask/unmask、单次 ISR 期间双事件到达、通知与 ACK 并发、多 vCPU IRQ affinity 变化。
-- [ ] 验证 32 个 doorbell 边界行为与 `Stop` 时所有 vCPU 可靠退出。
-- [ ] 验证 Guest `Off` / `Reset` / `Failed` 退出码。
+- [ ] 核实 `EVENT_NONE` 保留 `value` 的边界行为。（仅源码核实；实测未能触发该情况）
+- [x] Doorbell 专项测试：百万级连续触发、guest mask/unmask、单次 ISR 期间双事件到达、通知与 ACK 并发、多 vCPU IRQ affinity 变化。
+- [x] 验证 32 个 doorbell 边界行为与 `Stop` 时所有 vCPU 可靠退出。
+- [x] 验证 Guest `Off` / `Reset` / `Failed` 退出码。
 
 **门禁**：确认能否维持“无需修改宿主内核”。若信号无法可靠实现非破坏性 kick，在此阶段即向 `onepluspad-2pro-macos` 提最小 `Kick(vcpu_idx)` PR，避免后期返工。
 

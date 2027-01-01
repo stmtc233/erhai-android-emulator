@@ -67,18 +67,28 @@ arm64 下并非所有设备都走 `virtio-mmio`。目标 AVD 的参数行里有 
 
 结论：**32 个 doorbell 在数量上可行，但不能照搬默认拓扑**。可靠性仍取决于下面的触发方式验证。
 
-## Level-to-edge 方案（推断，M1B 验证）
+## Level-to-edge 方案（M1B 已验证）
 
-`virtio-mmio` 和 MSI 本身是边沿语义。其余 level 设备由 QEMU 在用户态模拟，guest 对它们的 ACK 必然产生一次 MMIO 退出，因此可以：
+`virtio-mmio` 和 MSI 本身是边沿语义。其余 level 设备由 QEMU 在用户态模拟，规则如下：
 
 1. 线路由低变高时 ring 一次；
-2. guest 的 MMIO 访问处理完后，如果线路仍为高，再 ring 一次。
+2. **共享线上任何一个源撤销后（guest ACK 或设备自行撤销），只要线路仍为高，就再 ring 一次。**
 
-第 2 步只在设备确实还有未处理事件时触发。是否会丢中断或形成风暴，要在 M1B 用诊断 payload 压测，共享 INTx 是重点。
+平板实测，4 条共享线各挂 4 个设备，每组 100 万事件（[`m1b-irq.log`](evidence/m1b-irq.log)）：
+
+| 补发规则 | vCPU | 设备自行撤销 | 卡住次数 | 空中断 |
+| --- | ---: | --- | ---: | ---: |
+| 不补发（对照） | 1 / 4 | 否 | 800 | 不足 1% |
+| 只在 ACK 后补发 | 1 / 4 | 否 | 0 | 12.4% / 9.1% |
+| 只在 ACK 后补发 | 4 | 是 | **120** | 12.5% |
+| **任何撤销后补发（采用）** | 1 / 4 | 是 | 0 | 15.6% / 13.9% |
+| 每次 MMIO 访问后补发 | 4 | 是 | 0 | 15.4%，ring 次数多约 85% |
+
+所有组都没有中断风暴。这里用的是诊断 payload，真实 guest 驱动的 ACK 行为仍要在 M2A 验证。
 
 ## 汇总检查（M0 门禁）
 
 - 固定 SPI 数：13（源码核实）
 - 目标 AVD 设备：7 个 virtio-mmio，17 个 virtio-pci（已实测）
-- 需分配 doorbell 的唯一 SPI 数：INTx 方案为 20；可靠性待 M1B 压测
+- 需分配 doorbell 的唯一 SPI 数：INTx 方案为 20；共享线与 32 个 doorbell 的可靠性已由 M1B 诊断 payload 验证
 - 空 `virtio-mmio` 槽位：不分配 doorbell，保留 MMIO 和 DT 节点
