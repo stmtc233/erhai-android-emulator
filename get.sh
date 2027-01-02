@@ -6,9 +6,12 @@
 #   --emulator VER   install for this one, such as 37.3.10 / 指定版本
 #   --sdk DIR        the Android SDK, default ~/Library/Android/sdk / SDK 路径
 # It picks the package that fits the SDK's emulator. If there is none, it takes the newest supported version and downloads
-# that official emulator from Google, next to the SDK's, after you accept Google's terms. The SDK is only read. No root.
-# 优先用与 SDK 里模拟器相配的包；没有相配的，就在你接受 Google 条款后另外下载受支持的官方版本。不改 SDK，不需要 root。
+# that official emulator from Google, next to the SDK's, after you accept Google's terms. In the SDK,
+# install.sh replaces one file, emulator/emulator, so that Android Studio starts the patched emulator; uninstall.sh puts it back. No root.
+# 优先用与 SDK 里模拟器相配的包；没有相配的，就在你接受 Google 条款后另外下载受支持的官方版本。不需要 root。
+# SDK 里只替换 emulator/emulator 一个文件，让 Android Studio 启动补丁版，卸载时还原。
 # ERHAI_HOME: where to install.  ERHAI_OFFICIAL: an official emulator folder that you already have.
+# ERHAI_NO_STUDIO=1: leave the SDK as it is / 不动 SDK，Studio 的按钮就不会用补丁版。
 # ERHAI_NO_PATH=1: don't add the erhai-emulator command to the shell's PATH.
 # ERHAI_BASE: where versions.tsv and the scripts come from (for tests).
 set -euo pipefail
@@ -106,8 +109,8 @@ download_official() {
   cat <<EOF
 
 The SDK's emulator is not $version, so that version has to be downloaded from Google (about 420 MB, 1.3 GB unpacked).
-It goes to $kept, and your SDK stays as it is.
-SDK 里的模拟器不是 $version，需要从 Google 另外下载（约 420 MB，解压后 1.3 GB）。SDK 不会改动。
+It goes to $kept, not into your SDK.
+SDK 里的模拟器不是 $version，需要从 Google 另外下载（约 420 MB，解压后 1.3 GB）。不会放进 SDK。
 
   $google
   Android SDK License Agreement / Android SDK 许可协议: https://developer.android.com/studio/terms

@@ -2,7 +2,7 @@
 
 在 [onepluspad-2pro-macos](https://github.com/yzddmr6/onepluspad-2pro-macos)（`>= 1.2.0`，SM8750 / 骁龙 8 至尊版）上，通过高通 **Gunyah** 虚拟化层（`Sm8750Gunyah` IOKit 驱动）为 **Android Studio 官方模拟器（Android Emulator / `qemu-system-aarch64`）** 提供原生 ARM64 硬件加速。
 
-> **状态**：预览版。官方 API 37 AVD 已能在平板上通过 Gunyah 运行，由 Adreno 830 渲染（GLES 3.1），带窗口和无窗口均可，30 分钟连续使用没有崩溃。开机约半小时后经常分不到 2 GB 内存而启动失败，要换小内存、等待或重启平板；Android Studio 里的启动按钮仍会打开官方模拟器并崩溃，要用命令启动。
+> **状态**：预览版。官方 API 37 AVD 已能在平板上通过 Gunyah 运行，由 Adreno 830 渲染（GLES 3.1），带窗口和无窗口均可，30 分钟连续使用没有崩溃。开机约半小时后经常分不到 2 GB 内存而启动失败，要换小内存、等待或重启平板。装好后可以直接在 Android Studio 里启动和 Run。
 
 ## 下载和安装
 
@@ -12,7 +12,7 @@
 curl -fsSL https://raw.githubusercontent.com/stmtc233/erhai-android-emulator/main/get.sh | bash
 ```
 
-然后新开一个终端窗口，在任何目录运行：
+然后就可以在 **Android Studio** 里用：在设备管理器启动 AVD，或直接点 Run。不用 Studio 时，新开一个终端窗口，在任何目录运行：
 
 ```sh
 erhai-emulator
@@ -22,7 +22,7 @@ erhai-emulator
 
 脚本会按 SDK 里官方模拟器的版本选安装包。目前支持 **37.3.10（BuildId 16970787）**；SDK 里是别的版本也没关系，脚本会在你接受 Google 的条款后，另外下载受支持的官方版本（约 420 MB）。
 
-安装包约 23 MB，只含本项目编译的文件，不含 Google 的系统镜像。脚本把官方模拟器复制一份，在副本上打补丁并签名：不需要 root，不改 SDK，只在 `~/.zshrc` 里加一行 PATH。再运行一次就是更新。AVD 建议选 API 37、RAM 2048 MB。卸载运行 `~/Library/Android/erhai-emulator/uninstall.sh`。
+安装包约 23 MB，只含本项目编译的文件，不含 Google 的系统镜像。脚本把官方模拟器复制一份，在副本上打补丁并签名：不需要 root。SDK 里只把 `emulator/emulator` 这一个文件换成启动补丁版的脚本（原文件留在旁边，卸载时还原），另外在 `~/.zshrc` 里加一行 PATH。不想动 SDK，安装时设 `ERHAI_NO_STUDIO=1`。再运行一次就是更新；**SDK Manager 更新模拟器后要再运行一次**。AVD 建议选 API 37、RAM 2048 MB。卸载运行 `~/Library/Android/erhai-emulator/uninstall.sh`。
 
 手动安装、已知问题和英文说明见 [release/README.md](release/README.md)，多版本的做法见 [docs/VERSIONS.md](docs/VERSIONS.md)，源码与许可见 [release/SOURCES.md](release/SOURCES.md)。
 
@@ -44,7 +44,7 @@ erhai-emulator
 | 渲染路径避开动态 stage-2 映射 | 已实机验证（`virtio-gpu-pipe` + minigbm，关闭 Vulkan），软件渲染和显卡渲染均可用 |
 | ARM64 Android GKI `kernel-ranchu` 启动与关机 | 已实机验证（最多 8 vCPU、2 GiB） |
 | 日常使用状态下稳定分配 guest RAM | **未解决**：开机约半小时后 2 GiB 经常分配失败，空闲内存充足时也会。一次开机后的 5 个多小时里，15 次成功 5 次；改用 1536 MiB 后 9 次成功 4 次（上游 [#1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)） |
-| Android Studio 完整集成 | ADB、APK 安装和 jdb 断点调试已验证；Studio 界面待验证，它启动 AVD 时用的仍是官方模拟器，在平板上一启动就崩溃 |
+| Android Studio 完整集成 | 从 Studio 启动、Run 安装并打开应用、画面显示在 Studio 里，均已实机验证；ADB 和 jdb 断点调试已验证；Studio 的 Debug 按钮待验证 |
 
 ## 核心架构（目标：无需修改宿主内核、无需 root）
 
@@ -55,7 +55,7 @@ erhai-emulator
 - **独立 Gunyah accelerator**：对接 `Sm8750Gunyah`，在 board 创建主 RAM 时直接提供匿名预留 backing，严格区分 `Create`（分配并覆盖 VA 映射）与 `Start`（flush、`MEM_LEND`/`MEM_SHARE` 提交并启动）。
 - **Ranchu board 适配**：将主 RAM 从 `0x40000000` 挪至 `0x80000000`（`2 GiB` 起），boot parcel 放 `0x40200000`，由同一份 `MachineLayout` 生成相互独立的 RM DTB 与 Guest DTB，并以页内位置无关的 ARM64 跳板引导 `kernel-ranchu`。
 - **极简 IRQ 路由（`target/arm/gunyah.c`）**：优先提供 `qemu_irq` → Gunyah doorbell 路由器，避免在 EL2 已托管 GICv3 时伪造完整 GIC 设备模型；硬性校验实际 doorbell 总数 `<= 32`。
-- **显式启动器选择与两阶段分发**：预览版装在独立目录，由启动脚本设置 `ERHAI_ACCEL=gunyah`；稳定后再评估 SDK 原位替换与回滚脚本。
+- **显式启动器选择与两阶段分发**：预览版装在独立目录，由启动脚本设置 `ERHAI_ACCEL=gunyah`；SDK 里只替换启动文件，让 Android Studio 用上它，卸载脚本可还原。
 
 详见 [docs/DESIGN.md](docs/DESIGN.md)、[docs/DEVICE-MATRIX.md](docs/DEVICE-MATRIX.md) 与 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
