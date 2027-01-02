@@ -133,6 +133,7 @@
 > 首个预览版用 `3f9d580` 已测过的文件打包，没有为它重新编译。与原计划不同：只分发本项目编译的文件，由 [`install.sh`](../release/install.sh) 叠加到用户自己的官方模拟器副本上，而不是分发完整目录。这样包只有约 23 MB，也不用再分发 Google 的其余文件。对应源码作为单独的附件一起发布，清单见 [`SOURCES.md`](../release/SOURCES.md)。
 
 - [x] 一键安装脚本 [`get.sh`](../get.sh) 和多版本分发：按 BuildId 选包，版本不符时另外下载官方版本，不改 SDK。做法见 [`VERSIONS.md`](VERSIONS.md)。
+- [x] GitHub Actions 发版流程 [`release.yml`](../.github/workflows/release.yml)：编译、打包、准备对应源码、建草稿 Release。首次试跑（2027-01-02，提交 `e473bb4`）成功，没有编译缓存时全程 89 分钟，其中编译 75 分钟；打包、源码和上传 5 分半。步骤见 [`VERSIONS.md`](VERSIONS.md) 的“发版”。**待验证**：Actions 编译的包还没有在平板上启动过。
 - [ ] 先以**独立完整运行目录**（含匹配的 `emulator`、`qemu/`、`lib64/`、`lib/`）提供可复现 GitHub Actions ARM64 构建产物与 SHA256。
 - [ ] 在完成 `otool -L/-l`、`nm -u`、Qt 版本/插件与运行时动态库核验后，再评估原位替换与 `.orig` 一键回滚脚本。
 - [ ] 接入启动器自动探测（基于真实 `IOServiceOpen` 能力探测，显式开关 `ERHAI_ACCEL=gunyah` 保留优先）。
