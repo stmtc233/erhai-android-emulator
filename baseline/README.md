@@ -15,6 +15,17 @@ baseline/compare.sh ~/Library/Android/sdk/emulator OUT/distribution/emulator
 
 `package.sh` 把自行编译的文件打成小包，解压到官方目录的**副本**上使用。
 
+## 在 GitHub 上编译
+
+[`emulator.yml`](../.github/workflows/emulator.yml) 用公开仓库免费的 `macos-26` 机器（3 核、7 GB 内存）编译带 Gunyah 后端的版本。改动 `src/`、`patches/`、`scripts/`、`baseline/` 后推送就会自动开始，也可以在 Actions 页面手动运行。
+
+- [`fetch-min.sh`](fetch-min.sh) 只下载编译会读到的部分，约 9 GB，5 分钟。整套源码约 60 GB。
+- 第一次完整编译 57 分钟，全程 64 分钟。源码加产物约占 25 GB，机器上空闲 96 GB。有 ccache 缓存时编译 5 分半，全程 13 分钟（源码没有改动时实测）。
+- 产物是 `gunyah-<提交>.tar.xz`，包含所有自行编译的程序和动态库，保留 14 天，登录 GitHub 才能下载。解压到官方目录的**副本**上使用。
+- GitHub 的机器没有跑启动测试，能否进入桌面要在真机上验证：把包解压到官方副本，再运行 `EXTRA=-no-window baseline/boot.sh`。
+
+与本机用同样源码编译的 3f9d580 相比，18 个文件的导入符号、导出符号和 `otool -L` 都没有差别，无窗口主程序的 `__text` 大小也相同；差别在字符串区，与源码路径长度不同相符。GitHub 的包在 Mac mini 上用 HVF 23 秒进入 Launcher，退出码 0。
+
 ## 版本如何确定
 
 [`pins.tsv`](pins.tsv) 列出 63 个仓库的 SHA 和依据，[`emulator-37.3.10-16970787.xml`](emulator-37.3.10-16970787.xml) 是对应的 manifest。
