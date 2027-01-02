@@ -2,7 +2,8 @@
 # install.sh [SDK]: makes a copy of the official Android Emulator in SDK, default ~/Library/Android/sdk, which must be the version in emulator.version,
 # puts this package's Gunyah build over it and signs that on this machine. The official emulator is only read.
 # ERHAI_OFFICIAL: the official emulator's folder, when it is not SDK/emulator (the SDK Manager may have a newer one by now).
-# No root, nothing outside ~/Library/Android/erhai-emulator (or ERHAI_HOME). Run it again to update.
+# No root. Outside ~/Library/Android/erhai-emulator (or ERHAI_HOME) it only adds one line to the shell's startup file, so that
+# erhai-emulator works in every folder; ERHAI_NO_PATH=1 leaves that out. Run it again to update.
 # 把 SDK 里的官方模拟器复制一份，覆盖本包的文件并在本机签名。不需要 root，不改官方模拟器。
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -56,10 +57,23 @@ rm -rf "${dir:?}"; mv "$new" "$dir"
 sed "s|^sdk=.*|sdk=$(printf '%q' "$sdk" | sed 's/[&|\\]/\\&/g')|; s|^dir=.*|dir=$(printf '%q' "$dir" | sed 's/[&|\\]/\\&/g')|" "$here/erhai-emulator" > "$home/erhai-emulator"
 cp "$here/uninstall.sh" "$home/uninstall.sh"
 chmod 755 "$home/erhai-emulator" "$home/uninstall.sh"
+
+# The command gets a folder of its own, because everything in a folder on PATH becomes a command.
+bin=$home/bin command=$(printf '%q' "$home/erhai-emulator") hint=''
+if [ "${ERHAI_NO_PATH:-}" != 1 ] && { [ ! -e "$bin" ] || [ -f "$bin/$mark" ]; }; then
+  mkdir -p "$bin"; : > "$bin/$mark"; ln -sfn ../erhai-emulator "$bin/erhai-emulator"
+  case ${SHELL:-} in */bash) rc=$HOME/.bash_profile; [ -f "$rc" ] || rc=$HOME/.profile ;; *) rc=$HOME/.zshrc ;; esac
+  line="export PATH=\"\$PATH\":$(printf '%q' "$bin")    # erhai-emulator"
+  if grep -qxF "$line" "$rc" 2>/dev/null; then command=erhai-emulator
+  elif { [ ! -s "$rc" ] || [ -z "$(tail -c 1 "$rc")" ] || echo >> "$rc"; } 2>/dev/null && { printf '%s\n' "$line" >> "$rc"; } 2>/dev/null; then
+    command=erhai-emulator
+  else echo "warning: can't write $rc, so use the full path / 无法写入 $rc，请用完整路径启动" >&2
+  fi
+  case :$PATH: in *":$bin:"*) ;; *) [ "$command" != erhai-emulator ] || hint="(in a new terminal window / 在新开的终端窗口里)" ;; esac
+fi
 cat <<EOF
 
 installed / 已安装: $dir
-list AVDs / 列出 AVD:  $(printf '%q' "$home/erhai-emulator") -list-avds
-start / 启动:          $(printf '%q' "$home/erhai-emulator") -avd NAME
+start / 启动:          $command    $hint
 remove / 卸载:         $(printf '%q' "$home/uninstall.sh")
 EOF

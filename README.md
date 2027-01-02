@@ -10,12 +10,19 @@
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/stmtc233/erhai-android-emulator/main/get.sh | bash
-~/Library/Android/erhai-emulator/erhai-emulator -avd AVD名字
 ```
+
+然后新开一个终端窗口，在任何目录运行：
+
+```sh
+erhai-emulator
+```
+
+有多个 AVD 时会列出来选，直接回车就是上次那个；只有一个就直接启动。也可以照旧用 `-avd 名字` 指定。
 
 脚本会按 SDK 里官方模拟器的版本选安装包。目前支持 **37.3.10（BuildId 16970787）**；SDK 里是别的版本也没关系，脚本会在你接受 Google 的条款后，另外下载受支持的官方版本（约 420 MB）。
 
-安装包约 23 MB，只含本项目编译的文件，不含 Google 的系统镜像。脚本把官方模拟器复制一份，在副本上打补丁并签名：不需要 root，不改 SDK。再运行一次就是更新。AVD 建议选 API 37、RAM 2048 MB。卸载运行 `~/Library/Android/erhai-emulator/uninstall.sh`。
+安装包约 23 MB，只含本项目编译的文件，不含 Google 的系统镜像。脚本把官方模拟器复制一份，在副本上打补丁并签名：不需要 root，不改 SDK，只在 `~/.zshrc` 里加一行 PATH。再运行一次就是更新。AVD 建议选 API 37、RAM 2048 MB。卸载运行 `~/Library/Android/erhai-emulator/uninstall.sh`。
 
 手动安装、已知问题和英文说明见 [release/README.md](release/README.md)，多版本的做法见 [docs/VERSIONS.md](docs/VERSIONS.md)，源码与许可见 [release/SOURCES.md](release/SOURCES.md)。
 

@@ -1,7 +1,46 @@
 #!/bin/bash
-# erhai-emulator [the official emulator's options]: the emulator on Gunyah. install.sh fills in the two paths.
+# erhai-emulator [the official emulator's options]: the emulator on Gunyah. Without -avd it asks which AVD to start; Enter takes the last one.
+# 用 Gunyah 运行模拟器。不带 -avd 时列出 AVD 供选择，直接回车是上次那个。install.sh fills in the two paths.
 sdk=
 dir=
 export ERHAI_ACCEL=gunyah ANDROID_HOME="${ANDROID_HOME:-$sdk}"
 export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+memo=${dir%/*}/last-avd name='' previous=''
+for arg in "$@"; do
+  if [ "$previous" = -avd ]; then name=$arg; fi
+  case $arg in
+    @?*) name=${arg#@} ;;
+    -list-avds | -version | -help* | -accel-check | -webcam-list | -snapshot-list) exec "$dir/emulator" "$@" ;;    # these start nothing
+  esac
+  previous=$arg
+done
+if [ -z "$name" ]; then
+  avds=()
+  while read -r line; do avds+=("$line"); done < <("$dir/emulator" -list-avds 2>/dev/null | grep -E '^[A-Za-z0-9._-]+$')    # not its log lines
+  count=${#avds[@]}
+  [ "$count" -gt 0 ] || { echo "error: no AVD yet, make one in Android Studio's Device Manager / 还没有 AVD，请先在 Android Studio 的 Device Manager 里创建" >&2; exit 1; }
+  last=$(cat "$memo" 2>/dev/null) default=''
+  for ((i = 0; i < count; i++)); do
+    if [ "${avds[i]}" = "$last" ]; then default=$((i + 1)); fi
+  done
+  if [ "$count" = 1 ]; then name=${avds[0]}
+  elif [ ! -t 0 ]; then    # nobody to ask
+    [ -n "$default" ] || { echo "error: several AVDs, pass -avd NAME / 有多个 AVD，请用 -avd 指定: ${avds[*]}" >&2; exit 1; }
+    name=$last
+  else
+    default=${default:-1}
+    for ((i = 0; i < count; i++)); do printf '%3d) %s\n' $((i + 1)) "${avds[i]}" >&2; done
+    while [ -z "$name" ]; do
+      printf 'Which AVD? / 启动哪个 AVD？ [%s] ' "$default" >&2
+      read -r answer || exit 1
+      answer=${answer:-$default}
+      for ((i = 0; i < count; i++)); do
+        if [ "$answer" = $((i + 1)) ] || [ "$answer" = "${avds[i]}" ]; then name=${avds[i]}; fi
+      done
+    done
+  fi
+  set -- -avd "$name" "$@"
+  echo "starting / 启动: $name" >&2
+fi
+printf '%s\n' "$name" 2>/dev/null > "$memo" || true
 exec "$dir/emulator" "$@"
