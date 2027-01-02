@@ -9,7 +9,8 @@
 # that official emulator from Google, next to the SDK's, after you accept Google's terms. The SDK is only read. No root.
 # 优先用与 SDK 里模拟器相配的包；没有相配的，就在你接受 Google 条款后另外下载受支持的官方版本。不改 SDK，不需要 root。
 # ERHAI_HOME: where to install.  ERHAI_OFFICIAL: an official emulator folder that you already have.
-# ERHAI_BASE: where versions.tsv and uninstall.sh come from (for tests).
+# ERHAI_NO_PATH=1: don't add the erhai-emulator command to the shell's PATH.
+# ERHAI_BASE: where versions.tsv and the scripts come from (for tests).
 set -euo pipefail
 mark=.erhai-emulator    # in every folder that this project's scripts made; only those are ever replaced or removed
 
@@ -88,10 +89,13 @@ main() {
   fetch "$url" "$work/$package.tar.xz" 256 "$sum"
   discard "$work/package"; mkdir "$work/package"; : > "$work/package/$mark"
   tar -xf "$work/$package.tar.xz" -C "$work/package"
+  # The programs are the package's; the scripts are the newest ones, so that changes in them don't need a new package.
+  local script
+  for script in install.sh uninstall.sh erhai-emulator; do
+    curl -fsSL --retry 3 --connect-timeout 20 -o "$work/package/$package/$script" "$base/$script" </dev/null || fail "can't download / 无法下载: $base/$script"
+  done
+  echo "$version $build" > "$work/package/$package/emulator.version"
   ERHAI_HOME=$home ERHAI_OFFICIAL=$official bash "$work/package/$package/install.sh" "$sdk" </dev/null
-  # The first preview's own uninstall.sh doesn't know the folders that are made here.
-  curl -fsSL --retry 3 --connect-timeout 20 -o "$work/uninstall.sh" "$base/uninstall.sh" </dev/null || fail "can't download / 无法下载: $base/uninstall.sh"
-  chmod 755 "$work/uninstall.sh"; mv "$work/uninstall.sh" "$home/uninstall.sh"
   discard "$work"
 }
 

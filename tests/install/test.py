@@ -24,7 +24,7 @@ def write(path, text, mode=0o644):
 
 def emulator(folder, version, build, who):
     for p in PROGRAMS:
-        write(folder / p, f"#!/bin/sh\necho {who} {version} $ERHAI_ACCEL\n", 0o755)
+        write(folder / p, f'#!/bin/sh\nif [ "$1" = -list-avds ]; then echo "INFO | log"; cat "$HOME/avds"; else echo {who} {version} $ERHAI_ACCEL "$@"; fi\n', 0o755)
     write(folder / "lib64/libx.dylib", who)
     write(folder / "lib64/libQt.dylib", "qt")
     write(folder / "NOTICE.txt", "n")
@@ -44,12 +44,14 @@ class Install(unittest.TestCase):
         self.app = self.home / "Library/Android/erhai-emulator"
         self.home.mkdir(); self.sdk.mkdir(); self.base.mkdir()
         self.env = {"HOME": str(self.home), "ANDROID_HOME": str(self.sdk), "PATH": os.environ["PATH"], "TMPDIR": str(self.tmp),
-                    "ERHAI_BASE": self.base.as_uri(), "ERHAI_NO_DRIVER": "1", "LC_ALL": "C"}
+                    "ERHAI_BASE": self.base.as_uri(), "ERHAI_NO_DRIVER": "1", "LC_ALL": "C", "SHELL": "/bin/zsh"}
         if not MAC:
             for name, body in STUBS.items():
                 write(self.tmp / "bin" / name, f"#!/bin/sh\n{body}\n", 0o755)
             self.env["PATH"] = f"{self.tmp / 'bin'}:{self.env['PATH']}"
-        shutil.copy(ROOT / "release/uninstall.sh", self.base)
+        for name in ("install.sh", "uninstall.sh", "erhai-emulator"):
+            shutil.copy(ROOT / "release" / name, self.base)
+        write(self.home / "avds", "One\n")
         self.rows = [self.release("2.0", "200"), self.release("1.0", "100")]
         self.table()
 
@@ -75,8 +77,9 @@ class Install(unittest.TestCase):
 
     def get(self, *args, answer=None, ok=True, **env):
         """Runs get.sh the way the README says, from a pipe. answer: typed in a terminal; None: there is no terminal."""
-        env = {**self.env, **env}
-        command = ["bash", "-c", 'cat "$0" | bash -s -- "$@"', str(ROOT / "get.sh"), *args]
+        return self.run_it(["bash", "-c", 'cat "$0" | bash -s -- "$@"', str(ROOT / "get.sh"), *args], {**self.env, **env}, answer, ok)
+
+    def run_it(self, command, env, answer, ok):
         if answer is None:
             r = subprocess.run(command, env=env, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             out, code = r.stdout.decode(), r.returncode
@@ -99,8 +102,14 @@ class Install(unittest.TestCase):
         self.assertEqual(code == 0, ok, out)
         return out
 
+    def launch(self, *args, answer=None, ok=True):
+        """Starts the command the way a new terminal finds it: by its name, in some other folder."""
+        return self.run_it(["bash", "-c", '. "$HOME/.zshrc"; cd /; exec erhai-emulator "$@"', "-", *args], self.env, answer, ok)
+
     def start(self):
-        return subprocess.run([self.app / "erhai-emulator"], env=self.env, check=True, stdout=subprocess.PIPE).stdout.decode().strip()
+        out = self.launch().splitlines()[-1]
+        self.assertTrue(out.endswith(" -avd One"), out)
+        return out[:-len(" -avd One")]
 
     def left(self):
         return sorted(p.name for p in self.app.iterdir()) if self.app.exists() else []
@@ -110,7 +119,7 @@ class Install(unittest.TestCase):
         before = {p: p.read_bytes() for p in self.sdk.rglob("*") if p.is_file()}
         self.get()
         self.assertEqual(self.start(), "gunyah 1.0 gunyah")
-        self.assertEqual(self.left(), ["1.0-100", "erhai-emulator", "uninstall.sh"])
+        self.assertEqual(self.left(), ["1.0-100", "bin", "erhai-emulator", "last-avd", "uninstall.sh"])
         self.assertEqual((self.app / "1.0-100/lib64/libQt.dylib").read_text(), "qt")
         self.get()    # again, as an update
         self.assertEqual(before, {p: p.read_bytes() for p in self.sdk.rglob("*") if p.is_file()})
@@ -119,7 +128,7 @@ class Install(unittest.TestCase):
         emulator(self.sdk / "emulator", "3.0", "300", "official")
         self.assertIn("accept", self.get(answer="yes"))
         self.assertEqual(self.start(), "gunyah 2.0 gunyah")
-        self.assertEqual(self.left(), ["2.0-200", "erhai-emulator", "official-2.0-200", "uninstall.sh"])
+        self.assertEqual(self.left(), ["2.0-200", "bin", "erhai-emulator", "last-avd", "official-2.0-200", "uninstall.sh"])
         (self.base / "emulator-200.zip").unlink()    # an update uses the one that was kept, and has no new terms to ask about
         self.assertNotIn("accept", self.get())
         self.get("--emulator", "1.0", answer="yes")    # a second version next to it
@@ -168,15 +177,50 @@ class Install(unittest.TestCase):
         self.assertIn("not from this script", self.get(ok=False))
         self.assertTrue((self.app / "1.0-100/mine").exists())
 
+    def test_chooses_the_avd(self):
+        emulator(self.sdk / "emulator", "1.0", "100", "official")
+        self.get()
+        write(self.home / "avds", "")
+        self.assertIn("no AVD yet", self.launch(ok=False))
+        write(self.home / "avds", "One\nTwo\nThree\n")
+        self.assertIn("several AVDs", self.launch(ok=False))    # nobody to ask, and nothing remembered
+        self.assertIn("-avd Two -memory 1536", self.launch("-memory", "1536", answer="2"))
+        self.assertIn("-avd Two", self.launch(answer=""))
+        self.assertIn("-avd Two", self.launch())
+        self.assertIn("-avd Three", self.launch(answer="9\nThree"))
+        self.assertTrue(self.launch("-avd", "One", "-no-window").endswith("gunyah -avd One -no-window\n"))
+        self.assertIn("-avd One", self.launch(answer=""))
+        self.assertIn("gunyah @Two", self.launch("@Two"))
+        self.assertIn("gunyah -version", self.launch("-version"))
+        self.get()    # an update remembers it too
+        self.assertIn("-avd Two", self.launch())
+
+    def test_shell_startup_file(self):
+        emulator(self.sdk / "emulator", "1.0", "100", "official")
+        rc, real = self.home / ".zshrc", self.home / "dotfiles/zshrc"
+        write(real, "alias a=b")    # no newline at its end
+        rc.symlink_to(real)
+        self.get()
+        self.get()
+        self.assertEqual(len(real.read_text().splitlines()), 2)
+        self.assertEqual(self.start(), "gunyah 1.0 gunyah")
+        subprocess.run([self.app / "uninstall.sh"], env=self.env, check=True, stdout=subprocess.DEVNULL)
+        self.assertTrue(rc.is_symlink())
+        self.assertEqual(real.read_text(), "alias a=b\n")
+        self.get(ERHAI_NO_PATH="1")
+        self.assertEqual(real.read_text(), "alias a=b\n")
+
     def test_uninstall(self):
         emulator(self.sdk / "emulator", "1.0", "100", "official")
         custom = self.tmp / "custom"
         self.get(ERHAI_HOME=str(custom))
+        self.assertIn(custom.name, (self.home / ".zshrc").read_text())
         self.get("--emulator", "2.0", answer="yes", ERHAI_HOME=str(custom))
         self.get()
         write(custom / "mine/file", "")
         subprocess.run([custom / "uninstall.sh"], env=self.env, check=True, stdout=subprocess.DEVNULL)
         self.assertEqual([p.name for p in custom.iterdir()], ["mine"])
+        self.assertNotIn(custom.name, (self.home / ".zshrc").read_text())
         self.assertEqual(self.start(), "gunyah 1.0 gunyah")    # the other place is still there
         subprocess.run([self.app / "uninstall.sh"], env=self.env, check=True, stdout=subprocess.DEVNULL)
         self.assertFalse(self.app.exists())

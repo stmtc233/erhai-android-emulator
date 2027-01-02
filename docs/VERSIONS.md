@@ -9,6 +9,7 @@
   1. SDK 里的模拟器在表里，就用它，不用另外下载。
   2. 不在表里，就取第一行，从 Google 下载那个官方版本，单独放在 `~/Library/Android/erhai-emulator/official-版本-BuildId/`。下载前由安装的人自己接受 Google 的条款，脚本没有跳过这一步的选项。
   3. `--emulator 37.3.10` 可以指定版本。
+- 程序文件来自安装包，`install.sh`、`uninstall.sh` 和启动脚本 `erhai-emulator` 用 `main` 上最新的，所以改这三个脚本不用重新发包，但要兼容表里所有的包。
 - SDK 始终只读。SDK Manager 以后怎么升级，都不影响已装好的版本。
 - 各版本装在各自的目录里，`erhai-emulator` 命令启动最后安装的那个。要换回来，用 `--emulator` 再装一次，官方文件不会重复下载。
 

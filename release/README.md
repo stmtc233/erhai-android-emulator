@@ -28,7 +28,7 @@ cd erhai-emulator-*/
 bash install.sh                 # SDK 不在 ~/Library/Android/sdk 时：bash install.sh SDK路径
 ```
 
-脚本把官方模拟器复制到 `~/Library/Android/erhai-emulator/`，在副本上覆盖和签名。不需要 root，也不改官方模拟器。
+脚本把官方模拟器复制到 `~/Library/Android/erhai-emulator/`，在副本上覆盖和签名。不需要 root，也不改官方模拟器。为了让 `erhai-emulator` 命令在任何目录可用，它会在 `~/.zshrc`（用 bash 时是 `~/.bash_profile` 或 `~/.profile`）里加一行 PATH，卸载时删掉。不想要的话，安装时设 `ERHAI_NO_PATH=1`。
 
 **版本不符**：手动安装时，SDK 里的模拟器必须正好是本包对应的版本。不是的话，用上面的一条命令安装，或自行下载对应的官方版本（如 [37.3.10](https://dl.google.com/android/repository/emulator-darwin_aarch64-16970787.zip)）解压到别处，再运行 `ERHAI_OFFICIAL=解压出的emulator目录 bash install.sh`。
 
@@ -37,11 +37,11 @@ bash install.sh                 # SDK 不在 ~/Library/Android/sdk 时：bash in
 建议为它单独建一个 AVD：API 37、**RAM 2048 MB**、图形选 Automatic。
 
 ```sh
-~/Library/Android/erhai-emulator/erhai-emulator -list-avds
-~/Library/Android/erhai-emulator/erhai-emulator -avd AVD名字
+erhai-emulator                  # 列出 AVD 供选择，回车是上次那个；只有一个就直接启动
+erhai-emulator -avd AVD名字     # 直接指定
 ```
 
-官方模拟器的参数都可以照用。启动后它是普通的 adb 设备，可以用 `adb install`。
+刚装好时要新开一个终端窗口；用 `ERHAI_NO_PATH=1` 装的，用完整路径 `~/Library/Android/erhai-emulator/erhai-emulator`。官方模拟器的参数都可以照用。启动后它是普通的 adb 设备，可以用 `adb install`。
 
 ## 卸载
 
@@ -79,9 +79,9 @@ curl -fsSL https://raw.githubusercontent.com/stmtc233/erhai-android-emulator/mai
 
 `… | bash -s -- --list` lists the supported official versions; `--emulator 37.3.10` picks one; `--sdk DIR` says where the SDK is. If it has to download the official emulator, it first asks you to read and accept Google's terms. Run it again to update.
 
-**By hand:** unpack a package, then `bash install.sh [SDK]`. It copies the official emulator to `~/Library/Android/erhai-emulator/`, and patches and signs the copy. No root; the official emulator isn't changed. The SDK's emulator must be exactly the version in `emulator.version`; if it isn't, unpack that one (such as [37.3.10](https://dl.google.com/android/repository/emulator-darwin_aarch64-16970787.zip)) elsewhere and run `ERHAI_OFFICIAL=/path/to/emulator bash install.sh`.
+**By hand:** unpack a package, then `bash install.sh [SDK]`. It copies the official emulator to `~/Library/Android/erhai-emulator/`, and patches and signs the copy. No root; the official emulator isn't changed. So that `erhai-emulator` works in every folder, it adds one PATH line to `~/.zshrc` (with bash: `~/.bash_profile` or `~/.profile`), which the uninstaller removes; `ERHAI_NO_PATH=1` leaves it out. The SDK's emulator must be exactly the version in `emulator.version`; if it isn't, unpack that one (such as [37.3.10](https://dl.google.com/android/repository/emulator-darwin_aarch64-16970787.zip)) elsewhere and run `ERHAI_OFFICIAL=/path/to/emulator bash install.sh`.
 
-**Use:** make a separate AVD with API 37, **2048 MB of RAM** and Automatic graphics, then `~/Library/Android/erhai-emulator/erhai-emulator -avd NAME`. The official emulator's options work.
+**Use:** make a separate AVD with API 37, **2048 MB of RAM** and Automatic graphics, then run `erhai-emulator` in a new terminal window. It lists your AVDs, and Enter starts the last one; with a single AVD it starts that. `-avd NAME` and the official emulator's other options work.
 
 **Remove:** `~/Library/Android/erhai-emulator/uninstall.sh`. AVDs and the SDK stay.
 

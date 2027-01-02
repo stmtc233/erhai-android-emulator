@@ -16,5 +16,14 @@ for dir in ${made[@]+"${made[@]}"}; do
   case $running in *"$dir/"*) echo "error: the emulator is running, close it first / 模拟器正在运行，请先关闭" >&2; exit 1 ;; esac
 done
 for dir in ${made[@]+"${made[@]}"}; do rm -rf "${dir:?}"; echo "removed / 已删除: $dir"; done
-rm -f "$home/erhai-emulator" "$home/uninstall.sh"
+# The line that install.sh added for this place. Written in place: the file may be a link into someone's dotfiles.
+line="export PATH=\"\$PATH\":$(printf '%q' "$home/bin")    # erhai-emulator"
+for rc in "$HOME/.zshrc" "$HOME/.bash_profile" "$HOME/.profile"; do
+  if grep -qxF "$line" "$rc" 2>/dev/null; then
+    rest=$(grep -vxF "$line" "$rc" || true; echo .)    # the dot keeps empty lines at the end
+    printf '%s' "${rest%.}" > "$rc"
+    echo "removed from / 已从中删除 PATH 设置: $rc"
+  fi
+done
+rm -f "$home/erhai-emulator" "$home/uninstall.sh" "$home/last-avd"
 rmdir "$home" 2>/dev/null || true
