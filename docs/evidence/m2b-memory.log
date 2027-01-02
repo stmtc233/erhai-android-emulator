@@ -76,3 +76,9 @@ memory: 3 after 1282 of 2048 MiB
 
 NOTE, 2027-01-02: at uptime 6313 s, 5 minutes after a good run and 21 Android boots after the restart, 2048 MiB stopped coming: 16 refusals in a row (retry-boot1 in m2b-avd.log, ram above), at 919 to 1430 MiB, with 2.2 to 2.9 GiB free before the runs and pressure 1. Asking again after 1, 2 and 4 s got a little further each time but never there; then QEMU ended by itself. 1536 MiB failed at 1352; 1024 MiB came in 15533 runs. So 3f9d580's normal boot is not tested yet. A success on the second try was not provoked: the second machine would need over 7 GiB.
 
+=== 2027-01-02 00:34:13 only 1; sizes in MiB
+2027-01-02 00:34:13 mib=1536 uptime_s=6454 rc=1 | ok=0 create_s=6.52 close_s=0.02 pressure_during=1 free_first=2403 free_least=1066 free_last=1068 samples=288 | before free=2405 file=3727 anon=5301 wired=3135 comp=1554 swapouts=0 level=1 | after free=2384 file=3669 anon=5228 wired=3240 comp=1554 swapouts=0 level=1 | kernel: memory: 3 after 1352 of 1536 MiB
+=== end
+=== 2027-01-02 00:34:32 only 1; sizes in MiB
+2027-01-02 00:34:32 mib=1024 uptime_s=6474 rc=0 | ok=1 create_s=1.84 close_s=0.03 pressure_during=1 free_first=2429 free_least=2246 free_last=2248 samples=82 | before free=2495 file=3670 anon=5218 wired=3136 comp=1554 swapouts=0 level=1 | after free=2250 file=3666 anon=5254 wired=3349 comp=1554 swapouts=0 level=1 | kernel: 1024 MiB in 15533 runs
+=== end

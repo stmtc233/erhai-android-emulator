@@ -175,7 +175,7 @@ void gunyah_allocate_ram(MemoryRegion *mr, const char *name, uint64_t size)
     }
     if (err) {
         error_report("gunyah: can't allocate %" PRIu64 " MiB of RAM: %s (driver 0x%x). The driver needs large contiguous blocks; "
-                     "a restart of the tablet or less RAM for the AVD helps",
+                     "try again later, with -memory 1536, or after a restart of the tablet",
                      size >> 20, strerror(-err), gunyah_vm_last_error(vm));
         gunyah_die();
     }

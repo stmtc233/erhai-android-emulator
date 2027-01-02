@@ -267,7 +267,13 @@ def main():
     p.add_argument('--gpu', default='swiftshader', choices=['swiftshader', 'host', 'angle', 'swangle', 'auto'])
     p.add_argument('--plain', action='store_true')
     p.add_argument('--emulator', type=pathlib.Path)
+    p.add_argument('--launcher', type=pathlib.Path, help="with --plain: the preview's erhai-emulator, with no options but the AVD and the port, and the quick boot that a new AVD has")
     o = p.parse_args(argv)
+    extra = AVDS / f'{o.name}.args'   # more options for one run of a test that is running already, such as daily.py
+    if extra.exists():
+        o = p.parse_args(argv + extra.read_text().split())
+    if o.launcher:
+        o.cold, o.emulator = False, o.launcher.parent / '37.3.10-16970787'
     o.emulator = o.emulator or (ROOT / 'emulator-gunyah' if o.accel == 'gunyah' else SDK / 'emulator')
     (AVDS / 'home').mkdir(parents=True, exist_ok=True)
     folder = AVDS / f'{AVD}.avd'
@@ -290,13 +296,16 @@ def main():
                '-feature', 'Minigbm,-Vulkan,-GuestAngle,-RefCountPipe', '-lowram', '-memory', str(o.memory), '-cores', str(o.cores), '-show-kernel', '-verbose', *more]
     if o.plain:
         command = [command[0], '-avd', AVD, '-port', str(PORT), '-no-window', '-netdelay', 'none', '-netspeed', 'full', '-show-kernel', '-verbose', *more]
+    if o.launcher:   # it sets ERHAI_ACCEL itself
+        command = [o.launcher.resolve(), '-avd', AVD, '-port', str(PORT), '-no-window', *more]
+        env.pop('ERHAI_ACCEL')
     if not o.plain:
         command += ['-crash-report-mode', 'never', '-no-metrics']   # a window's start uploads the crash of the run before to Google
     if o.window:
         command.remove('-no-window')
     from_ = time.time()
     since = lambda: time.time() - from_
-    print(f'{o.accel}, ' + ('as Android Studio starts it' if o.plain else f'{o.memory} MiB, {o.cores} cores, {o.gpu}') + (f', options {" ".join(more)}' if more else '') + (f', {" ".join(o.env)}'.replace(str(ROOT) + '/', '') if o.env else ''), flush=True)
+    print(f'{o.accel}, ' + ('the preview\'s launcher, quick boot allowed' if o.launcher else 'as Android Studio starts it' if o.plain else f'{o.memory} MiB, {o.cores} cores, {o.gpu}') + (f', options {" ".join(more)}' if more else '') + (f', {" ".join(o.env)}'.replace(str(ROOT) + '/', '') if o.env else ''), flush=True)
     emulator = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', start_new_session=True)
     reached, bad, good, logcat = set(), {}, True, None
     say = lambda text: print(f'  {since():6.1f} s  {text}'.replace(str(pathlib.Path.home()), '~'), flush=True)

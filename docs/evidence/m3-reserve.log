@@ -1,0 +1,39 @@
+=== 2027-01-02 01:46:14  program=reserve
+round 1: reserved 512 MiB in 2.55 s: 0x0
+mach_ports_register: 0x11
+uptime 301 s | rc=1 | before: free 3220 MiB, wired 2682 MiB | after: free 3287 MiB, wired 2612 MiB
+kernel: machines: 512 MiB in 1651 runs; other driver messages: none
+
+=== 2027-01-02 01:46:40  program=rights
+open and create: 0x0
+memory entry: 0x0, 64 MiB
+mach_ports_register, the connection: 0x11 (os/kern) invalid right
+uptime 325 s | rc=137 | before: free 3348 MiB, wired 2359 MiB | after: free 3278 MiB, wired 2418 MiB
+kernel: machines: 64 MiB in 56 runs; other driver messages: none
+
+=== 2027-01-02 01:46:51  program=rights
+open and create: 0x0
+memory entry: 0x0, 64 MiB
+mach_ports_register, the memory entry: 0x0 (os/kern) successful
+mach_msg, the memory entry: 0x0 (os/kern) successful
+child: 3 ports, map 0x1d
+parent: child 0x1d00, reads ""
+mach_ports_register, the connection: 0x11 (os/kern) invalid right
+uptime 336 s | rc=137 | before: free 2945 MiB, wired 2647 MiB | after: free 2890 MiB, wired 2693 MiB
+kernel: machines: 64 MiB in 56 runs; other driver messages: none
+
+=== 2027-01-02 01:47:07  program=rights
+open and create: 0x0
+memory entry: 0x0, 64 MiB
+mach_ports_register, the memory entry: 0x0 (os/kern) successful
+mach_msg, the memory entry: 0x0 (os/kern) successful
+the parent maps its own entry: 0x0, reads from the parent
+child: 3 ports, the first 0xb03, map 0x0, reads "from the parent"
+parent: child 0x0, reads "from the child"
+mach_ports_register, the connection: 0x11 (os/kern) invalid right
+uptime 352 s | rc=137 | before: free 2875 MiB, wired 2633 MiB | after: free 2812 MiB, wired 2690 MiB
+kernel: machines: 64 MiB in 56 runs; other driver messages: none
+
+NOTE: reserve.c can't work as it is. mach_ports_register refuses the driver's connection (invalid right) and the kernel kills a process that sends it in a message (EXC_GUARD, ILLEGAL_MOVE):
+macOS lets an IOKit connection not leave its process. The memory entry does go to a spawned child, which reads and writes the same RAM; after fork instead of posix_spawn the map fails (0x1d), for a reason not looked into.
+So the reservation's steps with a guest, a killed child and 2048 MiB weren't run.
