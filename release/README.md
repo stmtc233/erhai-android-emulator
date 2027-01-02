@@ -43,8 +43,8 @@ AVD、SDK 和官方模拟器都会保留。
 
 ## 已知问题
 
-- **可能分不到内存而启动失败，开着 Android Studio 时也遇到过。** 每次启动都要一次分到 2 GB 的大块连续内存。最快一次失败在开机 37 分钟后，之前只启动过 8 次安卓；当时开着 Android Studio，空闲内存只有约 212 MB。原因没有查清，也没有对照测试证实与 Studio 有关。失败时会报 `gunyah: no contiguous memory`，重试 3 次后退出。已知有效的办法是重启平板；试过先腾出约 2.3 GB 空闲内存，没有用。先启动模拟器再开 Studio 也许有用，还没有验证。见 [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
-- **Android Studio 的 Run / Debug 按钮还没有试过。** Studio 里启动 AVD 用的仍是官方模拟器，不是这个版本。命令行的 adb、APK 安装和 jdb 断点调试已验证。
+- **开机约半小时后，启动经常失败。** 每次启动都要一次分到 2 GB 的大块连续内存，macOS 用一段时间后会分不出来，空闲内存充足时也会。实测一次开机后的 5 个多小时里，15 次启动成功 5 次，最早一次失败在开机 36 分钟后；拿到内存后安卓都能正常使用。失败时会报 `gunyah: no contiguous memory`，重试 3 次后退出。可以依次试：加 `-memory 1536` 再启动（9 次成功 4 次，后台应用会更常被系统关掉）；过一段时间再试，可能要两小时以上；重启平板，并在开机后尽早启动模拟器。先腾出内存没有用。见 [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339)。
+- **Android Studio 里的启动按钮不能用。** Studio 启动的是官方模拟器，它在这台平板上一启动就崩溃。请用上面的命令启动。Run / Debug 按钮还没有试过；命令行的 adb、APK 安装和 jdb 断点调试已验证。
 - 没有快照，每次都是冷启动。在安卓里选“重启”会退出模拟器。
 - 客户机里没有 Vulkan，图形是 GLES 3.1（API 35 以上）。
 - 早期测试里 18 次关机有 2 次卡住不退出，之后没有再出现，原因没查明。
@@ -69,8 +69,8 @@ Runs Android Studio's official emulator with Gunyah hardware acceleration on mac
 
 **Known issues**
 
-- **It may fail to start for lack of memory, and did so with Android Studio open.** Each start needs 2 GB of memory in large contiguous pieces. The earliest failure was 37 minutes after a boot and after only 8 Android starts; Android Studio was open and about 212 MB were free. We haven't found the cause, nor shown that Studio is part of it. The emulator prints `gunyah: no contiguous memory` and exits after three retries. Restarting the tablet is known to help. Freeing memory first, about 2.3 GB, did not. Starting the emulator before Studio might help, but is untested. See [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339).
-- **Android Studio's Run and Debug buttons are untested**, and Studio's own Device Manager still starts the official emulator. adb, APK installs and breakpoints with jdb were tested from the command line.
+- **From about half an hour after a boot, starting often fails.** Each start needs 2 GB of memory in large contiguous pieces. After a while macOS can't always provide them, even with plenty of memory free. In a test over more than 5 hours after one boot, 5 of 15 starts succeeded, and the earliest failure was 36 minutes after the boot. Once it had its memory, Android ran normally. On failure the emulator prints `gunyah: no contiguous memory` and exits after three retries. Things to try, in this order: add `-memory 1536` (4 of 9 tries succeeded; Android then closes background apps more often); try again later, which can take two hours or more; restart the tablet, and start the emulator soon after. Freeing memory doesn't help. See [onepluspad-2pro-macos #1339](https://github.com/yzddmr6/onepluspad-2pro-macos/issues/1339).
+- **Android Studio's own start button doesn't work.** It starts the official emulator, which crashes at once on this tablet; use the command above. The Run and Debug buttons are untested. adb, APK installs and breakpoints with jdb were tested from the command line.
 - No snapshots; every start is a cold boot. Restarting Android ends the emulator.
 - No Vulkan in the guest. Graphics are GLES 3.1 (API 35 and later).
 - In early tests 2 of 18 shutdowns hung. It hasn't happened since, and we don't know why it did.
