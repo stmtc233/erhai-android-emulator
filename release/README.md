@@ -7,10 +7,20 @@
 ## 需要什么
 
 - 一加平板 2 Pro（SM8750），`onepluspad-2pro-macos` 1.2.0 或更高版本
-- 官方 Android Emulator **37.3.10（BuildId 16970787）**，用 Android Studio 的 SDK Manager 安装
+- Android SDK（装 Android Studio 就有）。本包只适用于 `emulator.version` 里写的那个官方模拟器版本
 - arm64 系统镜像。测过的是 API 37 Google Play（`system-images;android-37.0;google_apis_playstore;arm64-v8a`）
 
 ## 安装
+
+一条命令，会自动选择和下载合适的版本：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/stmtc233/erhai-android-emulator/main/get.sh | bash
+```
+
+`… | bash -s -- --list` 列出支持的官方版本，`--emulator 37.3.10` 指定版本，`--sdk SDK路径` 指定 SDK。需要另外下载官方模拟器时，它会先请你阅读并接受 Google 的条款。再运行一次就是更新。
+
+或者下载安装包后手动安装：
 
 ```sh
 tar -xf erhai-emulator-*.tar.xz
@@ -20,7 +30,7 @@ bash install.sh                 # SDK 不在 ~/Library/Android/sdk 时：bash in
 
 脚本把官方模拟器复制到 `~/Library/Android/erhai-emulator/`，在副本上覆盖和签名。不需要 root，也不改官方模拟器。
 
-**版本不符**：SDK 里已是更新的模拟器时，下载 [37.3.10](https://dl.google.com/android/repository/emulator-darwin_aarch64-16970787.zip) 解压到别处，再运行 `ERHAI_OFFICIAL=解压出的emulator目录 bash install.sh`。
+**版本不符**：手动安装时，SDK 里的模拟器必须正好是本包对应的版本。不是的话，用上面的一条命令安装，或自行下载对应的官方版本（如 [37.3.10](https://dl.google.com/android/repository/emulator-darwin_aarch64-16970787.zip)）解压到别处，再运行 `ERHAI_OFFICIAL=解压出的emulator目录 bash install.sh`。
 
 ## 使用
 
@@ -59,9 +69,17 @@ Runs Android Studio's official emulator with Gunyah hardware acceleration on mac
 
 **This is a preview**, tested on a single tablet. Don't keep anything important in it.
 
-**Needs:** OnePlus Pad 2 Pro (SM8750) with `onepluspad-2pro-macos` 1.2.0 or later; the official Android Emulator **37.3.10 (BuildId 16970787)** from the SDK Manager; an arm64 system image (tested: API 37 Google Play).
+**Needs:** OnePlus Pad 2 Pro (SM8750) with `onepluspad-2pro-macos` 1.2.0 or later; the Android SDK (comes with Android Studio); an arm64 system image (tested: API 37 Google Play).
 
-**Install:** unpack, then `bash install.sh [SDK]`. It copies the official emulator to `~/Library/Android/erhai-emulator/`, and patches and signs the copy. No root; the official emulator isn't changed. If your SDK already has a newer emulator, unpack [37.3.10](https://dl.google.com/android/repository/emulator-darwin_aarch64-16970787.zip) elsewhere and run `ERHAI_OFFICIAL=/path/to/emulator bash install.sh`.
+**Install** with one command, which picks and downloads the right version:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/stmtc233/erhai-android-emulator/main/get.sh | bash
+```
+
+`… | bash -s -- --list` lists the supported official versions; `--emulator 37.3.10` picks one; `--sdk DIR` says where the SDK is. If it has to download the official emulator, it first asks you to read and accept Google's terms. Run it again to update.
+
+**By hand:** unpack a package, then `bash install.sh [SDK]`. It copies the official emulator to `~/Library/Android/erhai-emulator/`, and patches and signs the copy. No root; the official emulator isn't changed. The SDK's emulator must be exactly the version in `emulator.version`; if it isn't, unpack that one (such as [37.3.10](https://dl.google.com/android/repository/emulator-darwin_aarch64-16970787.zip)) elsewhere and run `ERHAI_OFFICIAL=/path/to/emulator bash install.sh`.
 
 **Use:** make a separate AVD with API 37, **2048 MB of RAM** and Automatic graphics, then `~/Library/Android/erhai-emulator/erhai-emulator -avd NAME`. The official emulator's options work.
 

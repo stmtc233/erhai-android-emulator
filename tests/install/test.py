@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Tests get.sh, install.sh, uninstall.sh and package.sh with small stand-ins for the emulator. Nothing is downloaded.
+
+On a Mac it uses the real codesign, cp and unzip. Elsewhere the Mac commands are stubs.
+The stand-in for Google's download has terms of its own to accept, so that the question can be tested."""
+import hashlib, os, platform, pty, shutil, subprocess, sys, tempfile, unittest, zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MAC = platform.system() == "Darwin"
+PROGRAMS = ["emulator", "qemu/darwin-aarch64/qemu-system-aarch64"]
+STUBS = {
+    "uname": 'case $1 in -m) echo arm64 ;; *) echo Darwin ;; esac',
+    "ioreg": "true", "codesign": "true", "xattr": "true",
+    "cp": 'if [ "$1" = -Rc ]; then shift; exec /bin/cp -R "$@"; fi; exec /bin/cp "$@"',
+}
+
+
+def write(path, text, mode=0o644):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    path.chmod(mode)
+
+
+def emulator(folder, version, build, who):
+    for p in PROGRAMS:
+        write(folder / p, f"#!/bin/sh\necho {who} {version} $ERHAI_ACCEL\n", 0o755)
+    write(folder / "lib64/libx.dylib", who)
+    write(folder / "lib64/libQt.dylib", "qt")
+    write(folder / "NOTICE.txt", "n")
+    write(folder / "NOTICE.csv", "n")
+    write(folder / "source.properties", f"Pkg.Revision={version}\nPkg.BuildId={build}\n")
+
+
+def digest(path, kind):
+    return hashlib.new(kind, path.read_bytes()).hexdigest()
+
+
+class Install(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="erhai test ")).resolve()    # with a space, on purpose
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.home, self.sdk, self.base = self.tmp / "home", self.tmp / "sdk", self.tmp / "base"
+        self.app = self.home / "Library/Android/erhai-emulator"
+        self.home.mkdir(); self.sdk.mkdir(); self.base.mkdir()
+        self.env = {"HOME": str(self.home), "ANDROID_HOME": str(self.sdk), "PATH": os.environ["PATH"], "TMPDIR": str(self.tmp),
+                    "ERHAI_BASE": self.base.as_uri(), "ERHAI_NO_DRIVER": "1", "LC_ALL": "C"}
+        if not MAC:
+            for name, body in STUBS.items():
+                write(self.tmp / "bin" / name, f"#!/bin/sh\n{body}\n", 0o755)
+            self.env["PATH"] = f"{self.tmp / 'bin'}:{self.env['PATH']}"
+        shutil.copy(ROOT / "release/uninstall.sh", self.base)
+        self.rows = [self.release("2.0", "200"), self.release("1.0", "100")]
+        self.table()
+
+    def release(self, version, build):
+        """Packs a stand-in for one official version with package.sh, and its official zip."""
+        official, files = self.tmp / f"official {version}", self.tmp / f"files {version}"
+        emulator(official, version, build, "official")
+        emulator(files, version, build, "gunyah")
+        for name in ("source.properties", "NOTICE.txt", "NOTICE.csv", "lib64/libQt.dylib"):
+            (files / name).unlink()
+        subprocess.run(["bash", ROOT / "release/package.sh", "0.1", files, official, self.base], check=True, stdout=subprocess.DEVNULL,
+                       env={"PATH": os.environ["PATH"]})
+        package = f"erhai-emulator-0.1-for-{version}"
+        archive, zipped = self.base / f"{package}.tar.xz", self.base / f"emulator-{build}.zip"
+        with zipfile.ZipFile(zipped, "w") as z:
+            for f in sorted(official.rglob("*")):
+                if f.is_file():
+                    z.write(f, "emulator/" + str(f.relative_to(official)))
+        return [version, build, package, archive.as_uri(), digest(archive, "sha256"), zipped.as_uri(), digest(zipped, "sha1")]
+
+    def table(self):
+        write(self.base / "versions.tsv", "# comment\n" + "".join("\t".join(r) + "\n" for r in self.rows))
+
+    def get(self, *args, answer=None, ok=True, **env):
+        """Runs get.sh the way the README says, from a pipe. answer: typed in a terminal; None: there is no terminal."""
+        env = {**self.env, **env}
+        command = ["bash", "-c", 'cat "$0" | bash -s -- "$@"', str(ROOT / "get.sh"), *args]
+        if answer is None:
+            r = subprocess.run(command, env=env, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            out, code = r.stdout.decode(), r.returncode
+        else:
+            pid, fd = pty.fork()
+            if pid == 0:
+                os.execvpe("bash", command, env)
+            os.write(fd, (answer + "\n").encode())
+            out = b""
+            while True:
+                try:
+                    data = os.read(fd, 4096)
+                except OSError:
+                    break
+                if not data:
+                    break
+                out += data
+            code, out = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]), out.decode()
+            os.close(fd)
+        self.assertEqual(code == 0, ok, out)
+        return out
+
+    def start(self):
+        return subprocess.run([self.app / "erhai-emulator"], env=self.env, check=True, stdout=subprocess.PIPE).stdout.decode().strip()
+
+    def left(self):
+        return sorted(p.name for p in self.app.iterdir()) if self.app.exists() else []
+
+    def test_takes_the_package_for_the_sdk(self):
+        emulator(self.sdk / "emulator", "1.0", "100", "official")
+        before = {p: p.read_bytes() for p in self.sdk.rglob("*") if p.is_file()}
+        self.get()
+        self.assertEqual(self.start(), "gunyah 1.0 gunyah")
+        self.assertEqual(self.left(), ["1.0-100", "erhai-emulator", "uninstall.sh"])
+        self.assertEqual((self.app / "1.0-100/lib64/libQt.dylib").read_text(), "qt")
+        self.get()    # again, as an update
+        self.assertEqual(before, {p: p.read_bytes() for p in self.sdk.rglob("*") if p.is_file()})
+
+    def test_downloads_when_the_sdk_has_another(self):
+        emulator(self.sdk / "emulator", "3.0", "300", "official")
+        self.assertIn("accept", self.get(answer="yes"))
+        self.assertEqual(self.start(), "gunyah 2.0 gunyah")
+        self.assertEqual(self.left(), ["2.0-200", "erhai-emulator", "official-2.0-200", "uninstall.sh"])
+        (self.base / "emulator-200.zip").unlink()    # an update uses the one that was kept, and has no new terms to ask about
+        self.assertNotIn("accept", self.get())
+        self.get("--emulator", "1.0", answer="yes")    # a second version next to it
+        self.assertEqual(self.start(), "gunyah 1.0 gunyah")
+        self.assertTrue((self.app / "2.0-200/emulator").exists())
+
+    def test_terms_are_never_accepted_for_the_user(self):
+        for answer in ("no", "", "y"):
+            self.assertIn("not accepted", self.get(answer=answer, ok=False))
+        self.assertIn("run this in a terminal", self.get(ok=False))
+        self.assertEqual(self.left(), [])
+
+    def test_goes_on_with_a_download(self):
+        zipped = self.base / "emulator-200.zip"
+        write(self.app / ".download/.erhai-emulator", "")
+        (self.app / ".download/emulator-200.zip").write_bytes(zipped.read_bytes()[:500])
+        self.get(answer="yes")
+        self.assertEqual(self.start(), "gunyah 2.0 gunyah")
+
+    def test_refuses_a_wrong_checksum(self):
+        emulator(self.sdk / "emulator", "1.0", "100", "official")
+        good = self.rows[1][4]
+        self.rows[1][4] = "0" * 64
+        self.table()
+        self.assertIn("wrong checksum", self.get(ok=False))
+        self.assertEqual(self.left(), [".download"])
+        self.rows[1][4] = good
+        self.table()
+        self.get()
+        self.assertEqual(self.start(), "gunyah 1.0 gunyah")
+
+    def test_list_and_unknown_version(self):
+        out = self.get("--list")
+        self.assertIn("2.0 (200)", out)
+        self.assertIn("1.0 (100)", out)
+        self.assertIn("no package for emulator 9.9", self.get("--emulator", "9.9", ok=False))
+
+    def test_own_official_folder(self):
+        self.get(ERHAI_OFFICIAL=str(self.tmp / "official 1.0"))
+        self.assertEqual(self.start(), "gunyah 1.0 gunyah")
+        self.assertIn("is not 2.0", self.get("--emulator", "2.0", ok=False, ERHAI_OFFICIAL=str(self.tmp / "official 1.0")))
+
+    def test_leaves_folders_that_it_did_not_make(self):
+        emulator(self.sdk / "emulator", "1.0", "100", "official")
+        write(self.app / "1.0-100/mine", "")
+        self.assertIn("not from this script", self.get(ok=False))
+        self.assertTrue((self.app / "1.0-100/mine").exists())
+
+    def test_uninstall(self):
+        emulator(self.sdk / "emulator", "1.0", "100", "official")
+        custom = self.tmp / "custom"
+        self.get(ERHAI_HOME=str(custom))
+        self.get("--emulator", "2.0", answer="yes", ERHAI_HOME=str(custom))
+        self.get()
+        write(custom / "mine/file", "")
+        subprocess.run([custom / "uninstall.sh"], env=self.env, check=True, stdout=subprocess.DEVNULL)
+        self.assertEqual([p.name for p in custom.iterdir()], ["mine"])
+        self.assertEqual(self.start(), "gunyah 1.0 gunyah")    # the other place is still there
+        subprocess.run([self.app / "uninstall.sh"], env=self.env, check=True, stdout=subprocess.DEVNULL)
+        self.assertFalse(self.app.exists())
+        self.assertTrue((self.sdk / "emulator/emulator").exists())
+
+
+if __name__ == "__main__":
+    sys.exit(unittest.main())
