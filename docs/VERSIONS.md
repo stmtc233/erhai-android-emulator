@@ -10,7 +10,7 @@
   2. 不在表里，就取第一行，从 Google 下载那个官方版本，单独放在 `~/Library/Android/erhai-emulator/official-版本-BuildId/`。下载前由安装的人自己接受 Google 的条款，脚本没有跳过这一步的选项。
   3. `--emulator 37.3.10` 可以指定版本。
 - 程序文件来自安装包，`install.sh`、`uninstall.sh` 和启动脚本 `erhai-emulator` 用 `main` 上最新的，所以改这三个脚本不用重新发包，但要兼容表里所有的包。
-- SDK 始终只读。SDK Manager 以后怎么升级，都不影响已装好的版本。
+- SDK 里只替换 `emulator/emulator` 一个文件（让 Android Studio 启动补丁版），原文件留作 `emulator.official`，卸载时还原；`ERHAI_NO_STUDIO=1` 不替换。SDK Manager 升级不影响已装好的补丁版，但会冲掉这个替换，要再运行一次安装。
 - 各版本装在各自的目录里，`erhai-emulator` 命令启动最后安装的那个。要换回来，用 `--emulator` 再装一次，官方文件不会重复下载。
 
 改了表并合并到 `main` 就对所有人生效，脚本和用户用的命令都不用变。

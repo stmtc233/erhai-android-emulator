@@ -104,12 +104,17 @@
 
 ## M2C：软件渲染（首个产品 MVP）
 
-> 平板实测（`c3dc1bd`）：软件渲染冷启动加关机 5/5 成功，开机 48–61 秒，关机 8–10 秒，没有残留进程和 panic。jdb 附加、断点、变量、单步和断开全部通过。Android Studio 的界面还没有操作过，所以最后一项保留。
+> 平板实测（`c3dc1bd`）：软件渲染冷启动加关机 5/5 成功，开机 48–61 秒，关机 8–10 秒，没有残留进程和 panic。jdb 附加、断点、变量、单步和断开全部通过。Android Studio 界面的实测见下。
 
 - [x] 锁定实际可用的 renderer 与兼容 graphics transport（依据 M0 审计结论），明确全部 GPA backing。
 - [x] 验证 SurfaceFlinger 正常、`sys.boot_completed=1`、Launcher 亮屏。
 - [x] 验证简单 APK 安装运行与多次冷启动/退出（软件渲染和显卡各 5 次，另有一次开机前就因分配不到内存失败，重试成功）。
-- [ ] 在 Android Studio 界面里验证 Run / Debug。
+- [x] 在 Android Studio 界面里验证 Run。
+- [ ] 在 Android Studio 界面里验证 Debug。
+
+> Studio 实测（2027-01-02，AI-262.10968.63，平板开机约 4 分钟）：点 Run 后，Studio 从 SDK 路径启动到补丁版，分到 2048 MiB；模拟器报告 44 秒开机完成，约 80 秒 adb 可用，应用安装并打开，画面嵌在 Studio 里，打开系统设置并滑动正常，gRPC 没有报错。启动期间 adb 有约 1 分钟报 `device unauthorized`，自行恢复，原因没查。重启前（开机约 3 小时）连续 20 次都因分不到内存失败。Studio 的命令行：`emulator -netdelay none -netspeed full -avd … -qt-hide-window -grpc-use-token -idle-grpc-timeout 300`。
+>
+> 不改 SDK 的另一条路：在 AVD 目录的 `user-settings.ini` 里写 `emulatorBinary=<绝对路径>`（依据 Studio 的 `EmulatorCommandBuilder`），但每个新 AVD 都要写，也没有从界面试过，所以没有采用。
 
 *(注：Layout Inspector 等外围 IDE 工具属于后续生态兼容测试，不阻塞 MVP 验收。)*
 
@@ -132,10 +137,10 @@
 
 > 首个预览版用 `3f9d580` 已测过的文件打包，没有为它重新编译。与原计划不同：只分发本项目编译的文件，由 [`install.sh`](../release/install.sh) 叠加到用户自己的官方模拟器副本上，而不是分发完整目录。这样包只有约 23 MB，也不用再分发 Google 的其余文件。对应源码作为单独的附件一起发布，清单见 [`SOURCES.md`](../release/SOURCES.md)。
 
-- [x] 一键安装脚本 [`get.sh`](../get.sh) 和多版本分发：按 BuildId 选包，版本不符时另外下载官方版本，不改 SDK。做法见 [`VERSIONS.md`](VERSIONS.md)。
+- [x] 一键安装脚本 [`get.sh`](../get.sh) 和多版本分发：按 BuildId 选包，版本不符时另外下载官方版本。做法见 [`VERSIONS.md`](VERSIONS.md)。
 - [x] GitHub Actions 发版流程 [`release.yml`](../.github/workflows/release.yml)：编译、打包、准备对应源码、建草稿 Release。首次试跑（2027-01-02，提交 `e473bb4`）成功，没有编译缓存时全程 89 分钟，其中编译 75 分钟；打包、源码和上传 5 分半。步骤见 [`VERSIONS.md`](VERSIONS.md) 的“发版”。`0.1.0-preview.2` 从 main（`4716bd4`）编译，有缓存时全程 17 分钟；在平板上启动两次都进桌面（33 秒、19 秒，开机 1 小时 46 分后），Gunyah 加速，Adreno 830 渲染，adb 和关机正常。**待验证**：启动时会弹窗建议至少 16384 MiB 内存，不影响使用，原因没查；多个 AVD 的选择菜单没有在平板上试过。
 - [ ] 先以**独立完整运行目录**（含匹配的 `emulator`、`qemu/`、`lib64/`、`lib/`）提供可复现 GitHub Actions ARM64 构建产物与 SHA256。
-- [ ] 在完成 `otool -L/-l`、`nm -u`、Qt 版本/插件与运行时动态库核验后，再评估原位替换与 `.orig` 一键回滚脚本。
+- [x] SDK 原位替换与一键还原：只换启动文件 `emulator/emulator`，不换 Qt 和动态库，所以不用核验两边的库是否相容。平板上实测：还原后 SDK 与安装前逐字节一致。
 - [ ] 接入启动器自动探测（基于真实 `IOServiceOpen` 能力探测，显式开关 `ERHAI_ACCEL=gunyah` 保留优先）。
 - [ ] 扩展 API 34–37 AVD 与 8 GB / 12 GB / 16 GB 机型兼容矩阵。
 - [ ] 向 `onepluspad-2pro-macos` 社区同步成果与驱动改进建议。

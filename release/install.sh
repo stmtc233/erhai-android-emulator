@@ -1,10 +1,14 @@
 #!/bin/bash
 # install.sh [SDK]: makes a copy of the official Android Emulator in SDK, default ~/Library/Android/sdk, which must be the version in emulator.version,
-# puts this package's Gunyah build over it and signs that on this machine. The official emulator is only read.
+# puts this package's Gunyah build over it and signs that on this machine.
+# Android Studio only starts SDK/emulator/emulator, so that one file becomes a script that starts the copy. The official file stays
+# next to it as emulator.official, and uninstall.sh puts it back. ERHAI_NO_STUDIO=1 leaves the SDK as it is.
 # ERHAI_OFFICIAL: the official emulator's folder, when it is not SDK/emulator (the SDK Manager may have a newer one by now).
 # No root. Outside ~/Library/Android/erhai-emulator (or ERHAI_HOME) it only adds one line to the shell's startup file, so that
 # erhai-emulator works in every folder; ERHAI_NO_PATH=1 leaves that out. Run it again to update.
-# 把 SDK 里的官方模拟器复制一份，覆盖本包的文件并在本机签名。不需要 root，不改官方模拟器。
+# 把 SDK 里的官方模拟器复制一份，覆盖本包的文件并在本机签名。不需要 root。
+# SDK 里只把 emulator/emulator 换成启动补丁版的脚本，Android Studio 才会用它；原文件留作 emulator.official，卸载时还原。
+# ERHAI_NO_STUDIO=1：不动 SDK。
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 read -r version build < "$here/emulator.version"
@@ -34,6 +38,7 @@ case $running in *"$dir/"*) fail "the emulator is running, close it first / 模�
 echo "copying / 复制: $official"
 rm -rf "${new:?}"; mkdir -p "$new"; : > "$new/$mark"
 cp -Rc "$official/." "$new/"     # clones on APFS: fast, and takes almost no space
+rm -f "$new/emulator.official"
 echo "signing / 签名"
 # Ad hoc, without the hardened runtime, and with the hypervisor's entitlement only, which opens the driver.
 while read -r _ file; do
@@ -70,6 +75,21 @@ if [ "${ERHAI_NO_PATH:-}" != 1 ] && { [ ! -e "$bin" ] || [ -f "$bin/$mark" ]; };
   else echo "warning: can't write $rc, so use the full path / 无法写入 $rc，请用完整路径启动" >&2
   fi
   case :$PATH: in *":$bin:"*) ;; *) [ "$command" != erhai-emulator ] || hint="(in a new terminal window / 在新开的终端窗口里)" ;; esac
+fi
+# Android Studio's start, Run and Debug buttons: see uninstall.sh for the way back.
+studio=$sdk/emulator list=$home/studio-sdks tag='# made by erhai-emulator'
+if [ "${ERHAI_NO_STUDIO:-}" != 1 ] && [ -f "$studio/emulator" ]; then
+  grep -qxF "$studio" "$list" 2>/dev/null || printf '%s\n' "$studio" >> "$list"    # first, so that uninstall.sh knows it in any case
+  official_is_kept=''
+  if [ "$(sed -n 2p "$studio/emulator" 2>/dev/null | tr -d '\0')" = "$tag" ]; then official_is_kept=1; fi    # from an earlier install
+  {
+    printf '#!/bin/bash\n%s\n' "$tag"
+    printf 'mine=%q\n' "$home/erhai-emulator"
+    printf '%s\n' '[ ! -x "$mine" ] || exec "$mine" "$@"' 'exec "${0%/*}/emulator.official" "$@"'
+  } > "$studio/.emulator.new" && chmod 755 "$studio/.emulator.new" || fail "can't write to / 无法写入: $studio"
+  [ -n "$official_is_kept" ] || ln -f "$studio/emulator" "$studio/emulator.official"    # a second name, so there is always an emulator
+  mv -f "$studio/.emulator.new" "$studio/emulator"
+  echo "Android Studio now starts this one / Android Studio 现在会启动补丁版: $studio/emulator"
 fi
 cat <<EOF
 

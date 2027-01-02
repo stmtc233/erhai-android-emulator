@@ -342,6 +342,6 @@ QEMU 需要 `qemu_cpu_kick()`、`pause_all_vcpus()`、`resume_all_vcpus()` 和 `
 - **薄补丁仓库**：仅保存 `patches/`、`scripts/`、文档与测试；AOSP `external/qemu` 按锁定的 `Pkg.Revision` + `Pkg.BuildId`（`37.3.10 / 16970787`）拉取。
 - **两阶段分发**：
   1. **开发与早期测试期**：发布**独立完整运行目录**（例如 `~/Library/Android/erhai-emulator/37.3.10-16970787/`，内含匹配的 `emulator`、`qemu/`、`lib64/`、`lib/`），不修改用户现有官方 SDK；（预览版的实际做法：只发布本项目编译的文件，在用户本机复制官方模拟器并叠加，见 `release/`；）
-  2. **成熟期**：仅在完成 `otool -L/-l`、`nm -u`、SHA256、Qt framework/plugin 版本与运行时加载核验后，才考虑提供原位替换脚本（严格核验 `source.properties` + 关键动态库哈希、备份 `*.orig`、`--uninstall` 回滚）。
+  2. **成熟期**：仅在完成 `otool -L/-l`、`nm -u`、SHA256、Qt framework/plugin 版本与运行时加载核验后，才考虑提供原位替换脚本（严格核验 `source.properties` + 关键动态库哈希、备份 `*.orig`、`--uninstall` 回滚）。（实际做法：SDK 里只换启动文件 `emulator/emulator`，由它启动独立目录里的补丁版；不换任何库，所以不需要上述核验。Android Studio 因此能直接使用，`uninstall.sh` 还原。）
 - **显式选择优先**：开发期用 `ERHAI_ACCEL=gunyah` 等显式开关；后续再完善基于真实 `IOServiceOpen` 探测的 `-accel auto` 与 `emulator-check accel`。
 - **最小权限签名**：不盲目照搬官方二进制的全部 entitlement，仅保留实测必需项，并在 CI/文档中固化 `codesign --verify --strict` 检查。

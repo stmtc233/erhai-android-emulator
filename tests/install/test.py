@@ -116,19 +116,56 @@ class Install(unittest.TestCase):
 
     def test_takes_the_package_for_the_sdk(self):
         emulator(self.sdk / "emulator", "1.0", "100", "official")
-        before = {p: p.read_bytes() for p in self.sdk.rglob("*") if p.is_file()}
+        before = self.files()
         self.get()
         self.assertEqual(self.start(), "gunyah 1.0 gunyah")
-        self.assertEqual(self.left(), ["1.0-100", "bin", "erhai-emulator", "last-avd", "uninstall.sh"])
+        self.assertEqual(self.left(), ["1.0-100", "bin", "erhai-emulator", "last-avd", "studio-sdks", "uninstall.sh"])
         self.assertEqual((self.app / "1.0-100/lib64/libQt.dylib").read_text(), "qt")
         self.get()    # again, as an update
-        self.assertEqual(before, {p: p.read_bytes() for p in self.sdk.rglob("*") if p.is_file()})
+        self.assertFalse((self.app / "1.0-100/emulator.official").exists())
+        after, launcher = self.files(), self.sdk / "emulator/emulator"
+        self.assertEqual(after.pop(self.sdk / "emulator/emulator.official"), before.pop(launcher))    # also after the second time
+        after.pop(launcher)
+        self.assertEqual(before, after)    # nothing else in the SDK
+
+    def files(self):
+        return {p: p.read_bytes() for p in self.sdk.rglob("*") if p.is_file()}
+
+    def studio(self, *args):
+        """Starts the emulator the way Android Studio does."""
+        return subprocess.run([self.sdk / "emulator/emulator", *args], env=self.env, cwd="/", check=True, capture_output=True, text=True).stdout.strip()
+
+    def test_android_studio_starts_it(self):
+        emulator(self.sdk / "emulator", "1.0", "100", "official")
+        before = self.files()
+        self.get(ERHAI_NO_STUDIO="1")
+        self.assertEqual(before, self.files())
+        self.get()
+        self.assertEqual(self.studio("-avd", "My One", "-qt-hide-window"), "gunyah 1.0 gunyah -avd My One -qt-hide-window")
+        emulator(self.sdk / "emulator", "3.0", "300", "official")    # the SDK Manager updated it, and leaves files that it doesn't know
+        before = {**self.files()}
+        before.pop(self.sdk / "emulator/emulator.official")
+        self.assertEqual(self.studio("-version"), "official 3.0 -version")
+        self.get(answer="yes")
+        self.assertEqual(self.studio("-version"), "gunyah 2.0 gunyah -version")
+        subprocess.run([self.app / "uninstall.sh"], env=self.env, check=True, stdout=subprocess.DEVNULL)
+        self.assertEqual(before, self.files())    # the new official one, not the old
+        self.assertEqual(self.left(), [])
+
+    def test_uninstall_leaves_an_updated_sdk(self):
+        emulator(self.sdk / "emulator", "1.0", "100", "official")
+        self.get()
+        shutil.rmtree(self.sdk / "emulator")
+        emulator(self.sdk / "emulator", "3.0", "300", "official")
+        before = self.files()
+        subprocess.run([self.app / "uninstall.sh"], env=self.env, check=True, stdout=subprocess.DEVNULL)
+        self.assertEqual(before, self.files())
 
     def test_downloads_when_the_sdk_has_another(self):
         emulator(self.sdk / "emulator", "3.0", "300", "official")
         self.assertIn("accept", self.get(answer="yes"))
         self.assertEqual(self.start(), "gunyah 2.0 gunyah")
-        self.assertEqual(self.left(), ["2.0-200", "bin", "erhai-emulator", "last-avd", "official-2.0-200", "uninstall.sh"])
+        self.assertEqual(self.left(), ["2.0-200", "bin", "erhai-emulator", "last-avd", "official-2.0-200", "studio-sdks", "uninstall.sh"])
         (self.base / "emulator-200.zip").unlink()    # an update uses the one that was kept, and has no new terms to ask about
         self.assertNotIn("accept", self.get())
         self.get("--emulator", "1.0", answer="yes")    # a second version next to it
