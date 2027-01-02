@@ -3,12 +3,13 @@
 name: emulator
 on:
   workflow_dispatch:
+  workflow_call:    # from release.yml
   push:
     paths: [.github/workflows/emulator.yml, 'baseline/**', 'patches/**', 'scripts/**', 'src/**', '!**.md']
 permissions:
   contents: read
 concurrency:
-  group: emulator-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}    # the caller's name in a call, so a push doesn't stop a release
   cancel-in-progress: true
 jobs:
   build:

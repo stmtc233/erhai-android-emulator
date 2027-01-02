@@ -6,10 +6,8 @@ GNU GPL version 2 (`licenses/COPYING`). There is no warranty. This is not a prod
 
 `files/` 里是打了本仓库补丁的 Android Emulator 37.3.10（BuildId 16970787）。QEMU 以 GPL-2.0 发布，因此这些程序整体适用 GPL-2.0，不提供任何担保。这不是 Google 的产品，Google 也不提供支持。
 
-| Files | Built from |
-| --- | --- |
-| `emulator`, `qemu/`, `lib64/libandroid-emu-shared.dylib`, `lib64/libgfxstream_backend.dylib` | commit `3f9d580` of this repository |
-| the other libraries in `lib64/` | commit `526156d`; the patch did not change their sources since |
+All of them were compiled by GitHub Actions in one run, from the commit that the release's tag `vVERSION` points to.
+全部由 GitHub Actions 在同一次运行中编译，对应发布标签 `vVERSION` 指向的提交。
 
 ## Corresponding source / 对应源码
 
