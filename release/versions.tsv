@@ -1,0 +1,3 @@
+# The official emulator versions that get.sh can install for; the first line is the default. Tab-separated. How to add one: docs/VERSIONS.md
+# emulator	build	package	package URL	package SHA-256	official URL	official SHA-1 (from Google's repository2-3.xml)
+37.3.10	16970787	erhai-emulator-0.1.0-preview.1	https://github.com/stmtc233/erhai-android-emulator/releases/download/v0.1.0-preview.1/erhai-emulator-0.1.0-preview.1.tar.xz	a4cf12e5f5c5809196d14d6f0aeea7025297a193af817ab88af6a7ab2adaea22	https://dl.google.com/android/repository/emulator-darwin_aarch64-16970787.zip	3ec739595d44092e835f006d806dd380bc8d6dd7

@@ -6,20 +6,18 @@
 
 ## 下载和安装
 
-需要一加平板 2 Pro、`onepluspad-2pro-macos` 1.2.0 或更高版本，以及用 SDK Manager 装好的官方模拟器 **37.3.10（BuildId 16970787）** 和 arm64 系统镜像。
-
-从 [Releases](https://github.com/stmtc233/erhai-android-emulator/releases) 下载 `erhai-emulator-*.tar.xz`（不是 `sources`），然后：
+需要一加平板 2 Pro、`onepluspad-2pro-macos` 1.2.0 或更高版本，以及装好 Android SDK（装 Android Studio 就有）和 arm64 系统镜像。在终端里运行：
 
 ```sh
-tar -xf erhai-emulator-*.tar.xz
-cd erhai-emulator-*/
-bash install.sh
+curl -fsSL https://raw.githubusercontent.com/stmtc233/erhai-android-emulator/main/get.sh | bash
 ~/Library/Android/erhai-emulator/erhai-emulator -avd AVD名字
 ```
 
-安装包约 23 MB，只含本项目编译的文件，不含 Google 的系统镜像。脚本把你自己的官方模拟器复制一份，在副本上打补丁并签名：不需要 root，不改原版。AVD 建议选 API 37、RAM 2048 MB。卸载运行 `~/Library/Android/erhai-emulator/uninstall.sh`。
+脚本会按 SDK 里官方模拟器的版本选安装包。目前支持 **37.3.10（BuildId 16970787）**；SDK 里是别的版本也没关系，脚本会在你接受 Google 的条款后，另外下载受支持的官方版本（约 420 MB）。
 
-版本不符时的做法、已知问题和英文说明见 [release/README.md](release/README.md)，源码与许可见 [release/SOURCES.md](release/SOURCES.md)。
+安装包约 23 MB，只含本项目编译的文件，不含 Google 的系统镜像。脚本把官方模拟器复制一份，在副本上打补丁并签名：不需要 root，不改 SDK。再运行一次就是更新。AVD 建议选 API 37、RAM 2048 MB。卸载运行 `~/Library/Android/erhai-emulator/uninstall.sh`。
+
+手动安装、已知问题和英文说明见 [release/README.md](release/README.md)，多版本的做法见 [docs/VERSIONS.md](docs/VERSIONS.md)，源码与许可见 [release/SOURCES.md](release/SOURCES.md)。
 
 ## 为什么不做 `Hypervisor.framework` 兼容垫片？
 

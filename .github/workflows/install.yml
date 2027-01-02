@@ -1,0 +1,22 @@
+# Tests the install scripts on a Mac, with small stand-ins for the emulator and its packages.
+name: install
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/install.yml, get.sh, 'release/**', 'tests/install/**', '!**.md']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tests/install/test.py -v
+      - name: The published packages have the checksums in versions.tsv
+        run: |
+          grep -v '^#' release/versions.tsv | while IFS=$'\t' read -r _ _ package url sum _; do
+            curl -fsSL --retry 3 -o package.tar.xz "$url"
+            echo "$sum  package.tar.xz" | shasum -a 256 -c
+            tar -tf package.tar.xz "$package/install.sh"
+          done

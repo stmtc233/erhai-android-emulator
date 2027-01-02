@@ -1,12 +1,12 @@
 #!/bin/bash
-# install.sh [SDK]: makes a copy of the official Android Emulator 37.3.10 (BuildId 16970787) in SDK, default ~/Library/Android/sdk,
+# install.sh [SDK]: makes a copy of the official Android Emulator in SDK, default ~/Library/Android/sdk, which must be the version in emulator.version,
 # puts this package's Gunyah build over it and signs that on this machine. The official emulator is only read.
 # ERHAI_OFFICIAL: the official emulator's folder, when it is not SDK/emulator (the SDK Manager may have a newer one by now).
 # No root, nothing outside ~/Library/Android/erhai-emulator (or ERHAI_HOME). Run it again to update.
 # 把 SDK 里的官方模拟器复制一份，覆盖本包的文件并在本机签名。不需要 root，不改官方模拟器。
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-version=37.3.10 build=16970787
+read -r version build < "$here/emulator.version"
 home=${ERHAI_HOME:-$HOME/Library/Android/erhai-emulator}
 sdk=${1:-${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}}
 mark=.erhai-emulator    # in every folder that this script made; only those are ever replaced or removed
