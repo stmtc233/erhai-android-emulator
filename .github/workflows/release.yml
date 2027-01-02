@@ -1,0 +1,77 @@
+# Builds the emulator, packs it with its source, and makes a DRAFT release. A person tests the draft on a tablet and publishes it.
+# How to release: docs/VERSIONS.md
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version without v, such as 0.1.0-preview.2. Needs release/notes-VERSION.md
+        required: true
+permissions:
+  contents: read
+env:
+  VERSION: ${{ inputs.version }}
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  check:    # before the long build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z.]+)?$ ]] || { echo "::error::bad version: $VERSION"; exit 1; }
+          [ -s "release/notes-$VERSION.md" ] || { echo "::error::no release/notes-$VERSION.md"; exit 1; }
+          [ -z "$(git ls-remote origin "refs/tags/v$VERSION")" ] || { echo "::error::v$VERSION is already published"; exit 1; }
+  build:
+    needs: check
+    uses: ./.github/workflows/emulator.yml
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: gunyah-${{ github.sha }}
+          path: build
+      - name: Package
+        run: |
+          mkdir files
+          tar -xf "build/gunyah-${GITHUB_SHA::7}.tar.xz" -C files
+          (cd files && sha256sum -c ../build/*.files.sha256)
+          release/package.sh "$VERSION" files release/official out
+      - name: Source
+        run: release/sources.sh "$VERSION" "$GITHUB_SHA" out
+      - name: Draft
+        run: |
+          cd out
+          package=$(basename erhai-emulator-*-for-*.tar.xz .tar.xz)
+          sha256sum "$package.tar.xz" "erhai-emulator-$VERSION-sources.tar" > SHA256SUMS
+          case $VERSION in *-*) kind=--prerelease ;; *) kind= ;; esac
+          if draft=$(gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
+            [ "$draft" = true ] || { echo "::error::v$VERSION is already published"; exit 1; }
+            gh release delete "v$VERSION" -R "$GITHUB_REPOSITORY" --yes
+          fi
+          gh release create "v$VERSION" -R "$GITHUB_REPOSITORY" --draft $kind --target "$GITHUB_SHA" --title "$VERSION" \
+            --notes-file "../release/notes-$VERSION.md" "$package.tar.xz" "erhai-emulator-$VERSION-sources.tar" SHA256SUMS
+          gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish,assets \
+            --jq '"draft: \(.isDraft), prerelease: \(.isPrerelease), commit: \(.targetCommitish)", (.assets[] | "\(.name) \(.size) \(.digest)")' | tee release.txt
+          while read -r sum file; do grep -qF "$file $(stat -c %s "$file") sha256:$sum" release.txt; done < SHA256SUMS
+          {
+            echo '```'; cat release.txt; echo '```'
+            echo 'After publishing, for `release/versions.tsv` (emulator, build, package, URL, SHA-256; the two official columns stay):'
+            echo '```'
+            printf '%s\t%s\t%s\t%s\t%s\n' $(cat "$package/emulator.version") "$package" \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$package.tar.xz" "$(sha256sum "$package.tar.xz" | cut -d' ' -f1)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7    # the draft can only be downloaded by people who can edit the repository
+        with:
+          name: package
+          path: |
+            out/*.tar.xz
+            out/SHA256SUMS
+          compression-level: 0
+          retention-days: 14

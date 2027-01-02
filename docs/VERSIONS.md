@@ -18,11 +18,21 @@
 
 1. 在 Google 的 [`repository2-3.xml`](https://dl.google.com/android/repository/repository2-3.xml) 里找到 `path="emulator"` 的新版本，记下 BuildId（在文件名里）、`darwin_aarch64` 的地址和 SHA-1。`channel-0` 是稳定版，其余是预览通道，一般只跟稳定版。
 2. 确定对应的源码提交，更新 `baseline/`（`pins.tsv`、manifest、`build.sh` 里的 BuildId）、`scripts/apply.sh` 里的提交和 `release/SOURCES.md`，把补丁移植过去。方法见 [`baseline/README.md`](../baseline/README.md)。
-3. 推送后由 GitHub Actions 编译，在平板上实测能进桌面。
-4. `release/package.sh` 打包，版本号从官方目录的 `source.properties` 读出，包名形如 `erhai-emulator-0.2.0-for-37.4.5`。用 `release/sources.sh` 打对应源码，一起发到 Releases。
+3. 换掉 [`release/official/`](../release/official) 里的许可清单和版本号。
+4. 按下面的步骤发版。包名形如 `erhai-emulator-0.2.0-for-37.4.5`。
 5. 发布后在 `versions.tsv` 最上面加一行，提 PR。`install` 工作流会核对每个包的校验值。旧的行保留，除非那个版本不能再用。
 
 同一个官方版本出了新的安装包，只改那一行的包名、地址和 SHA-256。
+
+## 发版
+
+1. 写好 `release/notes-版本号.md`，合并到 `main`。
+2. 在 Actions 页面运行 [`release`](../.github/workflows/release.yml)，填版本号，如 `0.1.0-preview.2`。它编译、打包、准备对应源码，再建一个**草稿** Release，附件是安装包、源码包和 `SHA256SUMS`。版本号带 `-` 的标为预发布。
+3. 在平板上用草稿里的安装包实测。GitHub 的机器没有 Gunyah，测不了启动。
+4. 在 Releases 页面点 Publish。标签这时才创建，指向编译用的那个提交。
+5. 把运行摘要里给出的那一行写进 `versions.tsv`，提 PR。合并后一键安装才会用新包。
+
+同一版本号可以重跑：还没公开的草稿会被换掉，手改过的说明也会丢；已经公开的不会动，流程会直接报错。
 
 仓库的 `main` 只维护一个官方版本的补丁；旧版本的源码在对应的 Release 标签里。
 
